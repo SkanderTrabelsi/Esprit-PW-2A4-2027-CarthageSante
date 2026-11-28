@@ -43,9 +43,13 @@ if (!function_exists('navActive')) {
                                         </div>
                                     </li>
                                     <li><a href="profile.php?id=<?php echo($_SESSION['id_utilisateur']) ?>" class="<?php echo navActive('profile', $currentPage); ?>"><i class="bi bi-person me-2"></i>Profil</a></li>
-                                    <?php if ($_SESSION['role'] === 'admin'): ?>
+                                    <?php if ($_SESSION['role'] === 'admin'){ ?>
                                         <li><a href="../back/index.php"><i class="bi bi-speedometer2 me-2"></i>Backoffice</a></li>
-                                    <?php endif; ?>
+                                    <?php }if ($_SESSION['role'] === 'medecin'){ ?>
+                                        <li><a href="espace_medecin.php"><i class="bi bi-speedometer2 me-2"></i>Espace pro</a></li>
+                                    <?php }if ($_SESSION['role'] === 'pharmacie'){ ?>
+                                        <li><a href="espace_pharmacie.php"><i class="bi bi-speedometer2 me-2"></i>Espace pro</a></li>
+                                    <?php } ?>
                                     <li><a href="logout.php" class="nav-logout-link"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a></li>
                                 </ul>
                             </li>

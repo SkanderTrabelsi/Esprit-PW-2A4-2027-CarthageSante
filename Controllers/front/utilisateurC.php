@@ -644,6 +644,15 @@ class utilisateurC{
             $erreurs[] = "Votre compte est suspendu.";
             return $erreurs;
         }
+        //si la 2FA est activee : on n'ouvre pas la session, on passe par la page de verification
+        if (!empty($user['a2f_actif'])) {
+            session_regenerate_id(true);
+            $_SESSION['a2f_user_id'] = (int) $user['id_utilisateur'];
+            $_SESSION['a2f_souvenir'] = isset($post['souvenir']);
+            $_SESSION['a2f_debut'] = time();
+            $_SESSION['a2f_essais'] = 0;
+            return [];
+        }
         //creation session
         $this->ouvrirSession($user);
         //si btn souvenir de moi : creation cokkie
@@ -685,6 +694,15 @@ class utilisateurC{
         }
         // na7iw el session cote serveur
         session_destroy();
+    }
+
+    //
+    public function finaliserConnexion($id, $souvenir){
+        $user = $this->affUtilisateur($id);
+        $this->ouvrirSession($user);
+        if ($souvenir) {
+            $this->creerSouvenir((int) $id);
+        }
     }
 
     //gestion sesion souvenir
