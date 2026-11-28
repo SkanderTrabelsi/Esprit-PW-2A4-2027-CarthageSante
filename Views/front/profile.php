@@ -3,6 +3,7 @@ $pageTitle = "Profile";
 $currentPage = "profile";
 require_once '../../Controllers/front/includes/session.php';
 require_once '../../Controllers/front/utilisateurC.php';
+require_once '../../Controllers/front/a2fC.php';
 
 // compte conecter kahaw ichouf page 
 if (empty($_SESSION['id_utilisateur'])) {
@@ -35,6 +36,7 @@ $roles = [
 
 $erreurs = [];
 $succes = '';
+$info = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     //idha ken mis a jour info perso
         if($_POST['form_type'] === 'perso'){
@@ -72,10 +74,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     //idha mise a jour 2fa
         elseif ($_POST['form_type'] === '2fa') {
-            $erreurs = $utilisateurCtrl->update2FA($_SESSION['id_utilisateur'], $_POST);
+            $erreurs = (new a2fC())->update2FA($_SESSION['id_utilisateur'], $_POST);
+            //toujours recharger : la base a peut-etre change meme s'il y a une erreur
+            $user = $utilisateurCtrl->affUtilisateur($_SESSION['id_utilisateur']);
             if (empty($erreurs)) {
-                $user = $utilisateurCtrl->affUtilisateur($_SESSION['id_utilisateur']);
-                $succes = "Double authentification mise à jour.";
+                if (!empty($_SESSION['a2f_attente'])) {
+                    $info = "Saisissez le code de confirmation pour terminer l'activation.";
+                } else {
+                    $succes = "Double authentification mise à jour.";
+                }
             }
         }
     //idha supresion compte
@@ -186,11 +193,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     </div>
                                 <?php endif; ?>
                             <!-- msg suces -->
-                                <?php if (!empty($succes)): ?>
+                                <?php if (!empty($succes)){ ?>
                                     <div class="alert alert-success mb-4" role="alert">
                                         <?= htmlspecialchars((string) $succes, ENT_QUOTES, 'UTF-8') ?>
                                     </div>
-                                <?php endif; ?>
+                                <?php }if (!empty($info)){ ?>
+                                    <div class="alert alert-info mb-4" role="alert">
+                                        <?= htmlspecialchars($info, ENT_QUOTES, 'UTF-8') ?>
+                                    </div>
+                              <?php } ?>
                         <div class="tab-content">
                             <!-- Informations personnelles -->
                                 <div class="tab-pane fade show active" id="infos-perso" role="tabpanel">
@@ -386,78 +397,78 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                             </div>
                                         </form>
                                     </div>
-<!-- Formulaire 2FA -->
-<div class="contact-form-card mt-4">
-    <h2>Double authentification (2FA)</h2>
-    <p>Ajoutez une sécurité supplémentaire lors de votre connexion.</p>
+                                    <!-- Formulaire 2FA -->
+                                        <div class="contact-form-card mt-4">
+                                            <h2>Double authentification (2FA)</h2>
+                                            <p>Ajoutez une sécurité supplémentaire lors de votre connexion.</p>
 
-    <form action="" method="post">
-        <input type="hidden" name="form_type" value="2fa">
+                                            <form action="" method="post">
+                                                <input type="hidden" name="form_type" value="2fa">
 
-        <div class="mb-3">
-            <div class="form-check form-switch mb-2">
-                <input class="form-check-input" type="checkbox" role="switch"
-                       id="a2f_email" name="a2f_email" value="1"
-                       <?= !empty($user['a2f_email']) ? 'checked' : '' ?>>
-                <label class="form-check-label" for="a2f_email">
-                    Code de vérification par email (<?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?>)
-                </label>
-            </div>
+                                                <div class="mb-3">
+                                                    <div class="form-check form-switch mb-2">
+                                                        <input class="form-check-input" type="checkbox" role="switch"
+                                                            id="a2f_email" name="a2f_email" value="1"
+                                                            <?= (!empty($user['a2f_email']) || !empty($_POST['a2f_email'])) ? 'checked' : '' ?> >
+                                                        <label class="form-check-label" for="a2f_email">
+                                                            Code de vérification par email (<?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?>)
+                                                        </label>
+                                                    </div>
 
-            <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" role="switch"
-                       id="a2f_totp" name="a2f_totp" value="1"
-                       <?= (!empty($user['a2f_totp']) || (!empty($_POST['a2f_totp']) && empty($user['a2f_totp']))) ? 'checked' : '' ?>>
-                <label class="form-check-label" for="a2f_totp">
-                    Application d'authentification (Google Authenticator)
-                </label>
-            </div>
-        </div>
+                                                    <div class="form-check form-switch">
+                                                        <input class="form-check-input" type="checkbox" role="switch"
+                                                            id="a2f_totp" name="a2f_totp" value="1"
+                                                            <?= (!empty($user['a2f_totp']) || (!empty($_POST['a2f_totp']) && empty($user['a2f_totp']))) ? 'checked' : '' ?>>
+                                                        <label class="form-check-label" for="a2f_totp">
+                                                            Application d'authentification (Google Authenticator)
+                                                        </label>
+                                                    </div>
+                                                </div>
 
-        <?php if (!empty($_POST['a2f_totp']) && empty($user['a2f_totp']) && !empty($_SESSION['a2f_setup_secret'])): ?>
-            <div id="bloc-totp-setup" class="border rounded-2 p-3 mb-3 bg-body-tertiary">
-                <p class="small mb-2">
-                    Scannez ce QR code ou saisissez la clé secrète dans <strong>Google Authenticator</strong>
-                    (compte : <code><?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?></code>) :
-                </p>
-                <div class="mb-2 text-center">
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=<?= urlencode('otpauth://totp/Carthage%20Sante:' . rawurlencode($user['email']) . '?secret=' . $_SESSION['a2f_setup_secret'] . '&issuer=Carthage%20Sante') ?>"
-                         alt="QR Code Google Authenticator" class="img-thumbnail">
-                </div>
-                <div class="mb-3 text-center">
-                    <code class="fs-6 user-select-all"><?= htmlspecialchars($_SESSION['a2f_setup_secret'], ENT_QUOTES, 'UTF-8') ?></code>
-                </div>
-                <label class="form-label small" for="code_totp_verif">
-                    Entrez le code à 6 chiffres généré par l'application pour confirmer :
-                </label>
-                <input type="text" class="form-control" id="code_totp_verif" name="code_totp_verif"
-                       maxlength="6" inputmode="numeric" placeholder="123456">
-            </div>
-        <?php elseif (!empty($user['a2f_totp'])): ?>
-            <div class="mb-3">
-                <span class="badge text-bg-success">Google Authenticator activé</span>
-            </div>
-        <?php endif; ?>
+                                                <?php if (!empty($_POST['a2f_totp']) && empty($user['a2f_totp']) && !empty($_SESSION['a2f_setup_secret'])): ?>
+                                                    <div id="bloc-totp-setup" class="border rounded-2 p-3 mb-3 bg-body-tertiary">
+                                                        <p class="small mb-2">
+                                                            Scannez ce QR code ou saisissez la clé secrète dans <strong>Google Authenticator</strong>
+                                                            (compte : <code><?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?></code>) :
+                                                        </p>
+                                                        <div class="mb-2 text-center">
+                                                            <div id="qrcode-totp" class="d-inline-block"data-uri="<?= htmlspecialchars((new a2fC())->uriTotp($user['email'], $_SESSION['a2f_setup_secret']), ENT_QUOTES, 'UTF-8') ?>"></div>
+                                                        </div>
+                                                        <div class="mb-3 text-center">
+                                                            <code class="fs-6 user-select-all"><?= htmlspecialchars($_SESSION['a2f_setup_secret'], ENT_QUOTES, 'UTF-8') ?></code>
+                                                        </div>
+                                                        <label class="form-label small" for="code_totp_verif">
+                                                            Entrez le code à 6 chiffres généré par l'application pour confirmer :
+                                                        </label>
+                                                        <input type="text" class="form-control" id="code_totp_verif" name="code_totp_verif"
+                                                            maxlength="6" inputmode="numeric" placeholder="123456">
+                                                    </div>
+                                                <?php elseif (!empty($user['a2f_totp'])): ?>
+                                                    <div class="mb-3">
+                                                        <span class="badge text-bg-success">Google Authenticator activé</span>
+                                                    </div>
+                                                <?php endif; ?>
+                                                <?php if (!empty($_POST['a2f_email']) && empty($user['a2f_email'])): ?>
+                                                    <div class="border rounded-2 p-3 mb-3 bg-body-tertiary">
+                                                        <p class="small mb-2">
+                                                            Un code à 6 chiffres a été envoyé à <strong><?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?></strong>.
+                                                            Entrez-le pour confirmer :
+                                                        </p>
+                                                        <input type="text" class="form-control" id="code_email_verif" name="code_email_verif"
+                                                            inputmode="numeric" placeholder="123456">
+                                                    </div>
+                                                <?php elseif (!empty($user['a2f_email'])): ?>
+                                                    <div class="mb-3">
+                                                        <span class="badge text-bg-success">Code par email activé</span>
+                                                    </div>
+                                                <?php endif; ?>
 
-        <button type="submit" class="btn btn-submit w-auto px-5">
-            Enregistrer les préférences 2FA
-        </button>
-    </form>
-</div>
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    const switchTotp = document.getElementById("a2f_totp");
-    const blocTotp = document.getElementById("bloc-totp-setup");
-    if (switchTotp && blocTotp) {
-        switchTotp.addEventListener("change", function () {
-            blocTotp.classList.toggle("d-none", !switchTotp.checked);
-        });
-    }
-});
-</script>
+                                                <button type="submit" class="btn btn-submit w-auto px-5">
+                                                    Enregistrer les préférences 2FA
+                                                </button>
+                                            </form>
+                                        </div>
                                 </div>
-
                             <!-- Zone de danger -->
                                 <div class="tab-pane fade" id="zone-danger" role="tabpanel">
                                     <div class="contact-form-card danger-card">
@@ -519,7 +530,23 @@ document.addEventListener("DOMContentLoaded", function () {
     <?php require_once './includes/footer.php'; ?>
     <?php require_once './includes/scripts.php'; ?>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const zone = document.getElementById("qrcode-totp");
+        if (zone) {
+            new QRCode(zone, { text: zone.dataset.uri, width: 180, height: 180 });
+        }
+    });
+    </script>
+    <?php if (in_array($_POST['form_type'] ?? '', ['2fa', 'securite'], true)){ ?>
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const lien = document.querySelector('a[href="#securite"]');
+        if (lien) { bootstrap.Tab.getOrCreateInstance(lien).show(); }
+    });
+    </script>
+    <?php } ?>
+
 </body>
-
-
 </html>

@@ -9,11 +9,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $utilisateurCtrl = new utilisateurC();
     $erreurs = $utilisateurCtrl->connexion($_POST);
     if (empty($erreurs)) {
+      //ken fama methode de a2f actif
+      if (!empty($_SESSION['a2f_user_id'])) {
+          header('Location: verif-2fa.php');
+          exit;
+      }
       $role = $_SESSION['role'] ?? '';
       if($role === 'admin'){
           header('Location: ../back/index.php');
-      }else{
-          header('Location: index.php');
+      }else if($role === 'medecin'){
+          header('Location: espace_medecin.php');
+      }else if($role === 'pharmacie'){
+          header('Location: espace_pharmacie.php');
       }
       exit;
     }
