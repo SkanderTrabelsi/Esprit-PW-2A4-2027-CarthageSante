@@ -6386,3 +6386,22 @@ zednehom a7na
   font-size: 0.8rem;
   font-weight: 500;
 }
+/* cartes des medicaments (espace pharmacie) */
+.medicament-card {
+  cursor: pointer;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.medicament-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .15);
+}
+.medicament-img {
+  height: 180px;
+  object-fit: cover;
+}
+.medicament-prix {
+  font-weight: bold;
+  font-size: 1.1rem;
+}

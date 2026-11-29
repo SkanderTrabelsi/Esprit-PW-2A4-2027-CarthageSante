@@ -1,8 +1,10 @@
 <?php
 $pageTitle = "Mon espace";
-$currentPage = "espace_medecin.php";
+$currentPage = "espace_pharmacie.php";
 require_once '../../Controllers/front/includes/session.php';
 require_once '../../Controllers/front/utilisateurC.php';
+require_once '../../Controllers/front/pharmacieC.php';
+require_once '../../Controllers/front/stockC.php';
 
 // compte conecter kahaw ichouf page 
 if (empty($_SESSION['id_utilisateur']) || $_SESSION['role'] !== 'pharmacie') {
@@ -15,14 +17,29 @@ $utilisateurCtrl = new utilisateurC();
 $user = $utilisateurCtrl->affUtilisateur($_SESSION['id_utilisateur']);
 
 //importation doonne pro
-require_once '../../Controllers/front/pharmacieC.php';
 $pharmacieCtrl = new pharmacieC();
 $pro = $pharmacieCtrl->affpharmacie($_SESSION['id_utilisateur']);
 
+//importation stock de la pharmacie
+$stockCtrl = new stockC();
+$liste = $stockCtrl->listeStock($pro['id_pharmacie'])->fetchAll();
+//listes med et cat mawjoudin deja pour les datalist du formulaire d'ajout
+$listeMedicaments = (new medicamentC())->listeMedicament()->fetchAll();
+$listeCategories = (new categorieC())->listeCategorie()->fetchAll();
+
 $erreurs = [];
-$succes = '';
+$succes = "";
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    //RIMESS LEHNE HOT CHNAWA ISIR KIF TAMEL TENZEL ALA BUTTON MTA FORMULAIRE
+    $formType = $_POST['form_type'] ?? '';
+    //ajout d'un medicament au stock
+    if ($formType === 'ajout_stock') {
+        $erreurs = $stockCtrl->ajouterStock($pro['id_pharmacie'], $_POST, $_FILES);
+        if (empty($erreurs)) {
+            $succes = "Le médicament a été ajouté à votre stock.";
+            header('Location: espace_pharmacie.php?ajout=ok');
+            exit;
+        }
+    }
 }
 
 ?>
@@ -110,20 +127,58 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <!-- stock -->
                                 <div class="tab-pane fade show active" id="stock" role="tabpanel">
                                     <div class="contact-form-card">
-                                        <h2>Votre stock de medicament</h2>
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <h2 class="mb-0">Votre stock de medicament</h2>
+                                            <button type="button" class="btn btn-submit w-auto px-4" data-bs-toggle="modal" data-bs-target="#modalAjout">
+                                                <i class="bi bi-plus-lg"></i> Ajouter un médicament
+                                            </button>
+                                        </div>
                                         <p>Ces informations sont visibles sur votre page pharmacie par tous les clients.</p>
-                                        <form action="" method="post" enctype="multipart/form-data">
-                                            <input type="hidden" name="form_type" value="stock">
-                                            <div class="row gx-4">
-                                                
-
-                                                <div class="col-12">
-                                                    <button type="submit" class="btn btn-submit w-auto px-5">
-                                                        Enregistrer les modifications
-                                                    </button>
+                                        <!-- catalogue des medicaments -->
+                                        <div class="row g-4">
+                                            <?php foreach ($liste as $item): ?>
+                                                <!--couleur du badge selon la quantite-->
+                                                    <?php
+                                                        if ((int) $item['quantite'] === 0) {
+                                                            $badge = 'text-bg-danger';
+                                                            $etat = 'Rupture';
+                                                        } elseif ((int) $item['quantite'] <= 5) {
+                                                            $badge = 'text-bg-warning';
+                                                            $etat = 'Stock faible';
+                                                        } else {
+                                                            $badge = 'text-bg-success';
+                                                            $etat = 'En stock';
+                                                        }
+                                                    ?>
+                                                <div class="col-sm-6 col-lg-4">
+                                                    <div class="card medicament-card h-100">
+                                                        <img src="../<?= htmlspecialchars($item['image'], ENT_QUOTES, 'UTF-8') ?>"
+                                                            class="card-img-top medicament-img"
+                                                            alt="<?= htmlspecialchars($item['nom'], ENT_QUOTES, 'UTF-8') ?>" >
+                                                        <div class="card-body">
+                                                            <span class="badge text-bg-light mb-2">
+                                                                <?= htmlspecialchars($item['categorie'], ENT_QUOTES, 'UTF-8') ?>
+                                                            </span>
+                                                            <h3 class="card-title h5">
+                                                                <?= htmlspecialchars($item['nom'], ENT_QUOTES, 'UTF-8') ?>
+                                                            </h3>
+                                                            <p class="medicament-prix mb-2">
+                                                                <?= $item['prix'] ?> DT
+                                                            </p>
+                                                            <span class="badge <?= $badge ?>"><?= $etat ?></span>
+                                                            <small class="text-body-secondary ms-1">Quantité : <?= (int) $item['quantite'] ?></small>
+                                                        </div>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </form>
+                                            <?php endforeach; ?>
+
+                                            <!-- liste vide -->
+                                            <?php if (empty($liste)): ?>
+                                                <div class="col-12">
+                                                    <p class="text-center mb-0">Aucun médicament dans votre stock pour le moment.</p>
+                                                </div>
+                                            <?php endif; ?>
+                                        </div>
                                     </div>
                                 </div>
                             <!-- reservation -->
@@ -151,6 +206,89 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
         </section>
     </main>
+
+    <!-- modal ajout medicament -->
+    <div class="modal fade" id="modalAjout" tabindex="-1" aria-labelledby="titreModalAjout" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="titreModalAjout">Ajouter un médicament</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <form action="" method="post" enctype="multipart/form-data" id="formAjout">
+                    <input type="hidden" name="form_type" value="ajout_stock">
+                    <div class="modal-body">
+                        <!-- erreurs de l'ajout -->
+                            <?php if (!empty($erreurs)): ?>
+                                <div class="alert alert-danger" role="alert">
+                                    <ul class="mb-0">
+                                        <?php foreach ($erreurs as $err): ?>
+                                            <li><?= htmlspecialchars((string) $err, ENT_QUOTES, 'UTF-8') ?></li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                </div>
+                            <?php endif; ?>
+
+                        <p class="small text-body-secondary">
+                            Tapez le nom du médicament : s'il existe déjà dans le catalogue, sa catégorie et sa description seront reprises.
+                        </p>
+                        <div class="row gx-4 gy-3">
+                            <div class="col-md-6">
+                                <label for="nom_medicament" class="form-label">Nom du médicament</label>
+                                <input type="text" class="form-control" id="nom_medicament" name="nom_medicament"
+                                    list="liste-medicaments" autocomplete="off"
+                                    value="<?= htmlspecialchars($_POST['nom_medicament'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                                <datalist id="liste-medicaments">
+                                    <?php foreach ($listeMedicaments as $m){ ?>
+                                        <option value="<?= htmlspecialchars($m['nom'], ENT_QUOTES, 'UTF-8') ?>">
+                                    <?php } ?>
+                                </datalist>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="categorie" class="form-label">Catégorie</label>
+                                <input type="text" class="form-control" id="categorie" name="categorie"
+                                    list="liste-categories" autocomplete="off"
+                                    value="<?= htmlspecialchars($_POST['categorie'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                                <datalist id="liste-categories">
+                                    <?php foreach ($listeCategories as $c){ ?>
+                                        <option value="<?= htmlspecialchars($c['nom'], ENT_QUOTES, 'UTF-8') ?>">
+                                    <?php } ?>
+                                </datalist>
+                            </div>
+                            <div class="col-12">
+                                <label for="description">Description du médicament</label>
+                                <textarea name="description" id="description" maxlength="1000"></textarea>
+
+                                <label for="description_categorie">Description de la catégorie (si elle n'existe pas encore)</label>
+                                <textarea name="description_categorie" id="description_categorie" maxlength="1000"></textarea>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="prix" class="form-label">Prix (DT)</label>
+                                <input type="text" class="form-control" id="prix" name="prix" inputmode="decimal"
+                                    placeholder="3,500"
+                                    value="<?= htmlspecialchars($_POST['prix'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="quantite" class="form-label">Quantité en stock</label>
+                                <input type="text" class="form-control" id="quantite" name="quantite" inputmode="numeric"
+                                    placeholder="25"
+                                    value="<?= htmlspecialchars($_POST['quantite'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="image" class="form-label">Image</label>
+                                <input type="file" class="form-control" id="image" name="image" accept="image/*">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-submit w-auto px-4">Ajouter</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <?php require_once './includes/footer.php'; ?>
     <?php require_once './includes/scripts.php'; ?>
 </body>
