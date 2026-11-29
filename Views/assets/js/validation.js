@@ -5,29 +5,85 @@ document.addEventListener("DOMContentLoaded", function () {
 
     forms.forEach(function (form) {
 
+        const champs = form.querySelectorAll(
+            "input, select, textarea"
+        );
+
+        function verifierChamp(champ) {
+
+            let erreur = "";
+
+            if (champ.required && champ.value.trim() === "") {
+                erreur = "Ce champ est obligatoire.";
+            }
+            else if (!champ.checkValidity()) {
+                erreur = champ.validationMessage;
+            }
+
+            let message = champ.parentElement.querySelector(
+                ".erreur-validation"
+            );
+
+            if (!message) {
+                message = document.createElement("small");
+                message.className = "erreur-validation";
+                champ.insertAdjacentElement("afterend", message);
+            }
+
+            if (erreur !== "") {
+                champ.setAttribute("aria-invalid", "true");
+                message.textContent = erreur;
+                return false;
+            }
+
+            champ.setAttribute("aria-invalid", "false");
+            message.textContent = "";
+
+            return true;
+        }
+
+        champs.forEach(function (champ) {
+
+            champ.addEventListener("input", function () {
+                if (form.dataset.submitted === "true") {
+                    verifierChamp(champ);
+                }
+            });
+
+            champ.addEventListener("change", function () {
+                if (form.dataset.submitted === "true") {
+                    verifierChamp(champ);
+                }
+            });
+
+        });
+
         form.addEventListener("submit", function (event) {
 
-            const champs = form.querySelectorAll("[required]");
+            form.dataset.submitted = "true";
+
             let valide = true;
 
             champs.forEach(function (champ) {
-
-                if (!champ.value.trim()) {
-                    valide = false;
-                    champ.style.border = "2px solid red";
-                } else {
-                    champ.style.border = "1px solid #ccd4dd";
-                }
-
-                if (!champ.checkValidity()) {
+                if (!verifierChamp(champ)) {
                     valide = false;
                 }
             });
 
             if (!valide) {
                 event.preventDefault();
-                alert("Veuillez vérifier les champs du formulaire.");
+
+                const premierErreur = form.querySelector(
+                    '[aria-invalid="true"]'
+                );
+
+                if (premierErreur) {
+                    premierErreur.focus();
+                }
             }
+
         });
+
     });
+
 });

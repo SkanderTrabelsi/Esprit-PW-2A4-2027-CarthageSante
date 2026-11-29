@@ -1,7 +1,7 @@
 
 <?php
 
-require_once __DIR__ . '/../../../Models/AlertUrgence.php';
+require_once __DIR__ . '/../../../Models/AlerteUrgence.php';
 
 class AlerteUrgenceController
 {

@@ -1,99 +1,353 @@
 
+/* =====================================
+   CARTHAGESANTE - DESIGN GLOBAL
+===================================== */
+
+:root {
+    --primary: #123b63;
+    --primary-light: #1675b9;
+    --primary-soft: #eaf3fb;
+    --background: #f4f7fb;
+    --white: #ffffff;
+    --text: #263445;
+    --muted: #667085;
+    --border: #e2e8f0;
+    --danger: #dc3545;
+    --success: #198754;
+    --warning: #f0ad4e;
+    --shadow: 0 5px 20px rgba(18, 59, 99, 0.07);
+}
+
 * {
     box-sizing: border-box;
 }
 
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f4f6f9;
-    color: #263445;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    line-height: 1.6;
 }
 
+/* HEADER */
+
 header {
-    background: #123b63;
-    color: white;
-    padding: 20px 5%;
+    background: linear-gradient(120deg, #123b63, #17649a);
+    color: var(--white);
+    padding: 22px 5%;
+    box-shadow: var(--shadow);
 }
 
 header h2 {
-    margin-top: 0;
+    margin: 0 0 12px;
+    font-size: 24px;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 
 nav a {
     color: white;
     text-decoration: none;
-    margin-right: 20px;
+    padding: 8px 13px;
+    border-radius: 6px;
+    transition: 0.25s;
 }
 
+nav a:hover {
+    background: rgba(255,255,255,0.15);
+}
+
+/* MAIN CONTAINER */
+
 .container {
-    width: 90%;
+    width: 92%;
+    max-width: 1250px;
     margin: 35px auto;
-    background: white;
-    padding: 25px;
-    border-radius: 10px;
+    padding: 30px;
+    background: var(--white);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
 }
 
 h1 {
-    color: #123b63;
+    color: var(--primary);
+    font-size: 27px;
+    margin: 0 0 25px;
 }
 
+h2, h3 {
+    color: var(--primary);
+}
+
+/* FORMS */
+
 form {
-    max-width: 650px;
+    max-width: 750px;
+}
+
+.form-group {
+    margin-bottom: 20px;
 }
 
 label {
     display: block;
-    margin-top: 15px;
-    margin-bottom: 7px;
-    font-weight: bold;
+    margin-bottom: 8px;
+    color: #344054;
+    font-size: 14px;
+    font-weight: 600;
 }
 
-input, select, textarea {
+input,
+select,
+textarea {
     width: 100%;
-    padding: 11px;
-    border: 1px solid #ccd4dd;
-    border-radius: 6px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    transition: 0.2s;
 }
 
-button, .btn {
-    display: inline-block;
-    margin-top: 18px;
+textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(22, 117, 185, 0.12);
+}
+
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+    border-color: var(--danger);
+}
+
+/* BUTTONS */
+
+button,
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
     padding: 11px 18px;
-    background: #1675b9;
-    color: white;
     border: none;
-    border-radius: 6px;
-    cursor: pointer;
+    border-radius: 8px;
+    background: var(--primary-light);
+    color: white;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
     text-decoration: none;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+button:hover,
+.btn:hover {
+    background: var(--primary);
+    transform: translateY(-1px);
+}
+
+.btn-danger,
+button.btn-danger {
+    background: var(--danger);
+}
+
+.btn-danger:hover,
+button.btn-danger:hover {
+    background: #b42318;
+}
+
+.btn-secondary {
+    background: #64748b;
+}
+
+.btn-secondary:hover {
+    background: #475569;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+/* TABLE */
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 25px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
 }
 
 table {
     width: 100%;
+    min-width: 850px;
     border-collapse: collapse;
-    margin-top: 25px;
+    background: white;
 }
 
-th, td {
-    border: 1px solid #ddd;
-    padding: 12px;
+th,
+td {
+    padding: 14px 13px;
     text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
 }
 
 th {
-    background: #123b63;
+    background: var(--primary);
     color: white;
+    font-weight: 600;
+    white-space: nowrap;
 }
+
+tbody tr:hover {
+    background: #f7faff;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* ACTIONS */
+
+.actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.actions a,
+.actions button {
+    margin: 0;
+    padding: 7px 11px;
+    font-size: 12px;
+}
+
+.actions form {
+    margin: 0;
+    display: inline;
+}
+
+/* STATUS BADGES */
+
+.badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.badge-warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.badge-danger {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.badge-info {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.badge-neutral {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+/* ERRORS AND MESSAGES */
 
 .error {
     color: #b42318;
     background: #fee4e2;
-    padding: 10px;
-    border-radius: 5px;
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 14px;
 }
+
+.erreur-validation {
+    display: block;
+    color: var(--danger);
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 35px;
+    color: var(--muted);
+}
+
+.empty-state p {
+    margin-bottom: 15px;
+}
+
+/* FOOTER */
 
 footer {
     text-align: center;
-    padding: 20px;
-    color: #667085;
+    padding: 25px;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 40px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .container {
+        width: 95%;
+        padding: 20px 15px;
+        margin: 20px auto;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    header {
+        padding: 18px 5%;
+    }
+
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .form-actions button,
+    .form-actions .btn {
+        width: 100%;
+    }
 }

@@ -1,7 +1,7 @@
 
 <?php
 
-require_once __DIR__ . '/../config/bd.php';
+require_once __DIR__ . '/../config/database.php';
 
 class AlertUrgence
 {
@@ -9,7 +9,8 @@ class AlertUrgence
 
     public function __construct()
     {
-        $this->connexion = config::getConnexion();
+        $database = new Database();
+        $this->connexion = $database->getConnection();
     }
 
     // Afficher toutes les alertes
@@ -18,7 +19,10 @@ class AlertUrgence
         $sql = "SELECT * FROM alerte_urgence
                 ORDER BY date_alerte DESC";
 
-        return $this->connexion->query($sql)->fetchAll();
+        $req = $this->connexion->prepare($sql);
+        $req->execute();
+
+        return $req->fetchAll(PDO::FETCH_ASSOC);
     }
 
     // Afficher une alerte
@@ -30,7 +34,7 @@ class AlertUrgence
         $req = $this->connexion->prepare($sql);
         $req->execute(['id' => $id]);
 
-        return $req->fetch();
+        return $req->fetch(PDO::FETCH_ASSOC);
     }
 
     // Ajouter une alerte
