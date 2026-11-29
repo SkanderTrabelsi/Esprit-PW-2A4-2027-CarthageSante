@@ -3,6 +3,10 @@ $pageTitle = "Profile";
 $currentPage = "profile";
 require_once '../../Controllers/front/includes/session.php';
 require_once '../../Controllers/front/utilisateurC.php';
+require_once '../../Models/dossier.php';
+require_once '../../Controllers/back/dossierC.php';
+require_once '../../Models/maladie.php';
+require_once '../../Controllers/back/maladieC.php';
 
 // compte conecter kahaw ichouf page 
 if (empty($_SESSION['id_utilisateur'])) {
@@ -13,6 +17,26 @@ if (empty($_SESSION['id_utilisateur'])) {
 //importation donne du compte
 $utilisateurCtrl = new utilisateurC();
 $user = $utilisateurCtrl->affUtilisateur($_SESSION['id_utilisateur']);
+// Récupération du dossier médical
+$dossier = null;
+$dossierCtrl = null;
+
+if ($_SESSION['role'] === 'patient') {
+    $dossierCtrl = new dossierC();
+    $dossier = $dossierCtrl->affDossier(
+        (int) $_SESSION['id_utilisateur']
+    );
+}
+// Récupération des maladies du patient
+$listeMaladies = [];
+
+if ($_SESSION['role'] === 'patient' && $dossier) {
+    $maladieCtrl = new maladieC();
+
+    $listeMaladies = $maladieCtrl->affMaladie(
+        (int) $dossier['id_dossier']
+    );
+}
 
 //importation doonne pro
 if ($user['role'] === 'medecin') {
@@ -36,6 +60,215 @@ $roles = [
 $erreurs = [];
 $succes = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Mise à jour du dossier médical
+if (($_POST['form_type'] ?? '') === 'dossier') {
+
+    if (!$dossier) {
+        $erreurs[] = "Aucun dossier médical trouvé.";
+    } else {
+
+        $antecedents = trim($_POST['antecedent_medicaux'] ?? '');
+        $allergies = trim($_POST['allergies'] ?? '');
+        $groupe = trim($_POST['groupe_sanguin'] ?? '');
+        $vaccins = trim($_POST['vaccins'] ?? '');
+        $poids = trim($_POST['poids'] ?? '');
+        $taille = trim($_POST['taille'] ?? '');
+        $tension = trim($_POST['tension_arterielle'] ?? '');
+        $glycelie = trim($_POST['glycelie'] ?? '');
+        $frequence = trim($_POST['frequence_cardiaque'] ?? '');
+
+        // Vérification des valeurs numériques
+        if ($poids !== '' && !is_numeric($poids)) {
+            $erreurs[] = "Le poids doit être un nombre.";
+        }
+
+        if ($taille !== '' && !is_numeric($taille)) {
+            $erreurs[] = "La taille doit être un nombre.";
+        }
+
+        if ($glycelie !== '' && !is_numeric($glycelie)) {
+            $erreurs[] = "La glycémie doit être un nombre.";
+        }
+
+        if ($frequence !== '' &&
+            filter_var($frequence, FILTER_VALIDATE_INT) === false) {
+            $erreurs[] = "La fréquence cardiaque doit être un entier.";
+        }
+
+        $groupesAutorises = [
+            '', 'A+', 'A-', 'B+', 'B-',
+            'AB+', 'AB-', 'O+', 'O-'
+        ];
+
+        if (!in_array($groupe, $groupesAutorises, true)) {
+            $erreurs[] = "Groupe sanguin invalide.";
+        }
+
+        // Enregistrement si aucune erreur
+        if (empty($erreurs)) {
+
+            $d = new dossier(
+                (int) $_SESSION['id_utilisateur'],
+                $dossier['date_creation'],
+                $antecedents !== '' ? $antecedents : null,
+                $allergies !== '' ? $allergies : null,
+                $groupe !== '' ? $groupe : null,
+                $vaccins !== '' ? $vaccins : null,
+                $poids !== '' ? (float) $poids : null,
+                $taille !== '' ? (float) $taille : null,
+                $tension !== '' ? $tension : null,
+                $glycelie !== '' ? (float) $glycelie : null,
+                $frequence !== '' ? (int) $frequence : null
+            );
+
+            $dossierCtrl->updateDossier(
+                (int) $dossier['id_dossier'],
+                $d
+            );
+
+            $succes = "Votre dossier médical a été mis à jour.";
+
+            $dossier = $dossierCtrl->affDossier(
+                (int) $_SESSION['id_utilisateur']
+            );
+        }
+    }
+}
+    // Ajout d'une maladie
+    if (($_POST['form_type'] ?? '') === 'ajouter_maladie') {
+
+        if ($_SESSION['role'] !== 'patient' || !$dossier) {
+
+            $erreurs[] = "Aucun dossier médical trouvé.";
+
+        } else {
+
+            $nom = trim($_POST['nom_maladie'] ?? '');
+            $description = trim($_POST['description'] ?? '');
+            $date = trim($_POST['date_diagnostic'] ?? '');
+            $statut = trim($_POST['statut'] ?? '');
+
+
+
+
+            // Vérification du nom
+            if ($nom === '') {
+                $erreurs[] = "Le nom de la maladie est obligatoire.";
+            }
+            // Conversion du statut
+            $statut = mb_strtolower($statut, 'UTF-8');
+
+            // Vérification du statut
+            $statutsAutorises = ['en cours', 'guérie', 'chronique'];
+
+            if (!in_array($statut, $statutsAutorises, true)) {
+             $erreurs[] = "Statut invalide.";
+            }
+        
+
+            // Enregistrement si aucune erreur
+            if (empty($erreurs)) {
+
+                $m = new maladie(
+                    (int) $dossier['id_dossier'],
+                    $nom,
+                    $description !== '' ? $description : null,
+                    $date !== '' ? $date : null,
+                    $statut
+                );
+
+                $maladieCtrl = new maladieC();
+               $maladieCtrl->addMaladie($m);
+
+               header("Location: profile.php");
+               exit;
+
+                // Actualiser le tableau
+                $listeMaladies = $maladieCtrl->affMaladie(
+                    (int) $dossier['id_dossier']
+                );
+            }
+        }
+    }
+        // Modification d'une maladie
+    if (($_POST['form_type'] ?? '') === 'modifier_maladie') {
+
+        if ($_SESSION['role'] !== 'patient' || !$dossier) {
+
+            $erreurs[] = "Aucun dossier médical trouvé.";
+
+        } else {
+
+            $idMaladie = (int) ($_POST['id_maladie'] ?? 0);
+
+            $nom = trim($_POST['nom_maladie'] ?? '');
+            $description = trim($_POST['description'] ?? '');
+            $date = trim($_POST['date_diagnostic'] ?? '');
+            $statut = mb_strtolower(trim($_POST['statut'] ?? ''), 'UTF-8');
+
+            if ($idMaladie <= 0) {
+                $erreurs[] = "Identifiant de maladie invalide.";
+            }
+
+            if ($nom === '') {
+                $erreurs[] = "Le nom de la maladie est obligatoire.";
+            }
+
+            $statutsAutorises = ['en cours', 'guérie', 'chronique'];
+
+            if (!in_array($statut, $statutsAutorises, true)) {
+                $erreurs[] = "Statut invalide.";
+            }
+
+            if (empty($erreurs)) {
+
+                $m = new maladie(
+                    (int) $dossier['id_dossier'],
+                    $nom,
+                    $description !== '' ? $description : null,
+                    $date !== '' ? $date : null,
+                    $statut
+                );
+
+                $maladieCtrl = new maladieC();
+
+                $maladieCtrl->updateMaladie(
+                    $idMaladie,
+                    (int) $dossier['id_dossier'],
+                    $m
+                );
+
+                header("Location: profile.php");
+                exit;
+            }
+        }
+    }
+    // Supprimer une maladie
+if (($_POST['form_type'] ?? '') === 'supprimer_maladie') {
+
+    if ($_SESSION['role'] !== 'patient' || !$dossier) {
+        $erreurs[] = "Aucun dossier médical trouvé.";
+    } else {
+
+        $idMaladie = (int) ($_POST['id_maladie'] ?? 0);
+
+        if ($idMaladie > 0) {
+
+            $maladieCtrl = new maladieC();
+
+            $maladieCtrl->removeMaladie(
+                $idMaladie,
+                (int) $dossier['id_dossier']
+            );
+
+            header("Location: profile.php");
+            exit;
+
+        } else {
+            $erreurs[] = "Identifiant de maladie invalide.";
+        }
+    }
+}
     //idha ken mis a jour info perso
         if($_POST['form_type'] === 'perso'){
             $erreurs = $utilisateurCtrl->updateUtilisateur($_SESSION['id_utilisateur'], $_POST, $_FILES);
@@ -148,6 +381,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         aria-selected="true">
                                         <i class="bi bi-person" aria-hidden="true"></i> Informations personnelles
                                     </a>
+                                    <?php if ($_SESSION['role'] === 'patient') { ?>
+    <a href="#dossier-medical" class="nav-link" data-bs-toggle="pill" role="tab">
+        <i class="bi bi-heart-pulse" aria-hidden="true"></i> Dossier médical
+    </a>
+<?php } ?>
+
+
                                     <?php if($_SESSION['role'] === 'medecin' || $_SESSION['role'] === 'pharmacie'){?>
                                         <a href="#infos-pro" class="nav-link" data-bs-toggle="pill" role="tab">
                                             <i class="bi bi-briefcase" aria-hidden="true"></i> Informations professionnelles
@@ -343,6 +583,407 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         </form>
                                     </div>
                                 </div>
+                                <!-- Dossier médical -->
+<div class="tab-pane fade" id="dossier-medical" role="tabpanel">
+
+    <div class="contact-form-card">
+
+        <h2>Informations médicales</h2>
+
+        <?php if (!$dossier): ?>
+
+            <div class="alert alert-warning">
+                Aucun dossier médical n'est associé à votre compte.
+            </div>
+
+        <?php else: ?>
+
+            <p>
+                Dossier créé le :
+                <strong>
+                    <?= date('d/m/Y', strtotime($dossier['date_creation'])) ?>
+                </strong>
+            </p>
+
+            <form method="POST" action="">
+
+                <input type="hidden" name="form_type" value="dossier">
+
+                <div class="row gx-4">
+
+                    <div class="col-12">
+                        <label class="form-label">Antécédents médicaux</label>
+                        <textarea class="form-control" name="antecedent_medicaux" rows="3"><?= htmlspecialchars($dossier['antecedent_medicaux'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Allergies</label>
+                        <textarea class="form-control" name="allergies" rows="3"><?= htmlspecialchars($dossier['allergies'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Groupe sanguin</label>
+                        <select class="form-control" name="groupe_sanguin">
+                            <option value="">Non renseigné</option>
+
+                            <?php
+                            $groupes = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+                            foreach ($groupes as $g):
+                            ?>
+                                <option value="<?= $g ?>"
+                                    <?= ($dossier['groupe_sanguin'] ?? '') === $g ? 'selected' : '' ?>>
+                                    <?= $g ?>
+                                </option>
+                            <?php endforeach; ?>
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Vaccins</label>
+                        <input type="text" class="form-control" name="vaccins"
+                            value="<?= htmlspecialchars($dossier['vaccins'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Poids (kg)</label>
+                        <input type="number" step="0.01" min="0" class="form-control"
+                            name="poids" value="<?= htmlspecialchars($dossier['poids'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Taille (cm)</label>
+                        <input type="number" step="0.01" min="0" class="form-control"
+                            name="taille" value="<?= htmlspecialchars($dossier['taille'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Tension artérielle</label>
+                        <input type="text" class="form-control" name="tension_arterielle"
+                            placeholder="Exemple : 12/8"
+                            value="<?= htmlspecialchars($dossier['tension_arterielle'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Glycémie</label>
+                        <input type="number" step="0.01" min="0" class="form-control"
+                            name="glycelie" value="<?= htmlspecialchars($dossier['glycelie'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Fréquence cardiaque (bpm)</label>
+                        <input type="number" min="0" class="form-control"
+                            name="frequence_cardiaque"
+                            value="<?= htmlspecialchars($dossier['frequence_cardiaque'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                    </div>
+
+                    <div class="col-12 mt-4">
+                        <button type="submit" class="btn btn-submit px-5">
+                            Enregistrer les modifications
+                        </button>
+                    </div>
+
+                </div>
+           </form>
+
+<!-- Tableau des maladies -->
+<div style="margin-top: 200px;">
+    
+    <h2>Maladies déclarées</h2>
+    <button type="button" class="btn btn-submit mb-3"
+        data-bs-toggle="modal" data-bs-target="#ajouterMaladie">
+    Ajouter une maladie
+    </button>
+    <p>Consultez les maladies enregistrées dans votre dossier médical.</p>
+
+    <?php if (empty($listeMaladies)): ?>
+
+        <div class="alert alert-info">
+            Aucune maladie enregistrée.
+        </div>
+
+    <?php else: ?>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+
+              <thead>
+    <tr>
+        <th>Maladie</th>
+        <th>Description</th>
+        <th>Date diagnostic</th>
+        <th>Statut</th>
+        <th>Actions</th>
+   
+    </tr>
+</thead>
+
+                <tbody>
+
+                    <?php foreach ($listeMaladies as $m): ?>
+
+                        <tr>
+                            <td>
+                                <?= htmlspecialchars($m['nom_maladie']) ?>
+                            </td>
+
+                            <td>
+                                <?= htmlspecialchars($m['description'] ?? 'Non renseignée') ?>
+                            </td>
+
+                            <td>
+                                <?= !empty($m['date_diagnostic'])
+                                    ? htmlspecialchars($m['date_diagnostic'])
+                                    : 'Non renseignée' ?>
+                            </td>
+
+                            <td>
+                                <?= htmlspecialchars($m['statut'] ?? 'Non renseigné') ?>
+                            </td>
+                           <td>
+    <button type="button" class="btn btn-outline-primary btn-sm"
+    data-bs-toggle="modal"
+    data-bs-target="#modifierMaladie<?= (int) $m['id_maladie'] ?>"
+    title="Modifier">
+    <i class="bi bi-pencil-square"></i>
+    </button>
+
+    <button type="button" class="btn btn-outline-danger btn-sm"
+    data-bs-toggle="modal"
+    data-bs-target="#supprimerMaladie<?= (int) $m['id_maladie'] ?>"
+    title="Supprimer">
+    <i class="bi bi-trash"></i>
+    </button>
+
+
+</td>
+                       
+
+</tr>
+
+                    <?php endforeach; ?>
+
+                </tbody>
+
+            </table>
+        </div>
+
+
+    <?php endif; ?>
+    <!-- Modals de modification des maladies -->
+<?php foreach ($listeMaladies as $m): ?>
+
+    <div class="modal fade"
+         id="modifierMaladie<?= (int) $m['id_maladie'] ?>"
+         tabindex="-1"
+         aria-hidden="true">
+
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Modifier une maladie</h5>
+                    <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <form method="POST" action="">
+
+                        <input type="hidden" name="form_type"
+                            value="modifier_maladie">
+
+                        <input type="hidden" name="id_maladie"
+                            value="<?= (int) $m['id_maladie'] ?>">
+
+                        <div class="mb-3">
+                            <label class="form-label">Nom de la maladie</label>
+                            <input type="text" name="nom_maladie"
+                                class="form-control"
+                                value="<?= htmlspecialchars($m['nom_maladie'], ENT_QUOTES, 'UTF-8') ?>"
+                                required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea name="description"
+                                class="form-control"><?= htmlspecialchars($m['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Date diagnostic</label>
+                            <input type="date" name="date_diagnostic"
+                                class="form-control"
+                                value="<?= htmlspecialchars($m['date_diagnostic'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Statut</label>
+                            <select name="statut" class="form-select" required>
+
+                                <option value="en cours"
+                                    <?= $m['statut'] === 'en cours' ? 'selected' : '' ?>>
+                                    En cours
+                                </option>
+
+                                <option value="guérie"
+                                    <?= $m['statut'] === 'guérie' ? 'selected' : '' ?>>
+                                    Guérie
+                                </option>
+
+                                <option value="chronique"
+                                    <?= $m['statut'] === 'chronique' ? 'selected' : '' ?>>
+                                    Chronique
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary"
+                                data-bs-dismiss="modal">
+                                Annuler
+                            </button>
+
+                            <button type="submit" class="btn btn-primary">
+                                Enregistrer
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+<?php endforeach; ?>
+<!-- Modals de suppression des maladies -->
+<?php foreach ($listeMaladies as $m): ?>
+
+    <div class="modal fade"
+         id="supprimerMaladie<?= (int) $m['id_maladie'] ?>"
+         tabindex="-1"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmer la suppression</h5>
+                    <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    Voulez-vous vraiment supprimer
+                    <strong>
+                        <?= htmlspecialchars($m['nom_maladie']) ?>
+                    </strong> ?
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button" class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                        Annuler
+                    </button>
+
+                    <form method="POST" action="">
+                        <input type="hidden" name="form_type"
+                            value="supprimer_maladie">
+
+                        <input type="hidden" name="id_maladie"
+                            value="<?= (int) $m['id_maladie'] ?>">
+
+                        <button type="submit" class="btn btn-danger">
+                            Supprimer
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+<?php endforeach; ?>
+
+</div>
+
+<?php endif; ?>
+
+    </div>
+</div>
+
+<!-- Modal Ajouter une maladie -->
+<div class="modal fade" id="ajouterMaladie" tabindex="-1"
+     aria-labelledby="ajouterMaladieLabel" aria-hidden="true">
+
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="ajouterMaladieLabel">
+                    Ajouter une maladie
+                </h5>
+
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Close">
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                <form method="POST" action="">
+
+                    <input type="hidden" name="form_type" value="ajouter_maladie">
+
+                    <div class="mb-3">
+                        <label class="form-label">Nom de la maladie</label>
+                        <input type="text" name="nom_maladie"
+                               class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description"
+                                  class="form-control" rows="3"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Date de diagnostic</label>
+                        <input type="date" name="date_diagnostic"
+                               class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Statut</label>
+                        <select name="statut" class="form-control" required>
+                            <option value="">Choisir un statut</option>
+                            <option value="en cours">En cours</option>
+                            <option value="guérie">Guérie</option>
+                            <option value="chronique">Chronique</option>
+                        </select>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary"
+                                data-bs-dismiss="modal">
+                            Annuler
+                        </button>
+
+                        <button type="submit" class="btn btn-submit">
+                            Ajouter
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
 
                             <!-- Sécurité -->
                                 <div class="tab-pane fade" id="securite" role="tabpanel">

@@ -562,13 +562,26 @@ class utilisateurC{
                     $horaires
                 );
                 (new pharmacieC())->addPharmacie($p);
-            }elseif ($role === 'admin') {
+                       }elseif ($role === 'admin') {
                 $m = new admin(
                     $id,
                     $niveau_acces
                 );
                 (new adminC())->addAdmin($m);
             }
+
+            // Création automatique du dossier médical du patient
+            if ($role === 'patient') {
+                $reqDossier = $db->prepare("
+                    INSERT INTO dossier (id_utilisateur, date_creation)
+                    VALUES (:id, CURDATE())
+                ");
+
+                $reqDossier->execute([
+                    ':id' => $id
+                ]);
+            }
+
             $db->commit();
         }catch (Throwable $e) {
             if ($db->inTransaction()) {
