@@ -29,7 +29,7 @@ class categorieC{
     public function addCategorie($c){
         $db = config::getConnexion();
         try{
-            $req = $db->query("INSERT INTO categories_medicament 
+            $req = $db->prepare("INSERT INTO categories_medicament 
             (nom, description)
             VALUES (:n, :d)");
             $req->execute([
