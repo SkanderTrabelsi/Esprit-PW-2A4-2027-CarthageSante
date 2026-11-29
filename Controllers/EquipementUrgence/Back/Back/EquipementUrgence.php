@@ -12,84 +12,125 @@ class EquipementUrgenceController
         $this->model = new EquipementUrgence();
     }
 
+    public function afficher()
+    {
+        return $this->model->getAll();
+    }
+
     public function ajouter()
     {
+        $erreurs = [];
+
+        $alertes = $this->model->getAlertes();
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-            $data = [
-                'id_alerte' => $_POST['id_alerte'],
-                'type_besoin' => $_POST['type_besoin'],
-                'nom_equipement' => $_POST['nom_equipement'],
-                'groupe_sanguin' => $_POST['groupe_sanguin'] ?? '',
-                'quantite' => $_POST['quantite'],
-                'description' => $_POST['description'],
-                'statut' => 'En attente'
-            ];
+            $data = $_POST;
 
-            $this->model->ajouter($data);
+            if (!filter_var($data['id_alerte'] ?? null,
+                FILTER_VALIDATE_INT) ||
+                !$this->model->getAlertes() ||
+                !in_array((int)$data['id_alerte'],
+                    array_column($alertes, 'id_alerte'))) {
+                $erreurs[] = "Veuillez sélectionner une alerte valide.";
+            }
 
-            header("Location: ../Front/index.php?success=added");
-            exit;
+            if (empty(trim($data['type_besoin'] ?? ''))) {
+                $erreurs[] = "Le type de besoin est obligatoire.";
+            }
+
+            if (empty(trim($data['nom_equipement'] ?? ''))) {
+                $erreurs[] = "Le nom de l'équipement est obligatoire.";
+            }
+
+            if (!filter_var($data['quantite'] ?? null,
+                FILTER_VALIDATE_INT) || $data['quantite'] <= 0) {
+                $erreurs[] = "La quantité doit être un entier positif.";
+            }
+
+            if (empty(trim($data['description'] ?? ''))) {
+                $erreurs[] = "La description est obligatoire.";
+            }
+
+            if (!in_array($data['statut'] ?? '',
+                ['disponible', 'en_attente', 'utilise'], true)) {
+                $erreurs[] = "Statut invalide.";
+            }
+
+            if (empty($erreurs)) {
+                $this->model->ajouter($data);
+
+                header('Location: index.php?page=equipements');
+                exit;
+            }
         }
+
+        return [
+            'erreurs' => $erreurs,
+            'alertes' => $alertes
+        ];
     }
 
-    public function modifier()
+    public function modifier($id)
     {
+        $equipement = $this->model->getById($id);
+
+        if (!$equipement) {
+            return null;
+        }
+
+        $erreurs = [];
+        $alertes = $this->model->getAlertes();
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-            $id = $_POST['id_equipement'];
+            $data = $_POST;
 
-            $data = [
-                'id_alerte' => $_POST['id_alerte'],
-                'type_besoin' => $_POST['type_besoin'],
-                'nom_equipement' => $_POST['nom_equipement'],
-                'groupe_sanguin' => $_POST['groupe_sanguin'] ?? '',
-                'quantite' => $_POST['quantite'],
-                'description' => $_POST['description'],
-                'statut' => $_POST['statut']
-            ];
+            if (!in_array((int)($data['id_alerte'] ?? 0),
+                array_map('intval', array_column($alertes, 'id_alerte')),
+                true)) {
+                $erreurs[] = "Alerte invalide.";
+            }
 
-            $this->model->modifier($id, $data);
+            if (empty(trim($data['nom_equipement'] ?? ''))) {
+                $erreurs[] = "Le nom est obligatoire.";
+            }
 
-            header("Location: ../Front/index.php?success=updated");
-            exit;
+            if (!filter_var($data['quantite'] ?? null,
+                FILTER_VALIDATE_INT) || $data['quantite'] <= 0) {
+                $erreurs[] = "Quantité invalide.";
+            }
+
+            if (empty(trim($data['type_besoin'] ?? ''))) {
+                $erreurs[] = "Le type de besoin est obligatoire.";
+            }
+
+            if (empty(trim($data['description'] ?? ''))) {
+                $erreurs[] = "La description est obligatoire.";
+            }
+
+            if (!in_array($data['statut'] ?? '',
+                ['disponible', 'en_attente', 'utilise'], true)) {
+                $erreurs[] = "Statut invalide.";
+            }
+
+            if (empty($erreurs)) {
+                $this->model->modifier($id, $data);
+
+                header('Location: index.php?page=equipements');
+                exit;
+            }
         }
+
+        return [
+            'equipement' => $equipement,
+            'erreurs' => $erreurs,
+            'alertes' => $alertes
+        ];
     }
 
-    public function supprimer()
+    public function supprimer($id)
     {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-            $id = $_POST['id_equipement'];
-
-            $this->model->supprimer($id);
-
-            header("Location: ../Front/index.php?success=deleted");
-            exit;
-        }
+        return $this->model->supprimer($id);
     }
 }
-
-$controller = new EquipementUrgenceController();
-
-$action = $_GET['action'] ?? '';
-
-switch ($action) {
-
-    case 'ajouter':
-        $controller->ajouter();
-        break;
-
-    case 'modifier':
-        $controller->modifier();
-        break;
-
-    case 'supprimer':
-        $controller->supprimer();
-        break;
-
-    default:
-        header("Location: ../Front/index.php");
-        exit;
-}
-

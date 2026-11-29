@@ -1,7 +1,7 @@
 
 <?php
 
-require_once __DIR__ . '/../../../Models/AlerteUrgence.php';
+require_once __DIR__ . '/../../../Models/AlertUrgence.php';
 
 class AlerteUrgenceController
 {
@@ -9,89 +9,113 @@ class AlerteUrgenceController
 
     public function __construct()
     {
-        $this->model = new AlerteUrgence();
+        $this->model = new AlertUrgence();
     }
 
-    public function index()
+    public function afficher()
     {
-        return $this->model->afficher();
+        return $this->model->getAll();
     }
 
     public function ajouter()
     {
+        $erreurs = [];
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-            $data = [
-                'id_utilisateur' => $_POST['id_utilisateur'],
-                'type_urgence' => $_POST['type_urgence'],
-                'description' => $_POST['description'],
-                'localisation' => $_POST['localisation'],
-                'niveau_priorite' => $_POST['niveau_priorite'],
-                'statut' => 'En attente'
-            ];
+            $data = $_POST;
 
-            $this->model->ajouter($data);
+            if (empty($data['id_utilisateur']) ||
+                !filter_var($data['id_utilisateur'], FILTER_VALIDATE_INT) ||
+                $data['id_utilisateur'] <= 0) {
+                $erreurs[] = "Identifiant utilisateur invalide.";
+            }
 
-            header("Location: ../Front/index.php?success=added");
-            exit;
+            if (empty(trim($data['type_urgence'] ?? ''))) {
+                $erreurs[] = "Le type d'urgence est obligatoire.";
+            }
+
+            if (empty(trim($data['description'] ?? ''))) {
+                $erreurs[] = "La description est obligatoire.";
+            }
+
+            if (empty(trim($data['localisation'] ?? ''))) {
+                $erreurs[] = "La localisation est obligatoire.";
+            }
+
+            if (!in_array($data['niveau_priorite'] ?? '',
+                ['faible', 'moyenne', 'haute', 'critique'], true)) {
+                $erreurs[] = "Niveau de priorité invalide.";
+            }
+
+            if (!in_array($data['statut'] ?? '',
+                ['en_attente', 'en_cours', 'traitee'], true)) {
+                $erreurs[] = "Statut invalide.";
+            }
+
+            if (empty($erreurs)) {
+                $this->model->ajouter($data);
+
+                header('Location: index.php?page=alertes');
+                exit;
+            }
         }
+
+        return $erreurs;
     }
 
-    public function modifier()
+    public function modifier($id)
     {
+        $erreurs = [];
+
+        $alerte = $this->model->getById($id);
+
+        if (!$alerte) {
+            return null;
+        }
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-            $id = $_POST['id_alerte'];
+            $data = $_POST;
 
-            $data = [
-                'type_urgence' => $_POST['type_urgence'],
-                'description' => $_POST['description'],
-                'localisation' => $_POST['localisation'],
-                'niveau_priorite' => $_POST['niveau_priorite'],
-                'statut' => $_POST['statut']
-            ];
+            if (empty(trim($data['type_urgence'] ?? ''))) {
+                $erreurs[] = "Le type est obligatoire.";
+            }
 
-            $this->model->modifier($id, $data);
+            if (empty(trim($data['description'] ?? ''))) {
+                $erreurs[] = "La description est obligatoire.";
+            }
 
-            header("Location: ../Front/index.php?success=updated");
-            exit;
+            if (empty(trim($data['localisation'] ?? ''))) {
+                $erreurs[] = "La localisation est obligatoire.";
+            }
+
+            if (!in_array($data['niveau_priorite'] ?? '',
+                ['faible', 'moyenne', 'haute', 'critique'], true)) {
+                $erreurs[] = "Priorité invalide.";
+            }
+
+            if (!in_array($data['statut'] ?? '',
+                ['en_attente', 'en_cours', 'traitee'], true)) {
+                $erreurs[] = "Statut invalide.";
+            }
+
+            if (empty($erreurs)) {
+                $this->model->modifier($id, $data);
+
+                header('Location: index.php?page=alertes');
+                exit;
+            }
         }
+
+        return [
+            'alerte' => $alerte,
+            'erreurs' => $erreurs
+        ];
     }
 
-    public function supprimer()
+    public function supprimer($id)
     {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-            $id = $_POST['id_alerte'];
-
-            $this->model->supprimer($id);
-
-            header("Location: ../Front/index.php?success=deleted");
-            exit;
-        }
+        return $this->model->supprimer($id);
     }
-}
-
-// Gestion des actions
-$controller = new AlerteUrgenceController();
-
-$action = $_GET['action'] ?? '';
-
-switch ($action) {
-
-    case 'ajouter':
-        $controller->ajouter();
-        break;
-
-    case 'modifier':
-        $controller->modifier();
-        break;
-
-    case 'supprimer':
-        $controller->supprimer();
-        break;
-
-    default:
-        header("Location: ../Front/index.php");
-        exit;
 }
