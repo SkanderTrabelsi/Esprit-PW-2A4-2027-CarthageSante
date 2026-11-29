@@ -32,7 +32,7 @@ class medicamentC{
     public function addMedicament($m){
         $db = config::getConnexion();
         try{
-            $req = $db->query("INSERT INTO medicaments
+            $req = $db->prepare("INSERT INTO medicaments
             (id_categorie, nom, description)
             VALUES (:idc, :n, :d)
             ");

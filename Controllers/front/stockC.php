@@ -10,11 +10,14 @@ class stockC{
     public function listeStock($id){
         $db=config::getConnexion();
         try{
-            $req = $db->prepare("SELECT stocks.*,m.nom as nom,m.id_categorie as id_c,c.nom as categorie 
+            $req = $db->prepare("SELECT stocks.*,m.nom as nom,m.id_categorie as id_c,m.description AS description, 
+            c.nom as categorie, c.description AS description_categorie,
+            (SELECT COUNT(*) FROM stocks s2 WHERE s2.id_medicament = stocks.id_medicament) AS nb_pharmacies
             FROM stocks 
             INNER JOIN medicaments m ON stocks.id_medicament = m.id_medicament
             INNER JOIN categories_medicament c ON m.id_categorie = c.id_categorie 
-            WHERE id_pharmacie = :id"
+            WHERE stocks.id_pharmacie = :id
+            ORDER BY m.nom"
             );
             $req->execute([
                 ":id" => $id
@@ -28,10 +31,14 @@ class stockC{
     public function stockexiste($id_medicament, $id_pharmacie){
         $db=config::getConnexion();
         try{
-            $req = $db->query("SELECT * FROM stocks
-            WHERE id_medicament = $id_medicament
-            AND id_pharmacie = $id_pharmacie
+            $req = $db->prepare("SELECT * FROM stocks
+            WHERE id_medicament = :idm
+            AND id_pharmacie = :idp
             ");
+            $req->execute([
+                "idm" => $id_medicament,
+                "idp" => $id_pharmacie
+            ]);
             return $req->fetch();
         }catch(Exception $e){
             die("Erreur ".$e->getMessage());
@@ -42,7 +49,7 @@ class stockC{
         $db=config::getConnexion();
         try{
             $req = $db->prepare("INSERT INTO stocks
-            (id_medicament, id_pharmacie, quantite, prix, image
+            (id_medicament, id_pharmacie, quantite, prix, image)
             VALUES (:idm, :idp, :q, :p, :i)"
             );
             $req->execute([
@@ -61,26 +68,26 @@ class stockC{
     public function ajouterStock($id_pharmacie, array $post, array $files){
         $erreurs = [];
         //les champs et suprimer les espace du nom et cat
-        $nom = preg_replace($post['nom_medicament'] ?? '');
-        $cat = preg_replace($post['categorie'] ?? '');
+        $nom = trim($post['nom_medicament'] ?? '');
+        $cat = trim($post['categorie'] ?? '');
         $prix = trim($post['prix'] ?? '');
         $qut = trim($post['quantite'] ?? '');
         $des = trim($post['description'] ?? '');
         $descat = trim($post['description_categorie'] ?? '');
-        $image = trim($post['image'] ?? '');
 
         //controle saisie 
         if($nom === ""){
             $erreurs[] = "Le nom est obligatoire.";
         }if(!is_numeric($prix) || $prix <= 0){
             $erreurs[] = "Le prix dois etre superieur a 0.";
-        }if($qut < 0){
-            $erreurs[] = "Le nom est obligatoire.";
+        }if(ctype_digit($qut) < 0){
+            $erreurs[] = "La quantite est obligatoire est supperieur a 0.";
         }
 
         //photo de profil
-        $fichier = $files['photo'] ?? null;
+        $fichier = $files['image'] ?? null;
         $ext = '';
+        $photo = "assets/uploads/default-medicament.svg";
         $photoEnvoyee = ($fichier !== null && $fichier['error'] !== UPLOAD_ERR_NO_FILE);
         if ($photoEnvoyee) {
             if ($fichier['error'] === UPLOAD_ERR_INI_SIZE || $fichier['size'] > 2 * 1024 * 1024) {
@@ -105,7 +112,7 @@ class stockC{
         }
 
         // dwe mawjoud deja wala le
-        $dwe = nommedicamentexiste($nom);
+        $dwe = (new medicamentC())->nommedicamentexiste($nom);
         if($dwe !== false) {
             //el dwe mawjoud fel BD ama el pharmacie hedhi andha menou wala le ?
             if($this->stockexiste($dwe['id_medicament'],$id_pharmacie)){
@@ -131,7 +138,7 @@ class stockC{
 
             // categorie mawjouda wala le
             if ($cat !== "" && mb_strlen($cat) <= 100) {
-                $catexiste = $this->nomcategorieexiste($cat);
+                $catexiste = (new categorieC())->nomcategorieexiste($cat);
                 if ($catexiste === false) {
                     // categorie jdida : lazem description mte3ha
                     if ($descat === "") {
@@ -166,13 +173,13 @@ class stockC{
                 //crea ou recup categorie
                     if($catexiste === false){
                         $ncat = new Categorie($cat, $descat);
-                        $id_cat = addCategorie($ncat);
+                        $id_cat = (new categorieC())->addCategorie($ncat);
                     } else {
                         $id_cat = $catexiste['id_categorie'];
                     }
                 //crea medicament
                     $nmed = new Medicament($id_cat, $nom, $des);
-                    $id_med = addMedicament($nmed);
+                    $id_med = (new medicamentC())->addMedicament($nmed);
             }else { // recup dwe
                 $id_med = $dwe['id_medicament'];
             }
@@ -180,6 +187,7 @@ class stockC{
                 $nstck = new Stock($id_med,$id_pharmacie,$qut,$prix,$photo);
                 $this->addStock($nstck);
             $db->commit();
+            return [];
         }catch (Throwable $e) {
             if ($db->inTransaction()) {
                 $db->rollBack();
