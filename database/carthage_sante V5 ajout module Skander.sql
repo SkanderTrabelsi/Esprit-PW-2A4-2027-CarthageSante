@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : 127.0.0.1
--- Généré le : dim. 29 nov. 2026 à 17:13
+-- Généré le : lun. 30 nov. 2026 à 11:19
 -- Version du serveur : 10.4.32-MariaDB
 -- Version de PHP : 8.2.12
 
@@ -58,7 +58,12 @@ CREATE TABLE `categories_medicament` (
 --
 
 INSERT INTO `categories_medicament` (`id_categorie`, `nom`, `description`) VALUES
-(1, 'Antidouleurs', 'Médicaments contre la douleur et la fièvre');
+(1, 'Antidouleurs', 'Médicaments contre la douleur et la fièvre'),
+(2, 'Anti-inflammatoires', 'Médicaments qui réduisent l\'inflammation et la douleur.'),
+(3, 'Antibiotiques', 'Médicaments contre les infections bactériennes, délivrés sur ordonnance.'),
+(4, 'Digestion', 'Médicaments pour les troubles digestifs : brûlures d\'estomac, spasmes, diarrhée.'),
+(5, 'Respiratoire', 'Médicaments pour les voies respiratoires : asthme, toux, rhume.'),
+(6, 'Vitamines et compléments', 'Vitamines, minéraux et compléments alimentaires.');
 
 -- --------------------------------------------------------
 
@@ -106,7 +111,48 @@ CREATE TABLE `medicaments` (
 --
 
 INSERT INTO `medicaments` (`id_medicament`, `id_categorie`, `nom`, `description`) VALUES
-(1, 1, 'Doliprane 500 mg', 'Paracétamol 500 mg, boîte de 16 comprimés. Antidouleur et antifièvre.');
+(1, 1, 'Doliprane 500 mg', 'Paracétamol 500 mg, boîte de 16 comprimés. Antidouleur et antifièvre.'),
+(2, 1, 'Doliprane 1000 mg', 'bla bla bla'),
+(3, 1, 'Efferalgan 500 mg', 'Paracétamol 500 mg, boîte de 16 comprimés effervescents. Antidouleur et antifièvre.'),
+(4, 1, 'Aspegic 500 mg', 'Acétylsalicylate de lysine 500 mg, sachets. Antidouleur et antifièvre.'),
+(5, 2, 'Nurofen 400 mg', 'Ibuprofène 400 mg, boîte de 12 comprimés. Anti-inflammatoire, antidouleur et antifièvre.'),
+(6, 3, 'Clamoxyl 1 g', 'Amoxicilline 1 g, boîte de 12 comprimés. Antibiotique, sur ordonnance.'),
+(7, 3, 'Augmentin 1 g', 'Amoxicilline et acide clavulanique, boîte de 12 sachets. Antibiotique, sur ordonnance.'),
+(8, 4, 'Spasfon', 'Phloroglucinol, boîte de 30 comprimés. Contre les spasmes digestifs et les douleurs abdominales.'),
+(9, 4, 'Smecta', 'Diosmectite, boîte de 30 sachets. Contre la diarrhée.'),
+(10, 4, 'Gaviscon', 'Suspension buvable en flacon. Contre les brûlures d\'estomac et le reflux.'),
+(11, 5, 'Ventoline 100 mcg', 'Salbutamol, aérosol doseur. Bronchodilatateur pour l\'asthme.'),
+(12, 6, 'Vitamine C 500 mg', 'Acide ascorbique 500 mg, boîte de 30 comprimés à croquer. Complément alimentaire.'),
+(13, 1, 'Dafalgan 1000 mg', 'Paracétamol 1000 mg, boîte de 8 comprimés. Antidouleur et antifièvre.'),
+(14, 1, 'Panadol 500 mg', 'Paracétamol 500 mg, boîte de 20 comprimés. Traitement symptomatique des douleurs et de la fièvre.'),
+(15, 1, 'Ixprim', 'Tramadol et paracétamol, boîte de 20 comprimés. Antalgique, sur ordonnance.'),
+(16, 1, 'Kardegic 75 mg', 'Acétylsalicylate de DL-lysine 75 mg, poudre en sachet. Usage médical encadré.'),
+(17, 1, 'Codoliprane 400 mg / 20 mg', 'Paracétamol et codéine, boîte de 16 comprimés. Antalgique, sur ordonnance.'),
+(18, 2, 'Advil 200 mg', 'Ibuprofène 200 mg, boîte de 20 comprimés enrobés. Anti-inflammatoire non stéroïdien (AINS).'),
+(19, 2, 'Voltaren 50 mg', 'Diclofénac sodique 50 mg, boîte de 30 comprimés gastro-résistants. Anti-inflammatoire, sur ordonnance.'),
+(20, 2, 'Voltarene Emulgel 1%', 'Diclofénac 1%, gel en tube. Application locale contre les douleurs inflammatoires.'),
+(21, 2, 'Ketoprofene 100 mg', 'Kétoprofène 100 mg, comprimés. Anti-inflammatoire, sur ordonnance.'),
+(22, 2, 'Apranax 550 mg', 'Naproxène sodique 550 mg, comprimés. Anti-inflammatoire et antidouleur, sur ordonnance.'),
+(23, 3, 'Zithromax 250 mg', 'Azithromycine 250 mg, boîte de 6 comprimés. Antibiotique macrolide, sur ordonnance.'),
+(24, 3, 'Orelox 100 mg', 'Cefpodoxime 100 mg, comprimés. Antibiotique céphalosporine, sur ordonnance.'),
+(25, 3, 'Pyostacine 500 mg', 'Pristinamycine 500 mg, comprimés. Antibiotique, sur ordonnance.'),
+(26, 3, 'Tavanic 500 mg', 'Lévofloxacine 500 mg, comprimés. Antibiotique fluoroquinolone, sur ordonnance.'),
+(27, 3, 'Flagyl 250 mg', 'Métronidazole 250 mg, boîte de 20 comprimés. Antibactérien et antiparasitaire, sur ordonnance.'),
+(28, 4, 'Meteospasmyl', 'Alvérine et siméticone, boîte de 40 capsules. Ballonnements et spasmes digestifs.'),
+(29, 4, 'Maalox', 'Hydroxyde d\'aluminium et hydroxyde de magnésium, comprimés ou suspension. Brûlures d\'estomac.'),
+(30, 4, 'Motilium 10 mg', 'Dompéridone 10 mg, boîte de 40 comprimés. Nausées et vomissements, sur ordonnance.'),
+(31, 4, 'Tiorfan 100 mg', 'Racécadotril 100 mg, gélules. Traitement symptomatique de la diarrhée aiguë.'),
+(32, 4, 'Inexium 20 mg', 'Ésoméprazole 20 mg, gélules gastro-résistantes. Reflux gastro-œsophagien, sur ordonnance.'),
+(33, 5, 'Humex Rhume', 'Association pour le soulagement des symptômes du rhume. Usage selon notice ou pharmacien.'),
+(34, 5, 'Seretide Diskus 250 mcg / 50 mcg', 'Fluticasone et salmétérol, poudre pour inhalation. Traitement de fond de l\'asthme, sur ordonnance.'),
+(35, 5, 'Aerius 5 mg', 'Desloratadine 5 mg, boîte de 15 comprimés. Antihistaminique contre les allergies respiratoires.'),
+(36, 5, 'Drill Toux Seche', 'Pastilles ou sirop pour calmer les quintes de toux sèche non productive.'),
+(37, 5, 'Fluimucil 200 mg', 'Acétylcystéine 200 mg, granulés. Fluidifiant des sécrétions bronchiques.'),
+(38, 6, 'Vitamine D3 1000 UI', 'Cholécalciférol 1000 UI, gouttes ou gélules. Soutien osseux et immunitaire.'),
+(39, 6, 'Magne B6', 'Magnésium et vitamine B6, comprimés. Contribue à réduire la fatigue et la nervosité.'),
+(40, 6, 'Tardyferon 80 mg', 'Sulfate ferreux 80 mg, comprimés. Supplémentation en fer.'),
+(41, 6, 'Bion 3 Senior', 'Vitamines, minéraux et probiotiques, comprimés. Complément alimentaire.'),
+(42, 6, 'Omega 3 1000 mg', 'Huile de poisson riche en EPA et DHA, capsules. Complément alimentaire.');
 
 -- --------------------------------------------------------
 
@@ -173,7 +219,8 @@ CREATE TABLE `stocks` (
 --
 
 INSERT INTO `stocks` (`id_stock`, `id_medicament`, `id_pharmacie`, `quantite`, `prix`, `image`) VALUES
-(1, 1, 1, 25, 3.500, 'assets/uploads/default-medicament.svg');
+(1, 1, 1, 25, 3.500, 'assets/uploads/default-medicament.svg'),
+(2, 2, 1, 50, 4.500, 'assets/uploads/default-medicament.svg');
 
 -- --------------------------------------------------------
 
@@ -212,7 +259,7 @@ CREATE TABLE `utilisateurs` (
 INSERT INTO `utilisateurs` (`id_utilisateur`, `nom`, `prenom`, `email`, `mot_de_passe_hash`, `telephone`, `photo_profil_url`, `role`, `statut`, `date_creation`, `derniere_connexion`, `token_souvenir`, `token_expiration`, `token_reset`, `reset_expiration`, `a2f_actif`, `a2f_email`, `a2f_totp`, `a2f_secret`, `a2f_code_hash`, `a2f_code_expiration`) VALUES
 (1, 'Skander', 'TRABELSI', 'skander.trabelsi@esprit.tn', '$2y$10$aF1BWnPxCOSr0UDvoT5wauafcLKigMqZyJfPJgjc/gz8gEzhnTp4K', '93524523', 'assets/uploads/profils/87b6e216f4c79ef9429a3fcf46778b25.jpg', 'admin', 'actif', '2026-11-24 14:34:32', '2026-11-28 20:59:03', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
 (2, 'Louay', 'CHOKKI', 'louay.chokki@esprit.tn', '$2y$10$XVgMmeUQmXTW5JF3X17/3OY./CuXZqAvMOi2YsBzDFJ8JnPXtiP96', '25000111', 'assets/uploads/default-avatar.svg', 'admin', 'actif', '2026-11-24 14:35:22', '2026-11-28 21:20:29', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(3, 'Nour', 'AZZABI', 'nour.azzabi@esprit.tn', '$2y$10$8fdlejevQmZD42M5WjtBh.hqA3WE2t18.H6xUHtCyJxSBfUTfvAFi', '52111000', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-11-24 14:37:56', '2026-11-29 12:46:52', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
+(3, 'Nour', 'AZZABI', 'nour.azzabi@esprit.tn', '$2y$10$8fdlejevQmZD42M5WjtBh.hqA3WE2t18.H6xUHtCyJxSBfUTfvAFi', '52111000', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-11-24 14:37:56', '2026-11-29 23:59:48', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
 (4, 'Abed El Malek', 'TRABELSI', 'trabelsi.malek@esprit.tn', '$2y$10$93iVOUY5MVhB49YxN52RueAHBoakhJobDsp3znAIvrmK7X2WIxEvy', '58000111', 'assets/uploads/default-avatar.svg', 'medecin', 'en_attente', '2026-11-22 14:41:21', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
 (5, 'Rimess', 'BenROMDHANE', 'rimes.benromdhane@esprit.tn', '$2y$10$Hi9crxmqPlZyzn85KNkJwuH74Pejs7uklxJF1zm7jRdkEry18s1eS', '98010101', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-11-24 14:42:45', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
 (6, 'Bechir', 'BRAHMI', 'bechir.brahmi@esprit.tn', '$2y$10$KjB8AJ8hVeoPRViIBBWAdusRhjL32prvcVZ4tFyWAYqye7YTkrfgy', '92030405', 'assets/uploads/default-avatar.svg', 'patient', 'suspendu', '2026-11-24 14:44:01', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
@@ -301,7 +348,7 @@ ALTER TABLE `admin`
 -- AUTO_INCREMENT pour la table `categories_medicament`
 --
 ALTER TABLE `categories_medicament`
-  MODIFY `id_categorie` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id_categorie` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT pour la table `medecins`
@@ -313,7 +360,7 @@ ALTER TABLE `medecins`
 -- AUTO_INCREMENT pour la table `medicaments`
 --
 ALTER TABLE `medicaments`
-  MODIFY `id_medicament` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id_medicament` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=43;
 
 --
 -- AUTO_INCREMENT pour la table `pharmacies`

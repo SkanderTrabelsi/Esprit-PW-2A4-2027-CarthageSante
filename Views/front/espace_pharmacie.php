@@ -44,10 +44,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $erreursAjout = $stockCtrl->ajouterStock($pro['id_pharmacie'], $_POST, $_FILES);
             if (empty($erreursAjout)) {
                 header('Location: espace_pharmacie.php?ajout=ok');
-                exit;
+                exit; 
             }
         }
-    /*
     //modification d'une carte
         elseif ($formType === 'modif_stock') {
             $erreurs = $stockCtrl->modifierStock($pro['id_pharmacie'], $_POST, $_FILES);
@@ -64,7 +63,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 exit;
             }
         }
-    */
 }
 
 ?>
@@ -159,44 +157,75 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                             </button>
                                         </div>
                                         <p>Ces informations sont visibles sur votre page pharmacie par tous les clients.</p>
+                                        <!--recherche-->
+                                            <div class="input-group stock-search-group mb-4">
+                                            <span class="input-group-text">
+                                                <i class="bi bi-search" aria-hidden="true"></i>
+                                            </span>
+                                            <input type="search" id="med_cat-search" class="form-control"
+                                                placeholder="par médicament ou catégorie"
+                                                aria-label="Rechercher un médicament ou une catégorie" />
+                                            </div>
                                         <!-- catalogue des medicaments -->
-                                        <div class="row g-4">
-                                            <?php foreach ($liste as $item): ?>
-                                                <!--couleur du badge selon la quantite-->
-                                                    <?php
-                                                        if ((int) $item['quantite'] === 0) {
-                                                            $badge = 'text-bg-danger';
-                                                            $etat = 'Rupture';
-                                                        } elseif ((int) $item['quantite'] <= 5) {
-                                                            $badge = 'text-bg-warning';
-                                                            $etat = 'Stock faible';
-                                                        } else {
-                                                            $badge = 'text-bg-success';
-                                                            $etat = 'En stock';
-                                                        }
-                                                    ?>
-                                                <div class="col-sm-6 col-lg-4">
-                                                    <div class="card medicament-card h-100" data-bs-toggle="modal" data-bs-target="#modalModif"
-                                                        data-id-stock="<?= (int) $item['id_stock'] ?>"
-                                                        data-nom="<?= htmlspecialchars($item['nom'], ENT_QUOTES, 'UTF-8') ?>"
-                                                        data-categorie="<?= htmlspecialchars($item['categorie'], ENT_QUOTES, 'UTF-8') ?>"
-                                                        data-description="<?= htmlspecialchars($item['description'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                                                        data-description-categorie="<?= htmlspecialchars($item['description_categorie'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                                                        data-prix="<?= htmlspecialchars($item['prix'], ENT_QUOTES, 'UTF-8') ?>"
-                                                        data-quantite="<?= (int) $item['quantite'] ?>"
-                                                        data-image="<?= htmlspecialchars($item['image'], ENT_QUOTES, 'UTF-8') ?>"
-                                                        data-seule="<?= ((int) $item['nb_pharmacies'] === 1) ? '1' : '0' ?>">
+                                            <div class="row g-4" id="catalogue-stock">
+                                                <?php foreach ($liste as $item): ?>
+                                                    <!--couleur du badge selon la quantite-->
+                                                        <?php
+                                                            if ((int) $item['quantite'] === 0) {
+                                                                $badge = 'text-bg-danger';
+                                                                $etat = 'Rupture';
+                                                            } elseif ((int) $item['quantite'] <= 5) {
+                                                                $badge = 'text-bg-warning';
+                                                                $etat = 'Stock faible';
+                                                            } else {
+                                                                $badge = 'text-bg-success';
+                                                                $etat = 'En stock';
+                                                            }
+                                                        ?>
+                                                    <div class="col-sm-6 col-lg-4 stock-card-col">
+                                                        <div class="card medicament-card h-100" data-bs-toggle="modal" data-bs-target="#modalModif"
+                                                            data-id_pharmacie="<?= (int) $pro['id_pharmacie'] ?>"
+                                                            data-id_stock="<?= (int) $item['id_stock'] ?>"
+                                                            data-nom="<?= htmlspecialchars($item['nom'], ENT_QUOTES, 'UTF-8') ?>"
+                                                            data-categorie="<?= htmlspecialchars($item['categorie'], ENT_QUOTES, 'UTF-8') ?>"
+                                                            data-description="<?= htmlspecialchars($item['description'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                                            data-description_categorie="<?= htmlspecialchars($item['description_categorie'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                                            data-prix="<?= htmlspecialchars($item['prix'], ENT_QUOTES, 'UTF-8') ?>"
+                                                            data-quantite="<?= (int) $item['quantite'] ?>"
+                                                            data-image="<?= htmlspecialchars($item['image'], ENT_QUOTES, 'UTF-8') ?>"
+                                                            data-seule="<?= ((int) $item['nb_pharmacies'] === 1) ? '1' : '0' ?>">
+                                                            <img src="../<?= htmlspecialchars($item['image'], ENT_QUOTES, 'UTF-8') ?>"
+                                                                class="card-img-top medicament-img"
+                                                                alt="<?= htmlspecialchars($item['nom'], ENT_QUOTES, 'UTF-8') ?>">
+                                                            <div class="card-body">
+                                                                <span class="badge text-bg-light mb-2">
+                                                                    <?= htmlspecialchars($item['categorie'], ENT_QUOTES, 'UTF-8') ?>
+                                                                </span>
+                                                                <h3 class="card-title h5">
+                                                                    <?= htmlspecialchars($item['nom'], ENT_QUOTES, 'UTF-8') ?>
+                                                                </h3>
+                                                                <p class="medicament-prix mb-2">
+                                                                    <?= number_format($item['prix'], 3, ',', ' ') ?> DT
+                                                                </p>
+                                                                <span class="badge <?= $badge ?>"><?= $etat ?></span>
+                                                                <small class="text-body-secondary ms-1">Quantité : <?= (int) $item['quantite'] ?></small>
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                            <?php endforeach; ?>
-
-                                            <!-- liste vide -->
-                                            <?php if (empty($liste)): ?>
-                                                <div class="col-12">
-                                                    <p class="text-center mb-0">Aucun médicament dans votre stock pour le moment.</p>
-                                                </div>
-                                            <?php endif; ?>
-                                        </div>
+                                                <?php endforeach; ?>
+                                                <!-- acueun recherche coresp -->
+                                                    <div class="col-12 d-none" id="aucun-resultat-recherche">
+                                                        <p class="text-center text-body-secondary mb-0">
+                                                            Aucun médicament ou catégorie ne correspond à votre recherche.
+                                                        </p>
+                                                    </div>
+                                                <!-- liste vide -->
+                                                <?php if (empty($liste)): ?>
+                                                    <div class="col-12">
+                                                        <p class="text-center mb-0">Aucun médicament dans votre stock pour le moment.</p>
+                                                    </div>
+                                                <?php endif; ?>
+                                            </div>
                                     </div>
                                 </div>
                             <!-- reservation -->
@@ -233,9 +262,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <h2 class="modal-title fs-5" id="titreModalAjout">Ajouter un médicament</h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                     </div>
-                    <form action="" method="post" enctype="multipart/form-data" id="formAjout"
-                        data-medicaments="<?= htmlspecialchars(json_encode($listeMedicaments), ENT_QUOTES, 'UTF-8') ?>"
-                        data-categories="<?= htmlspecialchars(json_encode($listeCategories), ENT_QUOTES, 'UTF-8') ?>">
+                    <form action="" method="post" enctype="multipart/form-data" id="formAjout">
                         <input type="hidden" name="form_type" value="ajout_stock">
                         <div class="modal-body">
                             <!-- erreurs de l'ajout -->
@@ -255,26 +282,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <div class="row gx-4 gy-3">
                                 <div class="col-md-6">
                                     <label for="nom_medicament" class="form-label">Nom du médicament</label>
-                                    <div class="position-relative">
-                                        <span></span>
-                                        <div class="input-group">
-                                            <input type="text" class="form-control" id="nom_medicament" name="nom_medicament"
-                                                autocomplete="off"
-                                                value="<?= htmlspecialchars($_POST['nom_medicament'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                                        </div>
-                                        <div class="list-group suggestions-liste d-none" id="suggestions-medicament"></div>
+                                    <span></span>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="nom_medicament" name="nom_medicament"
+                                            list="liste-medicaments" autocomplete="off"
+                                            value="<?= htmlspecialchars($_POST['nom_medicament'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                                            <datalist id="liste-medicaments">
+                                                <?php foreach ($listeMedicaments as $m): ?>
+                                                    <option value="<?= htmlspecialchars($m['nom'], ENT_QUOTES, 'UTF-8') ?>"
+                                                        data-categorie="<?= htmlspecialchars($m['categorie'], ENT_QUOTES, 'UTF-8') ?>"
+                                                        data-description="<?= htmlspecialchars($m['description'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                                                <?php endforeach; ?>
+                                            </datalist>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <label for="categorie" class="form-label">Catégorie</label>
-                                    <div class="position-relative">
-                                        <span></span>
-                                        <div class="input-group">
-                                            <input type="text" class="form-control" id="categorie" name="categorie"
-                                                autocomplete="off"
-                                                value="<?= htmlspecialchars($_POST['categorie'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                                        </div>
-                                        <div class="list-group suggestions-liste d-none" id="suggestions-categorie"></div>
+                                    <span></span>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="categorie" name="categorie"
+                                            list="liste-categories" autocomplete="off"
+                                            value="<?= htmlspecialchars($_POST['categorie'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                                            <datalist id="liste-categories">
+                                                <?php foreach ($listeCategories as $c): ?>
+                                                    <option value="<?= htmlspecialchars($c['nom'], ENT_QUOTES, 'UTF-8') ?>"
+                                                        data-description="<?= htmlspecialchars($c['description'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                                                <?php endforeach; ?>
+                                            </datalist>
                                     </div>
                                 </div>
                                 <div class="col-12">
@@ -338,45 +372,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <form action="" method="post" enctype="multipart/form-data" id="formModif">
                         <input type="hidden" name="form_type" value="modif_stock">
                         <input type="hidden" name="id_stock" id="modif_id_stock" value="">
+                        <input type="hidden" name="id_pharmacie" id="modif_id_pharmacie" value="">
                         <div class="modal-body">
                             <div class="text-center mb-3">
                                 <img id="modif_apercu" alt="Image du médicament" class="apercu-medicament">
                             </div>
                             <!-- note : medicament partage avec d'autres pharmacies -->
-                            <div class="alert alert-info d-none" id="modif_note">
-                                Ce médicament est aussi proposé par d'autres pharmacies : son nom, sa catégorie et sa description
-                                ne peuvent pas être modifiés. Vous pouvez changer le prix, la quantité et l'image.
+                            <div class="alert alert-info" id="modif_note">
+                                Médicament proposé par d'autres pharmacies: son nom, sa catégorie ne peuvent pas être modifiés.
                             </div>
                             <div class="row gx-4 gy-3">
                                 <div class="col-md-6">
                                     <label for="modif_nom" class="form-label">Nom du médicament</label>
                                     <span></span>
                                     <div class="input-group">
-                                        <input type="text" class="form-control" id="modif_nom" name="nom_medicament" autocomplete="off">
+                                        <input type="text" class="form-control bg-body-secondary" readonly id="modif_nom" name="nom_medicament" autocomplete="off">
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <label for="modif_categorie" class="form-label">Catégorie</label>
-                                    <div class="position-relative">
-                                        <span></span>
-                                        <div class="input-group">
-                                            <input type="text" class="form-control" id="modif_categorie" name="categorie" autocomplete="off">
-                                        </div>
-                                        <div class="list-group suggestions-liste d-none" id="suggestions-modif-categorie"></div>
+                                    <span></span>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control bg-body-secondary" readonly list="liste-categories" id="modif_categorie" name="categorie" autocomplete="off">
                                     </div>
+                                    <div class="list-group suggestions-liste d-none" id="suggestions-modif-categorie"></div>
                                 </div>
                                 <div class="col-12">
                                     <label for="modif_description" class="form-label">Description du médicament</label>
                                     <span></span>
                                     <div class="input-group">
-                                        <textarea class="form-control" id="modif_description" name="description" rows="2"></textarea>
+                                        <textarea class="form-control bg-body-secondary" readonly id="modif_description" name="description" rows="2"></textarea>
                                     </div>
                                 </div>
                                 <div class="col-12">
                                     <label for="modif_description_categorie" class="form-label">Description de la catégorie</label>
                                     <span></span>
                                     <div class="input-group">
-                                        <textarea class="form-control" id="modif_description_categorie" name="description_categorie" rows="2"></textarea>
+                                        <textarea class="form-control bg-body-secondary" readonly id="modif_description_categorie" name="description_categorie" rows="2"></textarea>
                                     </div>
                                 </div>
                                 <div class="col-md-4">
@@ -403,7 +435,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             </div>
                         </div>
                         <div class="modal-footer justify-content-between">
-                            <button type="button" class="btn btn-outline-danger" id="btnSupprimer">
+                            <button type="button" class="btn btn-outline-danger" id="btnSupprimer" data-bs-toggle="modal" data-bs-target="#modalSuppr">
                                 <i class="bi bi-trash"></i> Retirer de mon stock
                             </button>
                             <div>
@@ -415,8 +447,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
             </div>
         </div>
-
-    <!-- modal confirmation : retirer du stock -->
+    <!-- modal retirer du stock -->
         <div class="modal fade" id="modalSuppr" tabindex="-1" aria-labelledby="titreModalSuppr" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
@@ -430,7 +461,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="modal-body">
                             <p class="mb-0">
                                 Voulez-vous vraiment retirer <strong id="suppr_nom"></strong> de votre stock ?
-                                Il reste dans le catalogue des autres pharmacies.
                             </p>
                         </div>
                         <div class="modal-footer">
@@ -445,5 +475,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php require_once './includes/footer.php'; ?>
     <?php require_once './includes/scripts.php'; ?>
     <script src="../assets/js/espace_pharmacie.js"></script>
+    <!-- pour que le modal mayetsakarch kif famma erreur -->
+        <?php if (!empty($erreursAjout)): ?>
+        <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            new bootstrap.Modal(document.getElementById('modalAjout')).show();
+        });
+        </script>
+        <?php endif; ?>
 </body>
 </html>

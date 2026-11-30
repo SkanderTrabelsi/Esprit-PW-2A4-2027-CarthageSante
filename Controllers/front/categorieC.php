@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../../db.php';
-require_once __DIR__ . '/../../Models/categorie.php';
+require_once __DIR__ . '/../../Models/categorie.php';  
 
 class categorieC{
     public function listeCategorie(){
@@ -40,6 +40,19 @@ class categorieC{
         }catch(Exception $e){
             die("Erreur: ".$e->getMessage());
         } 
+    }
+
+    public function affCategorie($id){
+        $db=config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT * FROM categories_medicament WHERE id_categorie = :id");
+            $req->execute([
+                ":id" => $id
+            ]);
+            return $req-> fetch();
+        }catch(Exception $e){
+            die("Erreur ".$e->getMessage());
+        }
     }
 }
 ?>

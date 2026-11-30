@@ -11,7 +11,7 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
     exit;
 } 
 
-// suppression (modal)
+// suppression (modal) 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id_supprimer'])) {
     $idSuppr = (int) $_POST['id_supprimer'];
     if ($idSuppr > 0 ) {

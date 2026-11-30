@@ -1,0 +1,323 @@
+<?php
+$pageTitle = "Liste des medicaments";
+$currentPage = "liste_med";
+require_once '../../Controllers/front/includes/session.php';
+require_once '../../Controllers/front/medicamentC.php';
+require_once '../../Controllers/front/categorieC.php';
+
+// admin kahaw ichouf page
+if (($_SESSION['role'] ?? '') !== 'admin') {
+    header('Location: ../front/login.php');
+    exit;
+}
+
+//importation liste des categorie lkolhom
+$cc = new categorieC();
+$liste = $cc->listeCategorie()->fetchAll();
+
+
+$erreurs = [];
+$erreursAjout = [];
+$succes = "";
+if (isset($_GET['ajout'])) {
+    $succes = "Le médicament a été ajouté.";
+} elseif (isset($_GET['modif'])) {
+    $succes = "Le médicament a été modifié.";
+} elseif (isset($_GET['suppr'])) {
+    $succes = "Le médicament a été retiré.";
+}
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $formType = $_POST['form_type'] ?? '';
+    //ajout d'un medicament
+        if ($formType === 'ajout') {
+            $erreursAjout = $stockCtrl->ajouterStock($pro['id_pharmacie'], $_POST, $_FILES);
+            if (empty($erreursAjout)) {
+                header('Location: liste_cat_med.php?ajout=ok');
+                exit; 
+            }
+        }
+    //modification d'une carte
+        elseif ($formType === 'modif') {
+            $erreurs = $stockCtrl->modifierStock($pro['id_pharmacie'], $_POST, $_FILES);
+            if (empty($erreurs)) {
+                header('Location: liste_cat_med.php?modif=ok');
+                exit;
+            }
+        }
+    //retirer du stock
+        elseif ($formType === 'suppr') {
+            $erreurs = $stockCtrl->supprimerStock($pro['id_pharmacie'], $_POST['id_stock'] ?? 0);
+            if (empty($erreurs)) {
+                header('Location: liste_cat_med.php?suppr=ok');
+                exit;
+            }
+        }
+}
+?>
+
+<!DOCTYPE html>
+<html lang="fr">
+<?php require_once './includes/head.php'; ?>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+    <div class="app-wrapper">
+        <?php require_once './includes/header.php'; ?>
+        <?php require_once './includes/sidebar.php'; ?>
+        <main class="app-main">
+            <!--begin::App Content Header-->
+                <div class="app-content-header">
+                    <!--begin::Container--> 
+                    <div class="container-fluid">
+                        <!--begin::Row-->
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <h1 class="mb-0 fs-3">Liste de tous les categories</h1>
+                            </div>
+                            <div class="col-sm-6">
+                                <nav aria-label="breadcrumb">
+                                    <ol class="breadcrumb float-sm-end">
+                                        <li class="breadcrumb-item"><a href="index.php">Accueil</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page">categories</li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                        <!--end::Row-->
+                    </div>
+                    <!--end::Container-->
+                </div>
+            <!--end::App Content Header-->
+            <!--begin::App Content-->
+                <div class="app-content">
+                    <!--begin::Container-->
+                    <div class="container-fluid">
+                        <!--begin::Row-->
+                        <div class="row">
+                            <div class="col-12">
+                                <!--begin::Card-->
+                                <div class="card mb-4">
+                                    <!--El Header du tableau-->
+                                        <div class="card-header">
+                                            <div class="row g-2 align-items-center">
+                                                <div class="col-12 col-md-4">
+                                                    <h3 class="card-title">Dictionaire des categories</h3>
+                                                </div>
+                                                <div class="col-12 col-md-8">
+                                                    <div class="d-flex flex-wrap justify-content-md-end gap-2">
+                                                        <div class="input-group input-group-sm w-auto">
+                                                            <!--recherche-->
+                                                                <span class="input-group-text">
+                                                                    <i class="bi bi-search" aria-hidden="true"></i>
+                                                                </span>
+                                                                <input type="search" id="med_cat-search" class="form-control"
+                                                                    placeholder="par médicament ou catégorie"
+                                                                    aria-label="Rechercher un médicament ou une catégorie" />
+                                                        </div>
+                                                        <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalAjout">
+                                                            <i class="bi bi-plus-lg"></i>
+                                                            Ajouter d'une categorie
+                                                        </button> 
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    
+                                    <!--El tbleau daffichage-->
+                                        <div class="card-body p-0">
+                                            <div class="table-responsive">
+                                                <table class="table table-hover align-middle m-0">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>nom</th>
+                                                            <th>description</th>
+                                                            <th class="text-end">Actions</th>
+                                                        </tr>
+                                                    </thead>    
+                                                <!-- affichages des utilisateurs --> 
+                                                    <tbody>
+                                                        <?php if (empty($liste)) { ?>
+                                                            <tr>
+                                                                <td colspan="7" class="text-center">Aucune categorie à afficher</td>
+                                                            </tr>
+                                                        <?php } ?>
+                                                        <?php foreach($liste as $c) {?>
+                                                            <tr data-nom="<?= htmlspecialchars($c['nom'], ENT_QUOTES, 'UTF-8') ?>">
+                                                                <td>   
+                                                                    <span><?= htmlspecialchars($c['nom'], ENT_QUOTES, 'UTF-8') ?></span>                                                               
+                                                                </td>
+                                                                <td>
+                                                                    <?= htmlspecialchars($c['description'], ENT_QUOTES, 'UTF-8') ?>
+                                                                </td>
+                                                                <!-- les buttons -->
+                                                                    <td class="text-end"> 
+                                                                        <div class="btn-group btn-group-sm"> 
+                                                                            <!-- btn modifier --> 
+                                                                                <button type="button" class="btn btn-sm btn-outline-rose"
+                                                                                    data-bs-toggle="modal" data-bs-target="#modalModif"
+                                                                                    aria-label="Modifier"    
+                                                                                    title="Modifier"                                                                
+                                                                                    data-id="<?= $c['id_categorie'] ?>"
+                                                                                    data-nom="<?= $c['nom'] ?>"
+                                                                                    data-des="<?= $c['description'] ?>"
+                                                                                    >                                                                      
+                                                                                    <i class="bi bi-pencil-square" aria-hidden="true"> </i>
+                                                                                </button>
+                                                                            <!-- btn suprimer -->                                                                             
+                                                                                <button type="button" class="btn btn-outline-danger"
+                                                                                    data-bs-toggle="modal" data-bs-target="#modalSuppr"
+                                                                                    aria-label="Supprimer"    
+                                                                                    title="Supprimer"                                                                
+                                                                                    data-id="<?= $c['id_categorie'] ?>"
+                                                                                    data-nom="<?= $c['nom'] ?>" 
+                                                                                    >                                                                      
+                                                                                    <i class="bi bi-trash" aria-hidden="true"> </i>
+                                                                                </button>
+                                                                        </div>
+                                                                    </td>
+                                                            </tr>
+                                                        <?php } ?>                                               
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    
+                                    <!--Footer du tableau-->
+                                        <div class="card-footer clearfix">
+                                            <!--nb utilisateur total-->
+                                            <div class="float-start pt-1 fs-7 text-body-secondary">
+                                                Total : <?= count($liste) ?> categorie(s)
+                                            </div>
+                                        </div>
+                                    
+                                </div>
+                                <!--end::Card-->
+                            </div>
+                            <!-- /.col -->
+                        </div>
+                        <!--end::Row-->
+                    </div>
+                    <!--end::Container-->
+                </div>
+            <!--end::App Content-->
+        </main>
+
+    <!-- modal ajout medicament -->
+        <div class="modal fade" id="modalAjout" tabindex="-1" aria-labelledby="titreModalAjout" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="titreModalAjout">Ajouter une categorie</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <form action="" method="post" id="formAjout">
+                        <input type="hidden" name="form_type" value="ajout">
+                        <div class="modal-body">
+                            <!-- erreurs de l'ajout -->
+                            <?php if (!empty($erreursAjout)): ?>
+                                <div class="alert alert-danger" role="alert">
+                                    <ul class="mb-0">
+                                        <?php foreach ($erreursAjout as $err): ?>
+                                            <li><?= htmlspecialchars((string) $err, ENT_QUOTES, 'UTF-8') ?></li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                </div>
+                            <?php endif; ?>
+
+                            <p class="small text-body-secondary">
+                            </p>
+                            <div class="row gx-4 gy-3">
+                                <div class="col-md-6">
+                                    <label for="nom_categorie" class="form-label">Nom de la categorie</label>
+                                    <span></span>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="nom" name="nom_categorie"
+                                            list="liste-categories" autocomplete="off"
+                                            value="<?= htmlspecialchars($_POST['nom_categorie'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <label for="description" class="form-label">Description de la categorie</label>
+                                    <span></span>
+                                    <div class="input-group">
+                                        <textarea class="form-control" id="description" name="description" rows="2"><?= htmlspecialchars($_POST['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-submit w-auto px-4">Ajouter</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <?php require_once './includes/footer.php'; ?>
+    <!-- modal retirer du stock -->
+        <div class="modal fade" id="modalSuppr" tabindex="-1" aria-labelledby="titreModalSuppr" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="titreModalSuppr">Retirer cette categorie ?</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <form action="" method="post" id="formSuppr">
+                        <input type="hidden" name="form_type" value="suppr">
+                        <input type="hidden" name="id_stock" id="suppr_id_stock" value="">
+                        <div class="modal-body">
+                            <p class="mb-0">
+                                Voulez-vous vraiment retirer <strong id="suppr_nom"></strong>
+                            </p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-danger">Oui, retirer</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    <!-- modification d'une categorie -->
+        <div class="modal fade" id="modalModif" tabindex="-1" aria-labelledby="titreModalModif" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="titreModalModif">Fiche de la categorie</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <form action="" method="post" enctype="multipart/form-data" id="formModif">
+                        <input type="hidden" name="form_type" value="modif">
+                        <input type="hidden" name="id_med" id="modif_id_med" value="">
+                        <div class="modal-body">
+                            <div class="row gx-4 gy-3">
+                                <div class="col-md-6">
+                                    <label for="modif_nom" class="form-label">Nom de la categorie</label>
+                                    <span></span>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="modif_nom" name="nom_categorie" autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <label for="modif_description" class="form-label">Description de la categorie</label>
+                                    <span></span>
+                                    <div class="input-group">
+                                        <textarea class="form-control" id="modif_description" name="description" rows="2"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer justify-content-between">
+                            <div>
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                                <button type="submit" class="btn btn-submit w-auto px-4">Enregistrer</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <?php require_once './includes/scripts.php'; ?>
+    <script src="../assets/js/liste_med et liste_cat.js"></script>
+</body>
+
+</html>
