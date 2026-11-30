@@ -196,8 +196,8 @@ class stockC{
                     } else {
                         $id_cat = $catexiste['id_categorie'];
                     }
-                //crea medicament
-                    $nmed = new Medicament($id_cat, $nom, $des);
+                //crea medicament 
+                    $nmed = new Medicament($id_cat, $nom, $des,NULL);
                     $id_med = (new medicamentC())->addMedicament($nmed);
             }else { // recup dwe
                 $id_med = $dwe['id_medicament'];

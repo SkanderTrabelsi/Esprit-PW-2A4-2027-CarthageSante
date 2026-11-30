@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $formType = $_POST['form_type'] ?? '';
     //ajout d'un medicament
         if ($formType === 'ajout') {
-            $erreursAjout = $stockCtrl->ajouterStock($pro['id_pharmacie'], $_POST, $_FILES);
+            $erreursAjout = $mc->ajoutMed($_POST);
             if (empty($erreursAjout)) {
                 header('Location: liste_med.php?ajout=ok');
                 exit; 
@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     //modification d'une carte
         elseif ($formType === 'modif') {
-            $erreurs = $stockCtrl->modifierStock($pro['id_pharmacie'], $_POST, $_FILES);
+            $erreurs = $mc->modifierMed($_POST);
             if (empty($erreurs)) {
                 header('Location: liste_med.php?modif=ok');
                 exit;
@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     //retirer du stock
         elseif ($formType === 'suppr') {
-            $erreurs = $stockCtrl->supprimerStock($pro['id_pharmacie'], $_POST['id_stock'] ?? 0);
+            $erreurs = $mc->supprimerMed($_POST['id'] ?? 0);
             if (empty($erreurs)) {
                 header('Location: liste_med.php?suppr=ok');
                 exit;
@@ -176,7 +176,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                                                                     title="Modifier"                                                                
                                                                                     data-id="<?= $m['id_medicament'] ?>"
                                                                                     data-nom="<?= $m['nom'] ?>" 
-                                                                                    data-cat="<?= $m['categorie'] ?>"
+                                                                                    data-cat="<?= $m['id_categorie'] ?>"
                                                                                     data-des="<?= $m['description'] ?>"
                                                                                     data-poso="<?= $m['posologie'] ?>"
                                                                                     >                                                                      
@@ -262,12 +262,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                             <select class="form-control" id="categorie" name="categorie">
                                                 <option value="">Selectioner une categorie</option>
                                                 <?php foreach ($listeCategories as $c): ?>
-                                                    <option value="<?= htmlspecialchars($c['nom'], ENT_QUOTES, 'UTF-8') ?>">
+                                                    <option value="<?= htmlspecialchars($c['id_categorie'], ENT_QUOTES, 'UTF-8') ?>">
                                                         <?= htmlspecialchars($c['nom'], ENT_QUOTES, 'UTF-8') ?>
                                                     </option>
                                                 <?php endforeach; ?>
                                             </select>
-                                    </div>
+                                    </div> 
                                 </div>
                                 <div class="col-12">
                                     <label for="description" class="form-label">Description du médicament</label>
@@ -294,7 +294,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
         </div>
         <?php require_once './includes/footer.php'; ?>
-    <!-- modal retirer du stock -->
+    <!-- modal retirer -->
         <div class="modal fade" id="modalSuppr" tabindex="-1" aria-labelledby="titreModalSuppr" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
@@ -304,7 +304,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                     <form action="" method="post" id="formSuppr">
                         <input type="hidden" name="form_type" value="suppr">
-                        <input type="hidden" name="id_stock" id="suppr_id_stock" value="">
+                        <input type="hidden" name="id" id="suppr_id" value="">
                         <div class="modal-body">
                             <p class="mb-0">
                                 Voulez-vous vraiment retirer <strong id="suppr_nom"></strong>
@@ -328,7 +328,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                     <form action="" method="post" enctype="multipart/form-data" id="formModif">
                         <input type="hidden" name="form_type" value="modif">
-                        <input type="hidden" name="id_med" id="modif_id_med" value="">
+                        <input type="hidden" name="id" id="modif_id" value="">
                         <div class="modal-body">
                             <div class="row gx-4 gy-3">
                                 <div class="col-md-6">
@@ -339,12 +339,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     </div>
                                 </div>
                                 <div class="col-md-6">
-                                    <label for="modif_categorie" class="form-label">Catégorie</label>
+                                    <label for="categorie" class="form-label">Catégorie</label>
                                     <span></span>
                                     <div class="input-group">
-                                        <input type="text" class="form-control" list="liste-categories" id="modif_categorie" name="categorie" autocomplete="off">
-                                    </div>
-                                    <div class="list-group suggestions-liste d-none" id="suggestions-modif-categorie"></div>
+                                        <select class="form-control" id="modif_categorie" name="categorie">
+                                            <?php foreach ($listeCategories as $c): ?>
+                                                <option value="<?= htmlspecialchars($c['id_categorie'], ENT_QUOTES, 'UTF-8') ?>">
+                                                    <?= htmlspecialchars($c['nom'], ENT_QUOTES, 'UTF-8') ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div> 
                                 </div>
                                 <div class="col-12">
                                     <label for="modif_description" class="form-label">Description du médicament</label>

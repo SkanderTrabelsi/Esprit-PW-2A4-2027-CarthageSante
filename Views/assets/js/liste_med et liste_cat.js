@@ -28,11 +28,11 @@ function filtrer() {
 modalSuppr.addEventListener("show.bs.modal", function (event) {
     const bouton = event.relatedTarget;   // btn eli hal le modal
     //les champs du modal
-    const id_stock = document.getElementById("suppr_id_stock");
+    const id = document.getElementById("suppr_id");
     const suppr_nom = document.getElementById("suppr_nom");
 
     // nabathou les donnee lel champs ta modal
-    id_stock.value = bouton.dataset.id;    
+    id.value = bouton.dataset.id;    
     suppr_nom.textContent = bouton.dataset.nom;
 });
 
@@ -40,12 +40,12 @@ modalSuppr.addEventListener("show.bs.modal", function (event) {
 modalModif.addEventListener("show.bs.modal", function (event) {
     const bouton = event.relatedTarget;   // btn eli hal le modal
     //les champs du modal
-    const id_med = document.getElementById("modif_id_med");
+    const id = document.getElementById("modif_id");
     const modif_nom = document.getElementById("modif_nom");
     const modif_description = document.getElementById("modif_description");
     
     // nabathou les donnee lel champs ta modal
-    id_med.value = bouton.dataset.id;    
+    id.value = bouton.dataset.id;    
     modif_nom.value = bouton.dataset.nom;
     modif_description.value = bouton.dataset.des;
 

@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $formType = $_POST['form_type'] ?? '';
     //ajout d'un medicament
         if ($formType === 'ajout') {
-            $erreursAjout = $stockCtrl->ajouterStock($pro['id_pharmacie'], $_POST, $_FILES);
+            $erreursAjout = $cc->ajoutCat($_POST);
             if (empty($erreursAjout)) {
                 header('Location: liste_cat_med.php?ajout=ok');
                 exit; 
@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     //modification d'une carte
         elseif ($formType === 'modif') {
-            $erreurs = $stockCtrl->modifierStock($pro['id_pharmacie'], $_POST, $_FILES);
+            $erreurs = $cc->modifierCat($_POST);
             if (empty($erreurs)) {
                 header('Location: liste_cat_med.php?modif=ok');
                 exit;
@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     //retirer du stock
         elseif ($formType === 'suppr') {
-            $erreurs = $stockCtrl->supprimerStock($pro['id_pharmacie'], $_POST['id_stock'] ?? 0);
+            $erreurs = $cc->supprimerCat($_POST['id'] ?? 0);
             if (empty($erreurs)) {
                 header('Location: liste_cat_med.php?suppr=ok');
                 exit;
@@ -262,7 +262,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                     <form action="" method="post" id="formSuppr">
                         <input type="hidden" name="form_type" value="suppr">
-                        <input type="hidden" name="id_stock" id="suppr_id_stock" value="">
+                        <input type="hidden" name="id" id="suppr_id" value="">
                         <div class="modal-body">
                             <p class="mb-0">
                                 Voulez-vous vraiment retirer <strong id="suppr_nom"></strong>
@@ -286,13 +286,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                     <form action="" method="post" enctype="multipart/form-data" id="formModif">
                         <input type="hidden" name="form_type" value="modif">
-                        <input type="hidden" name="id_med" id="modif_id_med" value="">
+                        <input type="hidden" name="id" id="modif_id" value="">
                         <div class="modal-body">
                             <div class="row gx-4 gy-3">
                                 <div class="col-md-6">
                                     <label for="modif_nom" class="form-label">Nom de la categorie</label>
                                     <span></span>
-                                    <div class="input-group">
+                                    <div class="input-group"> 
                                         <input type="text" class="form-control" id="modif_nom" name="nom_categorie" autocomplete="off">
                                     </div>
                                 </div>
