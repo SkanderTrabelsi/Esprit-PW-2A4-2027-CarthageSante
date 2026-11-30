@@ -1,9 +1,10 @@
 <?php
+/** MODULE ADMIN — URGENCES & ÉQUIPEMENTS : consultation et mise à jour des statuts. */
 $pageTitle="Gestion des urgences";$currentPage="alertes";
-require_once '../../Controllers/front/includes/session.php';require_once '../../Controllers/front/urgenceReclamationC.php';
+require_once '../../Controllers/front/includes/session.php';require_once '../../Controllers/front/urgences/UrgenceController.php';
 if(($_SESSION['role']??'')!=='admin'){header('Location: ../front/login.php');exit;}
 if(empty($_SESSION['csrf_token']))$_SESSION['csrf_token']=bin2hex(random_bytes(32));
-$esc=fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');$svc=new urgenceCarthage();$message='';
+$esc=fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');$svc=new UrgenceController();$message='';
 if($_SERVER['REQUEST_METHOD']==='POST'&&hash_equals($_SESSION['csrf_token'],(string)($_POST['csrf']??''))){
  $id=(int)($_POST['id_alerte']??0);$action=$_POST['action']??'';
  try{if($action==='alerte'&&in_array($_POST['statut']??'', ['en_attente','en_cours','traitee','annulee'],true))$svc->changerStatutAlerte($id,$_POST['statut']);

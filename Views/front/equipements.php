@@ -1,9 +1,10 @@
 <?php
+/** MODULE 2 — ÉQUIPEMENTS : déclaration et suivi des besoins liés à une alerte. */
 $pageTitle="Mes équipements"; $currentPage="equipements";
-require_once '../../Controllers/front/includes/session.php'; require_once '../../Controllers/front/urgenceReclamationC.php';
+require_once '../../Controllers/front/includes/session.php'; require_once '../../Controllers/front/urgences/UrgenceController.php';
 if(empty($_SESSION['id_utilisateur'])){header('Location: login.php');exit;}
 if(empty($_SESSION['csrf_token']))$_SESSION['csrf_token']=bin2hex(random_bytes(32));
-$esc=fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');$service=new urgenceCarthage();$err='';$ok='';
+$esc=fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');$service=new UrgenceController();$err='';$ok='';
 $mesAlertes=$service->mesAlertes((int)$_SESSION['id_utilisateur']);
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!hash_equals($_SESSION['csrf_token'],(string)($_POST['csrf']??'')))$err="Session expirée.";

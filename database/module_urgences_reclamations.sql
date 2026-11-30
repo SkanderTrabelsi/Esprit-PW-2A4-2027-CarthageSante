@@ -1,3 +1,7 @@
+-- ================================================================
+-- MES MODULES : URGENCES / ÉQUIPEMENTS / RÉCLAMATIONS / RÉPONSES
+-- Fichier SQL dédié aux fonctionnalités développées dans ce projet.
+-- ================================================================
 -- Migration des modules Urgences, Équipements et Réclamations
 -- À exécuter une seule fois dans la base carthage_sante après les tables utilisateurs.
 -- Compatible avec la structure SQL fournie (MariaDB / MySQL).

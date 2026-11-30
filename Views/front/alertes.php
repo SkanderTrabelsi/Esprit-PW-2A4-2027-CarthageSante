@@ -1,11 +1,12 @@
 <?php
+/** MODULE 1 — URGENCES : création et suivi des alertes par l'utilisateur. */
 $pageTitle="Alertes d'urgence"; $currentPage="alertes";
 require_once '../../Controllers/front/includes/session.php';
-require_once '../../Controllers/front/urgenceReclamationC.php';
+require_once '../../Controllers/front/urgences/UrgenceController.php';
 if (empty($_SESSION['id_utilisateur'])) { header('Location: login.php'); exit; }
 if (empty($_SESSION['csrf_token'])) $_SESSION['csrf_token']=bin2hex(random_bytes(32));
 $esc=fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');
-$service=new urgenceCarthage(); $erreur=''; $succes='';
+$service=new UrgenceController(); $erreur=''; $succes='';
 if ($_SERVER['REQUEST_METHOD']==='POST') {
     if (!hash_equals($_SESSION['csrf_token'],(string)($_POST['csrf']??''))) { $erreur="Session expirée. Rechargez la page."; }
     else {

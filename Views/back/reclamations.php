@@ -1,9 +1,10 @@
 <?php
+/** MODULE ADMIN — RÉPONSES : traitement des réclamations et réponse au patient. */
 $pageTitle="Gestion des réclamations";$currentPage="reclamations";
-require_once '../../Controllers/front/includes/session.php';require_once '../../Controllers/front/urgenceReclamationC.php';
+require_once '../../Controllers/front/includes/session.php';require_once '../../Controllers/front/reclamations/ReclamationController.php';
 if(($_SESSION['role']??'')!=='admin'){header('Location: ../front/login.php');exit;}
 if(empty($_SESSION['csrf_token']))$_SESSION['csrf_token']=bin2hex(random_bytes(32));
-$esc=fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');$svc=new reclamationCarthage();$message='';$erreur='';
+$esc=fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');$svc=new ReclamationController();$message='';$erreur='';
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!hash_equals($_SESSION['csrf_token'],(string)($_POST['csrf']??'')))$erreur="Session expirée.";
  else {$id=(int)($_POST['id_reclamation']??0);$action=$_POST['action']??'';

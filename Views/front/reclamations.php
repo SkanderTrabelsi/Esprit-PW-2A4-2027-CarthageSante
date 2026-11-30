@@ -1,9 +1,10 @@
 <?php
+/** MODULE 3 — RÉCLAMATIONS : dépôt et consultation des réponses par l'utilisateur. */
 $pageTitle="Réclamations";$currentPage="reclamations";
-require_once '../../Controllers/front/includes/session.php';require_once '../../Controllers/front/urgenceReclamationC.php';
+require_once '../../Controllers/front/includes/session.php';require_once '../../Controllers/front/reclamations/ReclamationController.php';
 if(empty($_SESSION['id_utilisateur'])){header('Location: login.php');exit;}
 if(empty($_SESSION['csrf_token']))$_SESSION['csrf_token']=bin2hex(random_bytes(32));
-$esc=fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');$service=new reclamationCarthage();$err='';$ok='';
+$esc=fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');$service=new ReclamationController();$err='';$ok='';
 if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!hash_equals($_SESSION['csrf_token'],(string)($_POST['csrf']??'')))$err="Session expirée. Rechargez la page.";
  else {$d=['sujet'=>trim($_POST['sujet']??''),'categorie'=>$_POST['categorie']??'autre','description'=>trim($_POST['description']??'')];
