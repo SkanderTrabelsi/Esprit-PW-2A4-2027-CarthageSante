@@ -7,9 +7,12 @@
 Thumbs.db
 
 # Dépendances et journaux
-vendor/
+
 node_modules/
 *.log
 
 # Fichiers locaux
 .env
+
+#photo utilisateur
+Views/assets/uploads/profils/*

@@ -1,0 +1,8 @@
+/* Modules Urgences, Équipements et Réclamations — identité Carthage Santé */
+:root { --cs-green: #104840; --cs-gold: #C09868; }
+body .section-title h2 { color: var(--cs-green); }
+body .btn-primary { background: var(--cs-green); border-color: var(--cs-green); }
+body .btn-primary:hover, body .btn-primary:focus { background: #0b3933; border-color: #0b3933; }
+body .card { border-radius: 14px; }
+body .form-control:focus, body .form-select:focus { border-color: var(--cs-gold); box-shadow: 0 0 0 .2rem rgba(192,152,104,.16); }
+body .table thead th { color: var(--cs-green); white-space: nowrap; }
