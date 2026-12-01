@@ -16,11 +16,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       }
       $role = $_SESSION['role'] ?? '';
       if($role === 'admin'){
-          header('Location: ../back/index.php');
+        header('Location: ../back/index.php');
       }else if($role === 'medecin'){
-          header('Location: espace_medecin.php');
+        header('Location: espace_medecin.php');
       }else if($role === 'pharmacie'){
-          header('Location: espace_pharmacie.php');
+        header('Location: espace_pharmacie.php');
+      }else{
+        header('Location: index.php');
       }
       exit;
     }

@@ -2,8 +2,10 @@
 require_once __DIR__ . '/../../db.php';
 require_once __DIR__ . '/../../Models/stock.php';
 require_once __DIR__ . '/../../Models/medicament.php';
+require_once __DIR__ . '/../../Models/reservation.php';
 require_once __DIR__ . '/medicamentC.php';
 require_once __DIR__ . '/categorieC.php';
+require_once __DIR__ . '/reservationC.php';
 
 class stockC{
 
@@ -23,6 +25,23 @@ class stockC{
                 ":id" => $id
             ]);
             return $req;
+        }catch(Exception $e){
+            die("Erreur ".$e->getMessage());
+        }
+    }
+
+    public function affStock($id_stock, $id_pharmacie){
+        $db=config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT * FROM stocks
+            WHERE id_stock = :ids
+            AND id_pharmacie = :idp
+            ");
+            $req->execute([
+                "ids" => $id_stock,
+                "idp" => $id_pharmacie
+            ]);
+            return $req->fetch();
         }catch(Exception $e){
             die("Erreur ".$e->getMessage());
         }
@@ -80,7 +99,7 @@ class stockC{
             $erreurs[] = "Le nom est obligatoire.";
         }if(!is_numeric($prix) || $prix <= 0){
             $erreurs[] = "Le prix dois etre superieur a 0.";
-        }if(ctype_digit($qut) < 0){
+        }if(!ctype_digit($qut)){
             $erreurs[] = "La quantite est obligatoire est supperieur a 0.";
         }
 
@@ -177,8 +196,8 @@ class stockC{
                     } else {
                         $id_cat = $catexiste['id_categorie'];
                     }
-                //crea medicament
-                    $nmed = new Medicament($id_cat, $nom, $des);
+                //crea medicament 
+                    $nmed = new Medicament($id_cat, $nom, $des,NULL);
                     $id_med = (new medicamentC())->addMedicament($nmed);
             }else { // recup dwe
                 $id_med = $dwe['id_medicament'];
@@ -191,10 +210,135 @@ class stockC{
         }catch (Throwable $e) {
             if ($db->inTransaction()) {
                 $db->rollBack();
+                $this->supprimerPhoto($photo);
             }
             $erreurs[] = "Une erreur est survenue lors de l'enregistrement du medicament.";
             return $erreurs;
         }
     }
+
+    public function modifierStock($id_pharmacie, array $post, array $files){
+        $erreurs = [];
+        //les champs
+        $id_s = $_POST['id_stock'];
+        $prix = trim($post['prix'] ?? '');
+        $qut = trim($post['quantite'] ?? '');
+        $fichier = $files['image'] ?? null;
+
+        //controle saisie 
+        if(!is_numeric($prix) || $prix <= 0){
+            $erreurs[] = "Le prix dois etre superieur a 0.";
+        }
+        if(!ctype_digit($qut)){
+            $erreurs[] = "La quantite est obligatoire est supperieur a 0.";
+        }
+
+        // nkoso script w nraj3o tableau err
+        if (!empty($erreurs)) {
+            return $erreurs;
+        }
+
+        //nekhdou el photo eli mahtouta tawa
+        $stockActuel = $this->affStock($id_s,$id_pharmacie);
+        $photo = $stockActuel['image'];
+        $ext = '';
+        $photoEnvoyee = ($fichier !== null && $fichier['error'] !== UPLOAD_ERR_NO_FILE);
+        if ($photoEnvoyee) {
+            if ($fichier['error'] === UPLOAD_ERR_INI_SIZE || $fichier['size'] > 2 * 1024 * 1024) {
+                $erreurs[] = "La photo ne doit pas dépasser 2 Mo.";
+            } elseif ($fichier['error'] !== UPLOAD_ERR_OK) {
+                $erreurs[] = "Erreur lors de l'envoi de la photo.";
+            } else {
+                // nchoufou el extention chniya
+                $info = @getimagesize($fichier['tmp_name']);
+                $types = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'];
+                if ($info === false || !isset($types[$info[2]])) {
+                    $erreurs[] = "La photo doit être une image JPG, PNG ou WEBP.";
+                } else {
+                    $ext = $types[$info[2]];
+                }
+            }
+        }
+
+        // nkoso script w nraj3o tableau err
+        if (!empty($erreurs)) {
+            return $erreurs;
+        }
+
+        //nsajlo taswira
+        if ($photoEnvoyee) {
+            $nomFichier = bin2hex(random_bytes(16)) . '.' . $ext;
+            $dossier = __DIR__ . '/../../Views/assets/uploads/medicament/';
+            if (!move_uploaded_file($fichier['tmp_name'], $dossier . $nomFichier)) {
+                $erreurs[] = "Impossible d'enregistrer la photo.";
+                return $erreurs;
+            }
+            $photo = 'assets/uploads/medicament/' . $nomFichier;
+        }
+
+        //nabathou lel base donne
+        $db = config::getConnexion();
+        try {
+            $req = $db->prepare("UPDATE stocks
+            SET quantite = :q ,prix = :p ,image = :i
+            WHERE id_stock = :ids AND id_pharmacie = :idp");
+            $req->execute([
+                ":q"  => $qut,
+                ":p"  => $prix,
+                ":i"  => $photo,
+                ":ids" => $id_s,
+                "idp" => $id_pharmacie
+            ]);
+            //photo jdida tsajlet donc nfas5ou el 9dima
+            if ($photoEnvoyee) {
+                $this->supprimerPhoto($photo);
+            }
+            return [];
+        }catch (Exception $e) {
+            die("Error: " . $e->getMessage());
+        }
+    }
+
+    public function supprimerStock($id_pharmacie, $id_stock){
+        $erreurs = [];
+        $stock = $this->affStock($id_stock,$id_pharmacie);
+        if($stock){
+            $statut = (new reservationC())->statutReservation($id_pharmacie,$stock['id_medicament']);
+            if($statut === 'en_attente' || $statut === 'confirmee'){
+                $erreurs[] = "Des reservation sont deja placer sur ce medicament annuler les avant de le suprimer.";
+            }
+        }else{
+            $erreurs[] = "Ce médicament n'est pas dans votre stock.";
+        }
+
+        //nkoso mankamlouch
+        if (!empty($erreurs)) {
+            return $erreurs;
+        }
+
+        //ken mafamech des erreur nfaskhou
+        $db=config::getConnexion();
+        try{
+            $req = $db->prepare("DELETE FROM stocks WHERE id_stock = :ids AND id_pharmacie = :idp");
+            $req->execute([
+                ":ids" => $id_stock,
+                ":idp" => $id_pharmacie
+            ]);
+            $this->supprimerPhoto($stock['image']);
+            return [];
+        }catch(Exception $e){
+            die("Erreur ".$e->getMessage());
+        }
+    }
+
+    private function supprimerPhoto($chemin){
+        if (!str_starts_with((string) $chemin, 'assets/uploads/medicaments/')) {
+            return;
+        }
+        $fichier = __DIR__ . '/../../Views/assets/uploads/medicaments/' . basename($chemin);
+        if (is_file($fichier)) {
+            unlink($fichier);
+        }
+    }
 }
-?>
+?> 

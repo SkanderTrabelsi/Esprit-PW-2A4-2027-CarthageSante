@@ -1,34 +1,61 @@
-//les donnees envoyees par PHP (attributs data- du formulaire d'ajout)
-const formAjout = document.getElementById("formAjout");
-const medicaments = JSON.parse(formAjout.dataset.medicaments);
-const categories = JSON.parse(formAjout.dataset.categories);
-
-//les champs du formulaire d'ajout
-const fNom = document.getElementById("nom_medicament");
-const fCat = document.getElementById("categorie");
-const fDesc = document.getElementById("description");
-const fDescCat = document.getElementById("description_categorie");
-const fPrix = document.getElementById("prix");
-const fQte = document.getElementById("quantite");
-const fImg = document.getElementById("image");
-const sugMed = document.getElementById("suggestions-medicament");
-const sugCat = document.getElementById("suggestions-categorie");
-const modalAjout = document.getElementById("modalAjout");
-
-//les champs de la fiche de modification
-const formModif = document.getElementById("formModif");
+const formulaire = document.getElementById("formAjout");
+//champs
+const nom = document.getElementById("nom_medicament");
+const cat = document.getElementById("categorie");
+const des = document.getElementById("description");
+const des_c = document.getElementById("description_categorie");
+const prix = document.getElementById("prix");
+const qut = document.getElementById("quantite");
+const recherche = document.getElementById("med_cat-search");
+//les carte avec medic
+const cartesStock = document.querySelectorAll(".stock-card-col");
+const msgAucunResultat = document.getElementById("aucun-resultat-recherche");
+//les champs des liste
+const list_m = document.querySelectorAll("#liste-medicaments option");
+const list_c = document.querySelectorAll("#liste-categories option");
+//modals
+const modal = document.getElementById("modalAjout");
 const modalModif = document.getElementById("modalModif");
-const mNom = document.getElementById("modif_nom");
-const mCat = document.getElementById("modif_categorie");
-const mDesc = document.getElementById("modif_description");
-const mDescCat = document.getElementById("modif_description_categorie");
-const mPrix = document.getElementById("modif_prix");
-const mQte = document.getElementById("modif_quantite");
-const mImg = document.getElementById("modif_image");
-const mApercu = document.getElementById("modif_apercu");
-const mNote = document.getElementById("modif_note");
-const sugModifCat = document.getElementById("suggestions-modif-categorie");
-const modalSuppr = document.getElementById("modalSuppr");
+const modalSuppr = document.getElementById("modalSuppr");   
+
+//nabathou les donne lel modal spr
+modalSuppr.addEventListener("show.bs.modal", function () {
+    //les champs du modal
+    const id_stock = document.getElementById("suppr_id_stock");
+    const suppr_nom = document.getElementById("suppr_nom");
+    //ne5dhou les donne mel model modif (deja mahloul)
+    const modifIdStock = document.getElementById("modif_id_stock");
+    const modifNom = document.getElementById("modif_nom");
+
+    id_stock.value = modifIdStock.value;    // nabathou el id mta stock lel model
+    suppr_nom.textContent = modifNom.value;
+});
+
+//nabathou les donne lel modal modif
+modalModif.addEventListener("show.bs.modal", function (event) {
+    //les champs du modal
+    const id_pharmacie = document.getElementById("modif_id_pharmacie");
+    const id_stock = document.getElementById("modif_id_stock");
+    const modif_nom = document.getElementById("modif_nom");
+    const modif_categorie = document.getElementById("modif_categorie");
+    const modif_description = document.getElementById("modif_description");
+    const modif_description_categorie = document.getElementById("modif_description_categorie");
+    const modif_prix = document.getElementById("modif_prix");
+    const modif_quantite = document.getElementById("modif_quantite");
+    const image_ancienne = document.getElementById("modif_apercu");
+
+
+    const div = event.relatedTarget;   // div eli halet le modal 
+    id_pharmacie.value = div.dataset.id_pharmacie;    // nabathou el id mta pharmacie lel model
+    id_stock.value = div.dataset.id_stock;    // nabathou el id mta stock lel model
+    modif_nom.value = div.dataset.nom;
+    modif_categorie.value = div.dataset.categorie;
+    modif_description.value = div.dataset.description;
+    modif_description_categorie.value = div.dataset.description_categorie;
+    modif_prix.value = div.dataset.prix;
+    modif_quantite.value = div.dataset.quantite;
+    image_ancienne.src = "../" +div.dataset.image;
+});
 
 //fnc afficher les erreur 
 function affe(input, message) {
@@ -45,301 +72,142 @@ function affe(input, message) {
     }
 }
 
-//texte propre pour comparer : minuscule, sans accent, sans espace en trop
-function normaliser(texte) {
-    return texte.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
-}
+//filtrage par recherche
+function filtrer() {
+    const texte = recherche.value.trim().toLowerCase().replaceAll(" ", "");
+    let nbVisibles = 0;
 
-//champ en lecture seule avec une valeur
-function verrouiller(champ, valeur) {
-    champ.value = valeur;
-    champ.readOnly = true;
-    champ.classList.add("bg-body-secondary");
-}
-
-//champ libre
-function deverrouiller(champ) {
-    champ.readOnly = false;
-    champ.classList.remove("bg-body-secondary");
-}
-
-//chercher par nom exact (sans tenir compte des majuscules et accents)
-function trouverMedicament(nom) {
-    return medicaments.find(function (m) {
-        return normaliser(m.nom) === normaliser(nom);
-    });
-}
-function trouverCategorie(nom) {
-    return categories.find(function (c) {
-        return normaliser(c.nom) === normaliser(nom);
-    });
-}
-
-//categorie : si elle existe on affiche sa description (lecture seule), sinon le champ est libre
-function synchroniserCategorie(champCat, champDescCat) {
-    const cat = trouverCategorie(champCat.value);
-    if (cat) {
-        verrouiller(champDescCat, cat.description ?? "");
-    } else if (champDescCat.readOnly) {
-        deverrouiller(champDescCat);
-        champDescCat.value = "";
-    }
-}
-
-//medicament : si il existe on reprend sa description et sa categorie (lecture seule)
-function synchroniserMedicament() {
-    const med = trouverMedicament(fNom.value);
-    if (med) {
-        verrouiller(fDesc, med.description ?? "");
-        verrouiller(fCat, med.categorie);
-        synchroniserCategorie(fCat, fDescCat);
-    } else if (fDesc.readOnly) {
-        //il existait avant : on vide et on libere les champs
-        deverrouiller(fDesc);
-        fDesc.value = "";
-        deverrouiller(fCat);
-        fCat.value = "";
-        deverrouiller(fDescCat);
-        fDescCat.value = "";
-    }
-}
-
-//afficher les suggestions : ceux qui COMMENCENT par ce que l'utilisateur tape
-function afficherSuggestions(champ, boite, noms, apresChoix) {
-    boite.innerHTML = "";
-    const texte = normaliser(champ.value);
-    if (texte === "" || champ.readOnly) {
-        boite.classList.add("d-none");
-        return;
-    }
-    const trouves = noms.filter(function (nom) {
-        return normaliser(nom).startsWith(texte);
-    }).slice(0, 8);
-    if (trouves.length === 0) {
-        boite.classList.add("d-none");
-        return;
-    }
-    trouves.forEach(function (nom) {
-        const bouton = document.createElement("button");
-        bouton.type = "button";
-        bouton.className = "list-group-item list-group-item-action";
-        bouton.textContent = nom;
-        bouton.addEventListener("click", function () {
-            champ.value = nom;
-            boite.classList.add("d-none");
-            apresChoix();
-        });
-        boite.appendChild(bouton);
-    });
-    boite.classList.remove("d-none");
-}
-
-//brancher les suggestions sur un champ
-function activerSuggestions(champ, boite, noms, apresChoix) {
-    champ.addEventListener("input", function () {
-        apresChoix();
-        afficherSuggestions(champ, boite, noms, apresChoix);
-    });
-    champ.addEventListener("blur", function () {
-        setTimeout(function () {
-            boite.classList.add("d-none");
-        }, 150);
-    });
-}
-
-//controle prix, quantite et image (meme controle pour l'ajout et la modification)
-function verifierPrixQuantiteImage(prix, qte, img) {
-    let ok = true;
-
-    const p = prix.value.trim().replace(",", ".");
-    if (p === "" || isNaN(p) || Number(p) <= 0) {
-        affe(prix, "Le prix doit etre superieur a 0");
-        ok = false;
-    } else {
-        affe(prix, "");
-    }
-
-    if (!/^\d+$/.test(qte.value.trim())) {
-        affe(qte, "La quantite doit etre un nombre entier positif ou nul");
-        ok = false;
-    } else {
-        affe(qte, "");
-    }
-
-    if (img.files.length > 0) {
-        const f = img.files[0];
-        if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) {
-            affe(img, "L'image doit etre au format JPG, PNG ou WEBP");
-            ok = false;
-        } else if (f.size > 2 * 1024 * 1024) {
-            affe(img, "L'image ne doit pas depasser 2 Mo");
-            ok = false;
-        } else {
-            affe(img, "");
+    cartesStock.forEach(function (col) {
+        const carte = col.querySelector(".medicament-card");
+        const nomMed = (carte?.dataset.nom || "").toLowerCase().replaceAll(" ", "");
+        const catMed = (carte?.dataset.categorie || "").toLowerCase().replaceAll(" ", "");
+        const okTexte = texte === "" || nomMed.includes(texte) || catMed.includes(texte);
+        //nahiw les carte eli mahomch fel recherche
+        col.classList.toggle("d-none", !okTexte );
+        if (okTexte) {
+            nbVisibles++;
         }
-    } else {
-        affe(img, "");
-    }
-    return ok;
+    });
+    msgAucunResultat.classList.toggle("d-none", nbVisibles > 0 || cartesStock.length === 0);
 }
-
-//controle nom, categorie et descriptions (seulement les champs qu'on peut ecrire)
-function verifierMedicament(nom, cat, desc, descCat) {
-    let ok = true;
-
-    if (nom.readOnly) {
-        affe(nom, "");
-    } else if (nom.value.trim() === "") {
-        affe(nom, "Le nom du medicament est obligatoire");
-        ok = false;
-    } else if (nom.value.trim().length > 150) {
-        affe(nom, "Le nom ne depasse pas 150 caracteres");
-        ok = false;
-    } else {
-        affe(nom, "");
-    }
-
-    if (cat.readOnly) {
-        affe(cat, "");
-    } else if (cat.value.trim() === "") {
-        affe(cat, "La categorie est obligatoire");
-        ok = false;
-    } else if (cat.value.trim().length > 100) {
-        affe(cat, "La categorie ne depasse pas 100 caracteres");
-        ok = false;
-    } else {
-        affe(cat, "");
-    }
-
-    if (desc.readOnly) {
-        affe(desc, "");
-    } else if (desc.value.trim() === "") {
-        affe(desc, "La description du medicament est obligatoire");
-        ok = false;
-    } else if (desc.value.trim().length > 1000) {
-        affe(desc, "La description ne depasse pas 1000 caracteres");
-        ok = false;
-    } else {
-        affe(desc, "");
-    }
-
-    if (descCat.readOnly) {
-        affe(descCat, "");
-    } else if (descCat.value.trim() === "") {
-        affe(descCat, "Cette categorie est nouvelle : sa description est obligatoire");
-        ok = false;
-    } else if (descCat.value.trim().length > 1000) {
-        affe(descCat, "La description ne depasse pas 1000 caracteres");
-        ok = false;
-    } else {
-        affe(descCat, "");
-    }
-    return ok;
-}
-
-// ============ FORMULAIRE D'AJOUT ============
-
-activerSuggestions(fNom, sugMed, medicaments.map(function (m) { return m.nom; }), synchroniserMedicament);
-activerSuggestions(fCat, sugCat, categories.map(function (c) { return c.nom; }), function () {
-    synchroniserCategorie(fCat, fDescCat);
-});
 
 //controle saisie
-formAjout.addEventListener("submit", function (event) {
+formulaire.addEventListener("submit", function (event) {
     event.preventDefault();
     let frmv = true;
 
-    if (!verifierMedicament(fNom, fCat, fDesc, fDescCat)) {
+    if(nom.value.trim() === ""){
+        affe(nom,"Le nom est obligatoire");
         frmv = false;
+    }else {
+        affe(nom, "");
     }
-    if (!verifierPrixQuantiteImage(fPrix, fQte, fImg)) {
+
+    if(cat.value.trim() === ""){
+        affe(cat,"La categorie est obligatoire");
         frmv = false;
+    }else {
+        affe(cat, "");
+    }
+
+    if(!des.readOnly && des.value.trim() === ""){
+        affe(des,"Ce medicament est nouveau : sa description est obligatoire");
+        frmv = false;
+    }else {
+        affe(des, "");
+    }
+
+    if(!des_c.readOnly && des_c.value.trim() === ""){
+        affe(des_c,"Cette categorie est nouvelle : sa description est obligatoire");
+        frmv = false;
+    }else {
+        affe(des_c, "");
+    }
+
+    const p = prix.value.trim().replace(",", ".");
+    if(p === "" || isNaN(p) ||  Number(p) <= 0){
+        affe(prix,"Le prix doit etre superieur a 0");
+        frmv = false;
+    }else {
+        affe(prix, "");
+    }
+
+    const q = qut.value.trim();
+    if(q === "" || !/^\d+$/.test(q)){
+        affe(qut,"La quantite doit etre un nombre positif ou nul");
+        frmv = false;
+    }else {
+        affe(qut, "");
     }
 
     //nabathou le formulair si tt est corecte
     if (frmv) {
-        formAjout.submit();
+        formulaire.submit();
     }
 });
 
-//quand on ferme le modal : on vide tout
-modalAjout.addEventListener("hidden.bs.modal", function () {
-    [fNom, fCat, fDesc, fDescCat, fPrix, fQte, fImg].forEach(function (champ) {
-        champ.value = "";
-        affe(champ, "");
-    });
-    [fCat, fDesc, fDescCat].forEach(deverrouiller);
-});
+//chercher le medicament eli tektab fel liste
+function chercherMedicament() {
+    const nom_med = nom.value.trim().toLowerCase();
+    let trouv = null;
 
-//si le modal s'ouvre avec des valeurs (apres une erreur serveur)
-synchroniserMedicament();
-synchroniserCategorie(fCat, fDescCat);
-
-// ============ FICHE / MODIFICATION ============
-
-activerSuggestions(mCat, sugModifCat, categories.map(function (c) { return c.nom; }), function () {
-    synchroniserCategorie(mCat, mDescCat);
-});
-
-//quand on clique sur une carte : on remplit la fiche avec les data- de la carte
-modalModif.addEventListener("show.bs.modal", function (event) {
-    const carte = event.relatedTarget;
-    if (!carte) {
-        return;
-    }
-    document.getElementById("modif_id_stock").value = carte.dataset.idStock;
-    document.getElementById("suppr_id_stock").value = carte.dataset.idStock;
-    document.getElementById("suppr_nom").textContent = carte.dataset.nom;
-
-    mPrix.value = carte.dataset.prix.replace(".", ",");
-    mQte.value = carte.dataset.quantite;
-    mImg.value = "";
-    mApercu.src = "../" + carte.dataset.image;
-
-    [mNom, mCat, mDesc, mDescCat, mPrix, mQte, mImg].forEach(function (champ) {
-        affe(champ, "");
+    list_m.forEach(function (option) {
+        if (option.value.toLowerCase() === nom_med) {
+            trouv = option;
+        }
     });
 
-    if (carte.dataset.seule === "1") {
-        //on est la seule pharmacie : on peut tout modifier
-        mNom.value = carte.dataset.nom;
-        mCat.value = carte.dataset.categorie;
-        mDesc.value = carte.dataset.description;
-        mDescCat.value = carte.dataset.descriptionCategorie;
-        [mNom, mCat, mDesc, mDescCat].forEach(deverrouiller);
-        synchroniserCategorie(mCat, mDescCat);
-        mNote.classList.add("d-none");
-    } else {
-        //d'autres pharmacies l'ont : lecture seule
-        verrouiller(mNom, carte.dataset.nom);
-        verrouiller(mCat, carte.dataset.categorie);
-        verrouiller(mDesc, carte.dataset.description);
-        verrouiller(mDescCat, carte.dataset.descriptionCategorie);
-        mNote.classList.remove("d-none");
+    //el dwe mawjoud fel dataliste(fel BD) donc nemchiw n3amrou les info
+    if(trouv !== null){
+        des.value = trouv.dataset.description;
+        cat.value = trouv.dataset.categorie;
+        des.readOnly = true;
+        cat.readOnly = true;
+        des.classList.add("bg-body-secondary");
+        cat.classList.add("bg-body-secondary");
+        chercherCategorie();
+    }else{
+        if(des.readOnly === true){
+            des.value = "";
+            cat.value = "";
+            des.readOnly = false;
+            cat.readOnly = false;
+            des.classList.remove("bg-body-secondary");
+            cat.classList.remove("bg-body-secondary");
+            chercherCategorie();
+        }
     }
-});
+}
 
-//controle saisie
-formModif.addEventListener("submit", function (event) {
-    event.preventDefault();
-    let frmv = true;
+//chercher la categorie eli tketbet fel liste
+function chercherCategorie() {
+    const nom_cat = cat.value.trim().toLowerCase();
+    let trouv = null;
 
-    if (!verifierMedicament(mNom, mCat, mDesc, mDescCat)) {
-        frmv = false;
+    list_c.forEach(function (option) {
+        if (option.value.toLowerCase() === nom_cat) {
+            trouv = option;
+        }
+    });
+
+    //el cat mawjouda fel dataliste(fel BD) donc nemchiw n3amrou les info
+    if(trouv !== null){
+        des_c.value = trouv.dataset.description;
+        des_c.readOnly = true;
+        des_c.classList.add("bg-body-secondary");
+    }else{
+        if(des_c.readOnly === true){
+            des_c.value = ""; 
+            des_c.readOnly = false;
+            des_c.classList.remove("bg-body-secondary");
+        }
     }
-    if (!verifierPrixQuantiteImage(mPrix, mQte, mImg)) {
-        frmv = false;
-    }
+}
 
-    if (frmv) {
-        formModif.submit();
-    }
-});
-
-//bouton "retirer" : on ferme la fiche puis on ouvre la confirmation
-document.getElementById("btnSupprimer").addEventListener("click", function () {
-    modalModif.addEventListener("hidden.bs.modal", function () {
-        new bootstrap.Modal(modalSuppr).show();
-    }, { once: true });
-    bootstrap.Modal.getInstance(modalModif).hide();
-});
+recherche.addEventListener("input", filtrer);
+filtrer();
+nom.addEventListener("input", chercherMedicament);
+cat.addEventListener("input", chercherCategorie);
+//idha ken el modal yet7al avec des valeurs (apres une erreur php)
+chercherMedicament();
+chercherCategorie();
