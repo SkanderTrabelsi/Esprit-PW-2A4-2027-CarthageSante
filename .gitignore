@@ -16,3 +16,4 @@ node_modules/
 
 #photo utilisateur
 Views/assets/uploads/profils/*
+Views/assets/uploads/medicament/*
