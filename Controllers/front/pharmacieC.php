@@ -30,7 +30,7 @@ class pharmacieC{
         }catch(Exception $e){
             die("Error: ".$e->getMessage());
         }
-    }
+    } 
 
     public function removePharmacie($id){
         $db = config::getConnexion();

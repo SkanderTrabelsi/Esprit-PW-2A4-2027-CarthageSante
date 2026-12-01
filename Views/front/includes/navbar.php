@@ -23,18 +23,6 @@ if (!function_exists('navActive')) {
                 <ul>
                     <li><a href="index.php" class="<?php echo navActive('index', $currentPage); ?>">Home</a></li>
                     <li><a href="about.php" class="<?php echo navActive('about', $currentPage); ?>">About</a></li>
-                    <li><a href="404.php" class="<?php echo navActive('404', $currentPage); ?>">404</a></li>
-                    <li class="dropdown">
-                        <a href="#">
-                            <span>Gest utilisateurs</span>
-                            <i class="bi bi-chevron-down toggle-dropdown"></i>
-                        </a>
-                        <ul>
-                            <li><a href="login.php" class="<?php echo navActive('login', $currentPage); ?>">Se Connecter</a></li>
-                            <li><a href="register.php" class="<?php echo navActive('register', $currentPage); ?>">Sinscrire</a></li>
-                            <li><a href="forgot-password.php" class="<?php echo navActive('mpds oublier', $currentPage); ?>">Mdp oubliee</a></li>
-                        </ul>
-                    </li>
                     <li><a href="contact.php" class="<?php echo navActive('contact', $currentPage); ?>">Contact</a></li>
                     <!-- drop down user -->
                         <?php if (! empty($_SESSION['id_utilisateur'])): ?>
@@ -55,10 +43,13 @@ if (!function_exists('navActive')) {
                                         </div>
                                     </li>
                                     <li><a href="profile.php?id=<?php echo($_SESSION['id_utilisateur']) ?>" class="<?php echo navActive('profile', $currentPage); ?>"><i class="bi bi-person me-2"></i>Profil</a></li>
-                          
-                                    <?php if ($_SESSION['role'] === 'admin'): ?>
+<?php if ($_SESSION['role'] === 'admin'){ ?>
                                         <li><a href="../back/index.php"><i class="bi bi-speedometer2 me-2"></i>Backoffice</a></li>
-                                    <?php endif; ?>
+                                    <?php }if ($_SESSION['role'] === 'medecin'){ ?>
+                                        <li><a href="espace_medecin.php"><i class="bi bi-speedometer2 me-2"></i>Espace pro</a></li>
+                                    <?php }if ($_SESSION['role'] === 'pharmacie'){ ?>
+                                        <li><a href="espace_pharmacie.php"><i class="bi bi-speedometer2 me-2"></i>Espace pro</a></li>
+                                    <?php } ?>
                                     <li><a href="logout.php" class="nav-logout-link"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a></li>
                                 </ul>
                             </li>

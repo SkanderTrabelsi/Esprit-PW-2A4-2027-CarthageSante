@@ -3,7 +3,7 @@ const icon = document.getElementById("iconm");
 const btna = document.getElementById("affmdp");
 const cmdp = document.getElementById("loginPassword");
 
-//aff mdps
+//aff mdps 
 function affmdp(){
     if(btna.checked){
         icon.classList.add("bi-unlock-fill");

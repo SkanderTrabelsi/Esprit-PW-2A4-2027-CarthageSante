@@ -7,10 +7,20 @@ require_once '../../Controllers/front/utilisateurC.php';
 $erreurs = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $utilisateurCtrl = new utilisateurC();
-    $erreurs = $utilisateurCtrl->inscription($_POST, $_FILES,false);
-    if (empty($erreurs)) {
-        header("Location: login.php?inscrit=1");
-        exit;
+    if (isset($_POST['credential'])) { //inscription avec le btn google
+        //on efface une ancienne inscription google non terminee
+        unset($_SESSION['google_inscription']);
+        $erreurs = $utilisateurCtrl->connexionGoogle($_POST, true);
+        if (empty($erreurs)) {
+            header("Location: completer-inscription.php");
+            exit;
+        }
+    } else {//inscription noraml maghir google
+        $erreurs = $utilisateurCtrl->inscription($_POST, $_FILES,false);
+        if (empty($erreurs)) {
+            header("Location: login.php?inscrit=1");
+            exit;
+        }
     }
 }
 ?>
@@ -76,6 +86,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <span class="err "></span>
                         <div class="input-group mb-3">
                             <input id="registerPassword" name="password" type="password" class="form-control" placeholder="Mot De Passe"/>
+                            <button type="button" id="btnGenMdp" class="btn btn-outline-secondary" title="Suggérer un mot de passe fort">
+                                    <i class="bi bi-magic"></i> 
+                            </button>
                             <div class="input-group-text">
                                 <span id="iconm" class="bi bi-lock-fill"></span>
                             </div>
@@ -136,6 +149,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <div class="input-group-text"><span class="bi bi-hash"></span></div>
                             </div>
 
+                            <div class="mb-3">
+                                <button type="button" id="btnLocaliser" class="btn btn-sm btn-outline-primary w-100">
+                                    <i class="bi bi-geo-alt-fill me-1"></i> Récupérer ma position actuelle
+                                </button>
+                                <small id="statusLocalisation" class="text-muted d-block mt-1"></small>
+                            </div>
+
                             <label class="visually-hidden" for="registerAdresse">Adresse</label>
                             <span class="err "></span>
                             <div class="input-group mb-3">
@@ -154,13 +174,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <div class="input-group-text"><span class="bi bi-building"></span></div>
                             </div>
 
-                            <label class="visually-hidden" for="registerHoraires">Horaires</label>
+                            <?php
+                            $joursChoisis = $_POST['jours'] ?? [];
+                            $heureDebut = $_POST['heure_debut'] ?? '08:00';
+                            $heureFin   = $_POST['heure_fin'] ?? '18:30';
+                            $joursListe = [
+                                'Lun' => 'Lu',
+                                'Mar' => 'Ma',
+                                'Mer' => 'Me',
+                                'Jeu' => 'Je',
+                                'Ven' => 'Ve',
+                                'Sam' => 'Sa',
+                                'Dim' => 'Di',
+                            ];
+                            ?>
+                            <label class="form-label mb-1">Horaires</label>
+                            <input type="hidden" id="registerHoraires" name="horaires"
+                                value="<?= htmlspecialchars($_POST['horaires'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                             <span class="err "></span>
-                            <div class="input-group mb-3">
-                                <input id="registerHoraires" name="horaires" type="text" class="form-control" placeholder="Horaires (ex : Lun-Ven 08h-18h)" 
-                                    value="<?= htmlspecialchars($_POST['horaires'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                                />
-                                <div class="input-group-text"><span class="bi bi-clock"></span></div>
+                            <div class="input-group border rounded-2 p-2 mb-3">
+                                <div class="d-flex justify-content-between align-items-center w-100 mb-2">
+                                    <?php foreach ($joursListe as $val => $court): ?>
+                                        <div class="form-check m-0">
+                                            <input class="form-check-input" type="checkbox" name="jours[]" id="j_<?= $val ?>" value="<?= $val ?>"
+                                                <?= in_array($val, $joursChoisis, true) ? 'checked' : '' ?>>
+                                            <label class="form-check-label small" for="j_<?= $val ?>" title="<?= $val ?>"><?= $court ?></label>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                                <div class="row g-2 w-100">
+                                    <div class="col-6">
+                                        <label class="form-label small mb-1" for="heure_debut">De</label>
+                                        <input type="time" class="form-control form-control-sm" id="heure_debut" name="heure_debut"
+                                            value="<?= htmlspecialchars($heureDebut, ENT_QUOTES, 'UTF-8') ?>">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small mb-1" for="heure_fin">À</label>
+                                        <input type="time" class="form-control form-control-sm" id="heure_fin" name="heure_fin"
+                                            value="<?= htmlspecialchars($heureFin, ENT_QUOTES, 'UTF-8') ?>">
+                                    </div>
+                                </div>
                             </div>
 
                             <label class="visually-hidden" for="registerLatitude">Latitude</label>
@@ -229,9 +282,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <div class="social-auth-links text-center mb-3 d-grid gap-2">
                     <p>- OU -</p>
-                    <a href="#" class="btn btn-danger">
-                        <i class="bi bi-google me-2"></i> S'inscrire avec Google
-                    </a>
+                    <!-- btn gooogle -->
+                        <div id="g_id_onload"
+                            data-client_id="<?= htmlspecialchars(config::env('GOOGLE_CLIENT_ID'), ENT_QUOTES, 'UTF-8') ?>"
+                            data-login_uri="<?= (isset($_SERVER['HTTPS']) ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'] . $_SERVER['SCRIPT_NAME'] ?>"
+                            data-ux_mode="redirect"
+                            data-auto_prompt="false">
+                        </div>
+                        <div class="position-relative mx-auto" style="width:300px; height:40px;">
+                            <button type="button" class="btn w-100 h-100">
+                                <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                                </svg>
+                                S'inscrire avec Google
+                            </button>
+                            <div class="g_id_signin" data-type="standard" data-size="large" data-width="300"
+                                style="position:absolute; top:0; left:0; width:300px; height:40px; overflow:hidden; opacity:0.01;">
+                            </div>
+                        </div>
                 </div>
                 <!-- /.social-auth-links -->
 
@@ -242,12 +313,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <!-- /.register-card-body -->
         </div>
     </main>
-
-
     <script src="../assets/js/register.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     
-    
-
 </body>
-
 </html>
