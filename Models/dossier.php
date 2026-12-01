@@ -46,7 +46,7 @@ class dossier {
     }
 
     // Getter
-    public function __get($prop) {
+    public function __get($prop) { //t3ytlha bara + $prop esm l'attibut li n7ebou na9raw valeurha
         if (property_exists($this, $prop)) {
             return $this->$prop;
         }

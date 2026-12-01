@@ -13,7 +13,7 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
     exit;
 }
 
-// Récupération de tous les dossiers
+// njibou les dossiers mte3na 
 $dc = new dossierC();
 $liste = $dc->listeDossier()->fetchAll();
 

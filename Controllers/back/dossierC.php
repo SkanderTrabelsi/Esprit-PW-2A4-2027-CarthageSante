@@ -128,12 +128,12 @@ class dossierC {
     }
 
     // Afficher un dossier selon l'utilisateur
-    public function affDossier($id) {
-        $db = config::getConnexion();
+    public function affDossier($id) {         //tnajem t3aytlhamen barra file dossierC.php
+        $db = config::getConnexion();   //connecter bdd
 
-        try {
+        try {     //abda fil code hedha sinon bara lil catch     * ma3neha les colonnes elkol
             $req = $db->prepare("
-                SELECT * FROM dossier
+                SELECT * FROM dossier     
                 WHERE id_utilisateur = :id
             ");
 
@@ -141,11 +141,11 @@ class dossierC {
                 ":id" => $id
             ]);
 
-            return $req->fetch();
+            return $req->fetch();   //recuperation mta3 esultat fil fetch
 
         } catch (Exception $e) {
             die("Erreur: " . $e->getMessage());
-        }
+        }//die ywa9ef l'execution
     }
 }
 
