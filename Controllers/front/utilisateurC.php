@@ -760,5 +760,97 @@ class utilisateurC{
             setcookie('souvenir', '', time() - 3600, '/');
         }
     }
+
+    //pour le btn google 
+    public function connexionGoogle(array $post, $inscription = false): array{
+        $erreurs = [];
+
+        // 1) Google doit avoir envoye le jeton et le code de securite
+        if (!isset($post['credential']) || !isset($post['g_csrf_token']) || !isset($_COOKIE['g_csrf_token'])) {
+            $erreurs[] = "Echec de la connexion Google.";
+            return $erreurs;
+        }
+        // le code du formulaire doit etre le meme que celui du cookie
+        if ($post['g_csrf_token'] !== $_COOKIE['g_csrf_token']) {
+            $erreurs[] = "Echec de la connexion Google.";
+            return $erreurs;
+        }
+
+        // 2) on demande a Google de verifier le jeton
+        $reponse = @file_get_contents("https://oauth2.googleapis.com/tokeninfo?id_token=" . urlencode($post['credential']));
+        if ($reponse === false) {
+            $erreurs[] = "Echec de la connexion Google.";
+            return $erreurs;
+        }
+        $g = json_decode($reponse, true);   // tableau avec email, given_name, family_name...
+
+        // 3) le jeton doit etre pour notre site et l'email doit etre verifie
+        if (!isset($g['aud']) || $g['aud'] !== config::env('GOOGLE_CLIENT_ID')) {
+            $erreurs[] = "Echec de la connexion Google.";
+            return $erreurs;
+        }
+        if (!isset($g['email_verified']) || $g['email_verified'] !== 'true') {
+            $erreurs[] = "Votre email Google n'est pas verifie.";
+            return $erreurs;
+        }
+
+        // 4) est ce que cet email existe deja dans notre base ?
+        $user = $this->emailexiste($g['email']);
+        if ($inscription && $user) {
+            $erreurs[] = "Cet email a deja ete utilise pour creer un compte.";
+            return $erreurs;
+        }
+        if (!$user) {
+            // email jdid : ma na3mlouch compte tawa, nkhaliw les infos mta3 google fel session el compte yetsana3 ba3d fel page completer-inscription
+            $_SESSION['google_inscription'] = [
+                'email'  => $g['email'],
+                'nom'    => $g['family_name'] ?? '',
+                'prenom' => $g['given_name'] ?? '',
+                'debut'  => time()
+            ];
+            return $erreurs;   // tableau vide, c'est la vue qui redirige
+        }
+
+        // 5) meme controle de statut que la connexion normale
+        if ($user['statut'] === 'en_attente') {
+            $erreurs[] = "Votre compte est en cours de validation.";
+            return $erreurs;
+        }
+        if ($user['statut'] === 'suspendu') {
+            $erreurs[] = "Votre compte est suspendu.";
+            return $erreurs;
+        }
+
+        // 6) tout est bon : on ouvre la session
+        $this->ouvrirSession($user);
+        return $erreurs;   // tableau vide = pas d'erreur
+    }
+
+    //fin de l'inscription d'un compte google (nom, prenom, email viennent de google)
+    public function inscriptionGoogle(array $post, array $files): array{
+        if (empty($_SESSION['google_inscription'])) {
+            return ["La session Google a expiré, veuillez recommencer."];
+        }
+        $g = $_SESSION['google_inscription'];
+        //l'email vient toujours de la session (google), jamais du formulaire
+        $post['email'] = $g['email'];
+        //pas de mot de passe saisi : on en genere un aleatoire
+        $mdp = bin2hex(random_bytes(16));
+        $post['password'] = $mdp;
+        $post['Cpassword'] = $mdp;
+
+        //meme controle et meme creation que l'inscription normale
+        $erreurs = $this->inscription($post, $files, false);
+        if (!empty($erreurs)) {
+            return $erreurs;
+        }
+        unset($_SESSION['google_inscription']);
+
+        //patient : compte actif, on ouvre la session directement
+        if (($post['role'] ?? '') === 'patient') {
+            $this->ouvrirSession($this->affutilisateurmail($g['email']));
+        }
+        return [];
+    }
 }
 ?>
