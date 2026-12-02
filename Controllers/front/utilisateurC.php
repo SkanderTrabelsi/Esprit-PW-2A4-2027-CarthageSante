@@ -22,8 +22,9 @@ class utilisateurC{
     public function addUtilisateur($u){
         $db = config::getConnexion();
         try{
-            $req = $db->prepare("INSERT INTO utilisateurs 
-            VALUES(NULL,:n,:p,:e,:m,:t,:i,:r,:s,DEFAULT)" );
+            $req = $db->prepare("INSERT INTO utilisateurs
+            (nom, prenom, email, mot_de_passe_hash, telephone, photo_profil_url, role, statut, date_creation)
+             VALUES(:n,:p,:e,:m,:t,:i,:r,:s,DEFAULT)");
             $req->execute([
                 ":n" => $u->nom,
                 ":p" => $u->prenom,
