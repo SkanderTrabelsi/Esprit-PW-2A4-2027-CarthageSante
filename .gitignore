@@ -1,19 +1,8 @@
-# Éditeurs
-.vscode/
-.idea/
-
-# Système
-.DS_Store
-Thumbs.db
-
-# Dépendances et journaux
-
-node_modules/
-*.log
-
 # Fichiers locaux
 .env
 
 #photo utilisateur
 Views/assets/uploads/profils/*
-Add-Content .gitignore "`nuploads/documents/*"
+
+#documents deposes (patients / medecins)
+uploads/documents/*
