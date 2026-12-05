@@ -19,12 +19,13 @@ $id = (int) ($_GET['id'] ?? 0);
 //importation donne du compte
 $utilisateurCtrl = new utilisateurC();
 $user = $utilisateurCtrl->affUtilisateur($id);
+
 // Récupération du dossier médical du patient
 $dossier = null;
 
 if ($user['role'] === 'patient') {
     $dossierCtrl = new dossierC();
-    $dossier = $dossierCtrl->affDossier($id);
+    $dossier = $dossierCtrl->affDossier($id);  //njibou dossier mta3 user selon id
 }
 $listeMaladies = [];
 
@@ -54,6 +55,7 @@ $erreurs = [];
 $succes = isset($_GET['ok']) ? "Le compte a été mis à jour." : '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
 
     // Mise à jour des informations communes
     $erreurs = $utilisateurCtrl->updateUtilisateur($id, $_POST, $_FILES);
@@ -99,7 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             } else {
 
-                $antecedents = trim($_POST['antecedent_medicaux'] ?? '');
+                $antecedents = trim($_POST['antecedent_medicaux'] ?? '');//valeur eli user b3athha ki 3mal submit
                 $allergies = trim($_POST['allergies'] ?? '');
                 $groupe = trim($_POST['groupe_sanguin'] ?? '');
                 $vaccins = trim($_POST['vaccins'] ?? '');
@@ -135,7 +137,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!in_array($groupe, $groupesAutorises, true)) {
                     $erreurs[] = "Groupe sanguin invalide.";
                 }
-                // Vérification des maladies
+
+
+// Vérification des maladies
 if (isset($_POST['maladies']) && is_array($_POST['maladies'])) {
 
     $idsAutorises = array_column($listeMaladies, 'id_maladie');
@@ -186,7 +190,7 @@ if (isset($_POST['nouvelle_maladie'])) {
         }
     }
 }
-                // Enregistrement du dossier
+                // Enregistrement du dossier      hajet jdid li da5alhom user
                 if (empty($erreurs)) {
 
                     $d = new dossier(
@@ -428,14 +432,14 @@ if (
         <!-- Poids -->
         <div class="mb-3">
             <label class="form-label">Poids (kg)</label>
-            <input type="number" step="0.01" name="poids" class="form-control"
+            <input type="text" step="0.01" name="poids" class="form-control"
                 value="<?= htmlspecialchars((string)($dossier['poids'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
         </div>
 
         <!-- Taille -->
         <div class="mb-3">
             <label class="form-label">Taille (cm)</label>
-            <input type="number" step="0.01" name="taille" class="form-control"
+            <input type="text" step="0.01" name="taille" class="form-control"
                 value="<?= htmlspecialchars((string)($dossier['taille'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
         </div>
 
