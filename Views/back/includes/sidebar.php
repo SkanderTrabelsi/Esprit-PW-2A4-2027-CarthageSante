@@ -41,34 +41,19 @@ function navActive($page, $currentPage) {
       <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false" id="navigation">
         <!--begin: dashboard-->
           <li class="nav-item">
-            <a href="#" class="nav-link active">
+            <a href="index.php" class="nav-link active">
               <i class="nav-icon bi bi-speedometer"></i>
               <p>
-                Dashboard
-                <i class="nav-arrow bi bi-chevron-right"></i>
+                Tableau de bord
               </p>
             </a>
-            <ul class="nav nav-treeview">
-              <li class="nav-item">
-                <a href="./index.php" class="nav-link active">
-                  <i class="nav-icon bi bi-circle"></i>
-                  <p>Dashboard v1</p>
-                </a>
-              </li>
-              <li class="nav-item">
-                <a href="./index.php" class="nav-link">
-                  <i class="nav-icon bi bi-circle"></i>
-                  <p>Dashboard v2</p>
-                </a>
-              </li>
-            </ul>
           </li>
         <li class="nav-header">PAGES</li>
         <!--begin: users-->
         <li class="nav-item">
           <a href="#" class="nav-link">
             <i class="nav-icon bi bi-people"></i>
-            <p>Users
+            <p>Utilisateurs
               <i class="nav-arrow bi bi-chevron-right"></i>
             </p>
           </a>
@@ -80,11 +65,10 @@ function navActive($page, $currentPage) {
               </a>
             </li>
             <li class="nav-item">
-              <a href="add_admin.php" class="nav-link">
+              <a href="add_user.php" class="nav-link">
                 <i class="nav-icon bi bi-circle"></i>
-                <p>Ajouter un Admin</p>
+                <p>Ajouter un Utilisateur</p>
               </a>
-            </li>
             </li>
             <li class="nav-item">
               <a href="demnd_pro.php" class="nav-link">
@@ -101,6 +85,29 @@ function navActive($page, $currentPage) {
        <p>Rendez-vous</p>
   </a>
 </li>
+        <!--begin: med et cat-->
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="bi bi-capsule" aria-hidden="true"></i>
+              <p> Pharmacie
+                <i class="nav-arrow bi bi-chevron-right"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="liste_med.php" class="nav-link active">
+                  <i class="nav-icon bi bi-circle"></i>
+                  <p>Liste des medicaments</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="liste_cat_med.php" class="nav-link">
+                  <i class="nav-icon bi bi-circle"></i>
+                  <p>Liste des categories</p>
+                </a>
+              </li>
+            </ul>
+          </li>
       <!--end::Sidebar Menu-->
     </nav>
   </div>

@@ -9,7 +9,7 @@ class pharmacieC{
             return $liste;
         }catch(Exception $e){
             die("Erreur: ".$e->getMessage());
-        }
+        } 
     }
 
     public function addPharmacie($f){
@@ -30,7 +30,7 @@ class pharmacieC{
         }catch(Exception $e){
             die("Error: ".$e->getMessage());
         }
-    }
+    } 
 
     public function removePharmacie($id){
         $db = config::getConnexion();
