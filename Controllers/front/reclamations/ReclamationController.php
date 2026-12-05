@@ -24,6 +24,9 @@ class ReclamationController {
     public function creer(int $userId, array $donnees): void {
         $this->reclamationModel->creer($userId, $donnees);
     }
+    public function historique(int $id, int $userId = 0): array {
+        return $this->reclamationModel->historique($id, $userId);
+    }
     public function toutes(): array {
         return $this->reclamationModel->toutes();
     }

@@ -61,7 +61,12 @@ if (!function_exists('navActive')) {
             <i class="nav-icon bi bi-chat-left-text"></i><p>Réclamations & réponses</p>
           </a>
         </li>
-        <!--begin: users-->
+        <li class="nav-item">
+          <a href="medecins.php" class="nav-link <?= navActive('medecins', $currentPage) ?>">
+            <i class="nav-icon bi bi-person-check"></i><p>Disponibilité des médecins</p>
+          </a>
+        </li>
+<!--begin: users-->
         <li class="nav-item">
           <a href="#" class="nav-link">
             <i class="nav-icon bi bi-people"></i>

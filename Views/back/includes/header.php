@@ -1,3 +1,10 @@
+<?php
+$notificationsBack=[];$notificationsNonLuesBack=0;
+if(!empty($_SESSION['id_utilisateur'])){
+    require_once __DIR__ . '/../../../Models/NotificationModel.php';
+    try{$notificationServiceBack=new NotificationModel();$notificationsBack=$notificationServiceBack->pourUtilisateur((int)$_SESSION['id_utilisateur'],8);$notificationsNonLuesBack=$notificationServiceBack->nombreNonLues((int)$_SESSION['id_utilisateur']);}catch(Throwable $e){error_log('Notifications backoffice: '.$e->getMessage());}
+}
+?>
 <nav class="app-header navbar navbar-expand">
   <!--begin::Container-->
   <div class="container-fluid">
@@ -26,34 +33,25 @@
       
 
 
-      <!--begin::Notifications Dropdown Menu-->
+      <!-- Notifications réelles de l'utilisateur connecté -->
       <li class="nav-item dropdown">
-        <a class="nav-link" data-bs-toggle="dropdown" href="#" aria-label="Notifications: 15 unread">
+        <a class="nav-link" data-bs-toggle="dropdown" href="#" aria-label="Notifications">
           <i class="bi bi-bell-fill"></i>
-          <span class="navbar-badge badge text-bg-warning">15</span>
+          <?php if($notificationsNonLuesBack>0): ?><span class="navbar-badge badge text-bg-warning"><?= (int)$notificationsNonLuesBack ?></span><?php endif; ?>
         </a>
-        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
-          <span class="dropdown-item dropdown-header">15 Notifications</span>
+        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end" style="max-height:420px;overflow:auto">
+          <span class="dropdown-item dropdown-header"><?= (int)$notificationsNonLuesBack ?> notification(s) non lue(s)</span>
           <div class="dropdown-divider"></div>
-          <a href="#" class="dropdown-item">
-            <i class="bi bi-envelope me-2"></i> 4 new messages
-            <span class="float-end text-secondary fs-7">3 mins</span>
-          </a>
-          <div class="dropdown-divider"></div>
-          <a href="#" class="dropdown-item">
-            <i class="bi bi-people-fill me-2"></i> 8 friend requests
-            <span class="float-end text-secondary fs-7">12 hours</span>
-          </a>
-          <div class="dropdown-divider"></div>
-          <a href="#" class="dropdown-item">
-            <i class="bi bi-file-earmark-fill me-2"></i> 3 new reports
-            <span class="float-end text-secondary fs-7">2 days</span>
-          </a>
-          <div class="dropdown-divider"></div>
-          <a href="#" class="dropdown-item dropdown-footer"> See All Notifications </a>
+          <?php if(!$notificationsBack): ?><span class="dropdown-item text-muted">Aucune notification.</span><?php endif; ?>
+          <?php foreach($notificationsBack as $nb): ?>
+            <a href="../front/notification_lire.php?id=<?= (int)$nb['id_notification'] ?>" class="dropdown-item text-wrap" style="<?= empty($nb['lue'])?'font-weight:700;':'' ?>">
+              <strong><?= htmlspecialchars($nb['titre'],ENT_QUOTES,'UTF-8') ?></strong><br>
+              <small><?= htmlspecialchars($nb['message'],ENT_QUOTES,'UTF-8') ?></small><br>
+              <small class="text-secondary"><?= htmlspecialchars(date('d/m/Y H:i',strtotime($nb['date_creation'])),ENT_QUOTES,'UTF-8') ?></small>
+            </a><div class="dropdown-divider"></div>
+          <?php endforeach; ?>
         </div>
       </li>
-      <!--end::Notifications Dropdown Menu-->
 
       <!--begin::Fullscreen Toggle-->
         <li class="nav-item">

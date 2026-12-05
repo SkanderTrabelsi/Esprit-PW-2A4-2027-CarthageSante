@@ -1,47 +1,48 @@
 <?php
 /**
- * CONTROLLER — URGENCES & ÉQUIPEMENTS
- * Reçoit les demandes des Views et délègue les accès SQL aux Models.
+ * CONTROLLER — ALERTES D’URGENCE
+ * Responsabilité : créer les alertes, consulter leur suivi et modifier leur statut.
+ * Les équipements et l’espace médecin possèdent leurs propres contrôleurs.
  */
 require_once __DIR__ . '/../../../Models/UrgenceModel.php';
-require_once __DIR__ . '/../../../Models/EquipementModel.php';
 
 class UrgenceController {
     private UrgenceModel $urgenceModel;
-    private EquipementModel $equipementModel;
 
     public function __construct() {
         $this->urgenceModel = new UrgenceModel();
-        $this->equipementModel = new EquipementModel();
     }
 
+    /** Alertes de l'utilisateur connecté. */
     public function mesAlertes(int $userId): array {
         return $this->urgenceModel->mesAlertes($userId);
     }
+
+    /** Toutes les alertes pour l'administration. */
     public function toutesAlertes(): array {
         return $this->urgenceModel->toutesAlertes();
     }
+
+    /** Créer une alerte et son besoin initial associé. */
     public function creerAlerte(int $userId, array $donnees): int {
         return $this->urgenceModel->creerAlerte($userId, $donnees);
     }
-    public function ajouterEquipement(int $userId, array $donnees): void {
-        $this->equipementModel->ajouter($userId, $donnees);
+
+    /** Historique d'une alerte. */
+    public function historiqueAlerte(int $idAlerte, int $userId = 0): array {
+        return $this->urgenceModel->historiqueAlerte($idAlerte, $userId);
     }
-    public function tousLesEquipementsUtilisateur(int $userId): array {
-        return $this->equipementModel->pourUtilisateur($userId);
-    }
-    public function tousEquipements(): array {
-        return $this->equipementModel->tous();
-    }
-    public function changerStatutAlerte(int $id, string $statut): void {
-        $this->urgenceModel->changerStatutAlerte($id, $statut);
-    }
-    public function changerStatutEquipement(int $id, string $statut): void {
-        $this->equipementModel->changerStatut($id, $statut);
+
+    /** Modifier le statut d'une alerte. */
+    public function changerStatutAlerte(int $idAlerte, string $statut): void {
+        if (!in_array($statut, ['en_attente', 'en_cours', 'traitee', 'annulee'], true)) {
+            throw new InvalidArgumentException('Statut d’alerte invalide.');
+        }
+        $this->urgenceModel->changerStatutAlerte($idAlerte, $statut);
     }
 }
 
-// Alias conservé pour les pages anciennes du projet.
+// Alias conservé pour les anciennes pages du projet.
 if (!class_exists('urgenceCarthage', false)) {
     class_alias(UrgenceController::class, 'urgenceCarthage');
 }

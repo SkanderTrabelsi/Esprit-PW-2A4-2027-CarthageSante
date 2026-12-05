@@ -26,4 +26,5 @@
 <!-- Main CSS File -->
 <link href="../assets/css/main.css" rel="stylesheet">
 <link href="../assets/css/modules-urgence.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/module-forms.css" />
 </head>

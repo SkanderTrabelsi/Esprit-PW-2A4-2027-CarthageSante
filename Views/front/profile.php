@@ -4,6 +4,7 @@ $currentPage = "profile";
 require_once '../../Controllers/front/includes/session.php';
 require_once '../../Controllers/front/utilisateurC.php';
 require_once '../../Controllers/front/a2fC.php';
+require_once '../../Models/NotificationModel.php';
 
 // compte conecter kahaw ichouf page 
 if (empty($_SESSION['id_utilisateur'])) {
@@ -14,6 +15,13 @@ if (empty($_SESSION['id_utilisateur'])) {
 //importation donne du compte
 $utilisateurCtrl = new utilisateurC();
 $user = $utilisateurCtrl->affUtilisateur($_SESSION['id_utilisateur']);
+$notificationModel = new NotificationModel();
+$notifications = in_array($_SESSION['role'] ?? '', ['admin', 'medecin'], true) ? $notificationModel->pourUtilisateur((int)$_SESSION['id_utilisateur']) : [];
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form_type'] ?? '') === 'notifications_lues') {
+    $notificationModel->marquerLues((int)$_SESSION['id_utilisateur']);
+    header('Location: profile.php?id=' . (int)$_SESSION['id_utilisateur']);
+    exit;
+}
 
 //importation doonne pro
 if ($user['role'] === 'medecin') {
@@ -42,7 +50,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if($_POST['form_type'] === 'perso'){
             $erreurs = $utilisateurCtrl->updateUtilisateur($_SESSION['id_utilisateur'], $_POST, $_FILES);
             if (empty($erreurs)) {
-                $user = $utilisateurCtrl->affUtilisateur($_SESSION['id_utilisateur']); // met les infos à jour
+                $user = $utilisateurCtrl->affUtilisateur($_SESSION['id_utilisateur']);
+// met les infos à jour
                 $succes = "Informations personnelles mises à jour.";
             }
         }
@@ -202,6 +211,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         <?= htmlspecialchars($info, ENT_QUOTES, 'UTF-8') ?>
                                     </div>
                               <?php } ?>
+                        <?php if (in_array($_SESSION['role'] ?? '', ['admin', 'medecin'], true)): ?>
+                            <div class="contact-form-card mb-4">
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <div><h2>Notifications</h2><p class="mb-0">Nouvelles alertes d'urgence et réclamations.</p></div>
+                                    <form method="post"><input type="hidden" name="form_type" value="notifications_lues"><button class="btn btn-outline-primary btn-sm">Marquer comme lues</button></form>
+                                </div>
+                                <?php if (!$notifications): ?><p class="text-muted mt-3 mb-0">Aucune notification.</p>
+                                <?php else: foreach ($notifications as $notification): ?>
+                                    <div class="border rounded p-3 mt-3">
+                                        <strong><?= htmlspecialchars($notification['titre'], ENT_QUOTES, 'UTF-8') ?></strong>
+                                        <?php if (empty($notification['lue'])): ?><span class="badge text-bg-primary ms-2">Nouveau</span><?php endif; ?>
+                                        <p class="mb-1 mt-2"><?= htmlspecialchars($notification['message'], ENT_QUOTES, 'UTF-8') ?></p>
+                                        <small class="text-muted"><?= htmlspecialchars(date('d/m/Y H:i', strtotime($notification['date_creation'])), ENT_QUOTES, 'UTF-8') ?></small>
+                                        <a class="d-block mt-2" href="<?= htmlspecialchars($notification['lien'], ENT_QUOTES, 'UTF-8') ?>">Consulter</a>
+                                    </div>
+                                <?php endforeach; endif; ?>
+                            </div>
+                        <?php endif; ?>
                         <div class="tab-content">
                             <!-- Informations personnelles -->
                                 <div class="tab-pane fade show active" id="infos-perso" role="tabpanel">

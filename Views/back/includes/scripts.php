@@ -12,3 +12,4 @@
   integrity="sha256-3jwsIc9jvdlaTPxHelZqSxiVedrrJhV+jssQEAAiTt0=" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.0/browser/overlayscrollbars.browser.es6.min.js"></script>
 <script src="../assets/js/admin.js"></script>
+<script src="../assets/js/form-validation.js"></script>

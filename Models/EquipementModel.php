@@ -1,31 +1,93 @@
 <?php
 /**
- * MODEL — ÉQUIPEMENTS D'URGENCE
- * Gestion des besoins en sang, matériel et médicaments.
+ * Modèle des équipements et besoins liés aux urgences.
  */
 require_once __DIR__ . '/../db.php';
 
-class EquipementModel {
-    private function db(): PDO { return config::getConnexion(); }
-
-    public function ajouter(int $userId, array $d): void {
-        $q = $this->db()->prepare("INSERT INTO equipements_urgence (id_alerte,type_besoin,nom_equipement,groupe_sanguin,quantite,description,statut) SELECT a.id_alerte,:t,:n,:g,:q,:d,'recherche' FROM alertes_urgence a WHERE a.id_alerte=:a AND a.id_utilisateur=:u");
-        $q->execute([':t'=>$d['type_besoin'], ':n'=>$d['nom_equipement'], ':g'=>($d['groupe_sanguin'] ?? '') ?: null, ':q'=>(int)$d['quantite'], ':d'=>($d['description'] ?? '') ?: null, ':a'=>(int)$d['id_alerte'], ':u'=>$userId]);
-        if ($q->rowCount() === 0) throw new RuntimeException("Alerte introuvable ou non autorisée.");
+class EquipementModel
+{
+    private function db(): PDO
+    {
+        return config::getConnexion();
     }
 
-    public function pourUtilisateur(int $userId): array {
-        $q = $this->db()->prepare("SELECT e.*, a.titre AS titre_alerte FROM equipements_urgence e JOIN alertes_urgence a ON a.id_alerte=e.id_alerte WHERE a.id_utilisateur=:u ORDER BY e.id_equipement DESC");
-        $q->execute([':u'=>$userId]);
-        return $q->fetchAll();
+    public function ajouter(int $userId, array $donnees): void
+    {
+        $types = ['sang', 'materiel_medical', 'medicament', 'autre'];
+        $groupes = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+
+        $idAlerte = (int) ($donnees['id_alerte'] ?? 0);
+        $type = (string) ($donnees['type_besoin'] ?? '');
+        $nom = trim((string) ($donnees['nom_equipement'] ?? ''));
+        $description = trim((string) ($donnees['description'] ?? ''));
+        $quantite = filter_var($donnees['quantite'] ?? null, FILTER_VALIDATE_INT);
+        $groupe = trim((string) ($donnees['groupe_sanguin'] ?? ''));
+
+        if ($idAlerte < 1 || !in_array($type, $types, true)
+            || $nom === '' || mb_strlen($nom) > 150
+            || $description === '' || mb_strlen($description) > 2000
+            || $quantite === false || $quantite < 1 || $quantite > 100000
+            || ($type === 'sang' && !in_array($groupe, $groupes, true))
+            || ($groupe !== '' && !in_array($groupe, $groupes, true))) {
+            throw new InvalidArgumentException(
+                "Tous les champs du besoin doivent être valides. Le groupe sanguin est obligatoire pour un besoin de sang."
+            );
+        }
+
+        $sql = "INSERT INTO equipements_urgence
+                (id_alerte, type_besoin, nom_equipement, groupe_sanguin, quantite, description, statut)
+                SELECT a.id_alerte, :type, :nom, :groupe, :quantite, :description, 'recherche'
+                FROM alertes_urgence a
+                WHERE a.id_alerte = :alerte AND a.id_utilisateur = :utilisateur";
+
+        $requete = $this->db()->prepare($sql);
+        $requete->execute([
+            ':type' => $type,
+            ':nom' => $nom,
+            ':groupe' => $groupe ?: null,
+            ':quantite' => $quantite,
+            ':description' => $description,
+            ':alerte' => $idAlerte,
+            ':utilisateur' => $userId
+        ]);
+
+        if ($requete->rowCount() === 0) {
+            throw new RuntimeException('Alerte introuvable ou non autorisée.');
+        }
     }
 
-    public function tous(): array {
-        return $this->db()->query("SELECT e.*,a.titre AS titre_alerte,u.nom,u.prenom FROM equipements_urgence e JOIN alertes_urgence a ON a.id_alerte=e.id_alerte JOIN utilisateurs u ON u.id_utilisateur=a.id_utilisateur ORDER BY e.id_equipement DESC")->fetchAll();
+    public function pourUtilisateur(int $userId): array
+    {
+        $sql = "SELECT e.*, a.titre AS titre_alerte
+                FROM equipements_urgence e
+                JOIN alertes_urgence a ON a.id_alerte = e.id_alerte
+                WHERE a.id_utilisateur = :utilisateur
+                ORDER BY e.id_equipement DESC";
+
+        $requete = $this->db()->prepare($sql);
+        $requete->execute([':utilisateur' => $userId]);
+
+        return $requete->fetchAll();
     }
 
-    public function changerStatut(int $id, string $statut): void {
-        $q = $this->db()->prepare("UPDATE equipements_urgence SET statut=:s WHERE id_equipement=:id");
-        $q->execute([':s'=>$statut, ':id'=>$id]);
+    public function tous(): array
+    {
+        $sql = "SELECT e.*, a.titre AS titre_alerte, u.nom, u.prenom
+                FROM equipements_urgence e
+                JOIN alertes_urgence a ON a.id_alerte = e.id_alerte
+                JOIN utilisateurs u ON u.id_utilisateur = a.id_utilisateur
+                ORDER BY e.id_equipement DESC";
+
+        return $this->db()->query($sql)->fetchAll();
+    }
+
+    public function changerStatut(int $id, string $statut): void
+    {
+        $sql = "UPDATE equipements_urgence SET statut = :statut WHERE id_equipement = :id";
+        $requete = $this->db()->prepare($sql);
+        $requete->execute([
+            ':statut' => $statut,
+            ':id' => $id
+        ]);
     }
 }

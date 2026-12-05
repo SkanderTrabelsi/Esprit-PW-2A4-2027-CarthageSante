@@ -215,3 +215,31 @@ Les réponses sont créées depuis le backoffice et associées à l'identifiant 
 ### Vérification
 
 Les nouveaux fichiers PHP et les fichiers PHP modifiés ont été vérifiés avec `php -l` (aucune erreur de syntaxe détectée).
+
+
+## Installation des modifications Urgences / Notifications / Affectations
+
+1. Importer d'abord le schéma principal V5 et `database/module_urgences_reclamations.sql` si ce n'est pas déjà fait.
+2. Dans phpMyAdmin, sélectionner `carthage_sante`, puis importer une seule fois `database/migration_notifications_suivi_affectations.sql`.
+3. Les médecins sont initialement **indisponibles**. L'administrateur doit ouvrir le backoffice > Disponibilité des médecins et activer manuellement les médecins disponibles.
+4. Lorsqu'une alerte passe à « En cours », elle est affectée à un médecin actif et disponible. Si aucun médecin n'est disponible, l'alerte reste sans affectation; quand l'administrateur rend un médecin disponible, les alertes validées sans affectation lui sont proposées automatiquement.
+5. Les médecins voient les urgences affectées dans leur espace pro. Ils ne peuvent pas modifier eux-mêmes leur disponibilité.
+6. Les notifications apparaissent dans la cloche de navigation pour l'utilisateur connecté. Un clic marque la notification comme lue et ouvre le module concerné.
+
+Les graphiques du tableau de bord utilisent les enregistrements réels des 30 derniers jours.
+
+
+### Correctif notifications et rapport mensuel
+- Le graphique « Rapport mensuel » existant du tableau de bord est conservé; les nouvelles courbes des modules sont ajoutées séparément.
+- Les notifications du front et du backoffice sont chargées pour l'utilisateur connecté; la cloche front utilise aussi le menu déroulant mobile.
+- Les erreurs de chargement/insertion des notifications sont écrites dans le journal PHP/XAMPP au lieu d'être ignorées silencieusement.
+- La migration crée aussi la table `notifications` si elle manque et ajoute `medecins.disponible` uniquement si la colonne est absente.
+
+
+## Contraintes d'intégrité des modules
+
+Après avoir importé la base Carthage Santé et les tables des modules, exécuter une seule fois
+`database/migration_contraintes_integrite.sql` dans phpMyAdmin. Ce script ajoute les contrôles
+SQL sur les alertes, les besoins en équipements, les réclamations et les réponses. Vérifier
+d'abord les requêtes de contrôle au début du script : elles doivent retourner zéro ligne.
+Les formulaires vérifient aussi les champs obligatoires côté navigateur et côté PHP.

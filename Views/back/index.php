@@ -23,6 +23,10 @@ $mact   = count($stat->filtrer($liste, 'medecin', 'actif'));
 $matt   = count($stat->filtrer($liste, 'medecin', 'en_attente'));
 $pact   = count($stat->filtrer($liste, 'pharmacie', 'actif'));
 $patt   = count($stat->filtrer($liste, 'pharmacie', 'en_attente'));
+$problemes = $stat->problemesFrequents();
+$typesUrgences = $stat->typesUrgences();
+$reclamationsCategories = $stat->reclamationsParCategorie();
+$courbesModules = $stat->courbesModules(30);
 
 ?>
 
@@ -390,6 +394,41 @@ $patt   = count($stat->filtrer($liste, 'pharmacie', 'en_attente'));
               </div>
               <!-- /.col -->
             </div>
+            <!-- Statistiques des modules urgences et reclamations -->
+            <div class="row mt-4">
+              <div class="col-12"><h2 class="fs-4 mb-3">Statistiques des urgences et réclamations</h2></div>
+              <div class="col-lg-4 mb-3"><div class="card h-100"><div class="card-header"><h3 class="card-title">Problèmes fréquents</h3></div><div class="card-body"><table class="table table-sm"><thead><tr><th>Catégorie</th><th>Total</th></tr></thead><tbody><?php foreach($problemes as $item): ?><tr><td><?= htmlspecialchars($item['libelle'], ENT_QUOTES, 'UTF-8') ?></td><td><?= (int)$item['total'] ?></td></tr><?php endforeach; ?><?php if(!$problemes): ?><tr><td colspan="2">Aucune donnée.</td></tr><?php endif; ?></tbody></table></div></div></div>
+              <div class="col-lg-4 mb-3"><div class="card h-100"><div class="card-header"><h3 class="card-title">Types d'urgences</h3></div><div class="card-body"><table class="table table-sm"><thead><tr><th>Type</th><th>Total</th></tr></thead><tbody><?php foreach($typesUrgences as $item): ?><tr><td><?= htmlspecialchars($item['libelle'], ENT_QUOTES, 'UTF-8') ?></td><td><?= (int)$item['total'] ?></td></tr><?php endforeach; ?><?php if(!$typesUrgences): ?><tr><td colspan="2">Aucune donnée.</td></tr><?php endif; ?></tbody></table></div></div></div>
+              <div class="col-lg-4 mb-3"><div class="card h-100"><div class="card-header"><h3 class="card-title">Réclamations par catégorie</h3></div><div class="card-body"><table class="table table-sm"><thead><tr><th>Catégorie</th><th>Total</th></tr></thead><tbody><?php foreach($reclamationsCategories as $item): ?><tr><td><?= htmlspecialchars($item['libelle'], ENT_QUOTES, 'UTF-8') ?></td><td><?= (int)$item['total'] ?></td></tr><?php endforeach; ?><?php if(!$reclamationsCategories): ?><tr><td colspan="2">Aucune donnée.</td></tr><?php endif; ?></tbody></table></div></div></div>
+            </div>
+            <!-- Fin statistiques des modules -->
+
+            <!--fin :courbe-->
+
+            <!-- Courbes réelles des modules urgences, équipements et réclamations -->
+            <div class="row mt-4">
+              <div class="col-12"><h2 class="fs-4 mb-3">Évolution des activités — 30 derniers jours</h2></div>
+              <div class="col-12"><div class="card"><div class="card-header"><h3 class="card-title">Urgences, équipements et réclamations</h3></div>
+                <div class="card-body"><div style="height:340px"><canvas id="courbe-modules" aria-label="Évolution quotidienne des urgences, équipements et réclamations" role="img"></canvas></div></div>
+              </div></div>
+            </div>
+            <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js"></script>
+            <script>
+            document.addEventListener('DOMContentLoaded', function () {
+              const d = <?= json_encode($courbesModules, JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT) ?>;
+              const c = document.getElementById('courbe-modules');
+              if (c && window.Chart) new Chart(c, {
+                type: 'line',
+                data: { labels: d.labels, datasets: [
+                  {label:'Urgences',data:d.urgences,tension:.3,fill:false},
+                  {label:'Équipements',data:d.equipements,tension:.3,fill:false},
+                  {label:'Réclamations',data:d.reclamations,tension:.3,fill:false}
+                ]},
+                options: {responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+                  scales:{y:{beginAtZero:true,ticks:{precision:0}},x:{title:{display:true,text:'Date'}}}}
+              });
+            });
+            </script>
             <!--fin :courbe-->
 
 

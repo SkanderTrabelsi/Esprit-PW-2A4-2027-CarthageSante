@@ -1,4 +1,13 @@
 <?php
+$notificationsFront=[];$notificationsNonLuesFront=0;
+if (!empty($_SESSION['id_utilisateur'])) {
+    require_once __DIR__ . '/../../../Models/NotificationModel.php';
+    try {
+        $notificationServiceFront=new NotificationModel();
+        $notificationsFront=$notificationServiceFront->pourUtilisateur((int)$_SESSION['id_utilisateur'],8);
+        $notificationsNonLuesFront=$notificationServiceFront->nombreNonLues((int)$_SESSION['id_utilisateur']);
+    } catch(Throwable $e) { error_log('Notifications front: '.$e->getMessage()); }
+}
 if (!isset($currentPage)) {
     $currentPage = '';
 }
@@ -25,9 +34,24 @@ if (!function_exists('navActive')) {
                     <li><a href="about.php" class="<?php echo navActive('about', $currentPage); ?>">About</a></li>
                     <li><a href="contact.php" class="<?php echo navActive('contact', $currentPage); ?>">Contact</a></li>
                     <?php if (!empty($_SESSION['id_utilisateur'])): ?>
-                        <li><a href="alertes.php" class="<?php echo navActive('alertes', $currentPage); ?>">Urgences</a></li>
-                        <li><a href="equipements.php" class="<?php echo navActive('equipements', $currentPage); ?>">Équipements</a></li>
-                        <li><a href="reclamations.php" class="<?php echo navActive('reclamations', $currentPage); ?>">Réclamations</a></li>
+                    <li class="dropdown">
+                        <a href="#" aria-label="Notifications">
+                            <i class="bi bi-bell-fill"></i>
+                            <?php if($notificationsNonLuesFront>0): ?><span class="badge bg-danger"><?= (int)$notificationsNonLuesFront ?></span><?php endif; ?>
+                            <i class="bi bi-chevron-down toggle-dropdown"></i>
+                        </a>
+                        <ul class="nav-user-menu" style="min-width:300px;max-height:380px;overflow:auto">
+                            <li class="px-3 py-2"><strong>Notifications (<?= (int)$notificationsNonLuesFront ?> non lues)</strong></li>
+                            <?php if(!$notificationsFront): ?><li class="px-3 py-2 text-muted">Aucune notification.</li><?php endif; ?>
+                            <?php foreach($notificationsFront as $nf): ?>
+                                <li><a href="notification_lire.php?id=<?= (int)$nf['id_notification'] ?>" style="<?= empty($nf['lue'])?'font-weight:700;':'' ?>">
+                                    <strong><?= htmlspecialchars($nf['titre'],ENT_QUOTES,'UTF-8') ?></strong><br>
+                                    <small><?= htmlspecialchars($nf['message'],ENT_QUOTES,'UTF-8') ?></small><br>
+                                    <small class="text-muted"><?= htmlspecialchars(date('d/m/Y H:i',strtotime($nf['date_creation'])),ENT_QUOTES,'UTF-8') ?></small>
+                                </a></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </li>
                     <?php endif; ?>
                     <!-- drop down user -->
                         <?php if (! empty($_SESSION['id_utilisateur'])): ?>
@@ -48,6 +72,9 @@ if (!function_exists('navActive')) {
                                         </div>
                                     </li>
                                     <li><a href="profile.php?id=<?php echo($_SESSION['id_utilisateur']) ?>" class="<?php echo navActive('profile', $currentPage); ?>"><i class="bi bi-person me-2"></i>Profil</a></li>
+                                    <li><a href="alertes.php"><i class="bi bi-exclamation-triangle me-2"></i>Mes alertes</a></li>
+                                    <li><a href="equipements.php"><i class="bi bi-heart-pulse me-2"></i>Mes équipements</a></li>
+                                    <li><a href="reclamations.php"><i class="bi bi-chat-left-text me-2"></i>Mes réclamations</a></li>
                                     <?php if ($_SESSION['role'] === 'admin'){ ?>
                                         <li><a href="../back/index.php"><i class="bi bi-speedometer2 me-2"></i>Backoffice</a></li>
                                     <?php }if ($_SESSION['role'] === 'medecin'){ ?>
