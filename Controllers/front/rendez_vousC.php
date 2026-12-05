@@ -193,7 +193,14 @@ class rendez_vousC{
         if (!isset($permis[$rdv['statut']]) || !in_array($nouveauStatut, $permis[$rdv['statut']], true)) {
             return false;
         }
-
+                // un rdv manque (date passee) ne peut plus etre confirme
+        if ($nouveauStatut === 'confirme' && $this->estExpire($rdv)) {
+            return false;
+        }
+                // anti double reservation : on ne confirme pas 2 rdv qui se chevauchent (45 min)
+        if ($nouveauStatut === 'confirme' && $this->chevauchementConfirme($id_medecin, $rdv['date_rendez_vous'], $id)) {
+            return false;
+        }
         $db = config::getConnexion();
         try{
             $req = $db->prepare("UPDATE rendez_vous SET statut = :s WHERE id_rendez_vous = :id");
@@ -203,10 +210,260 @@ class rendez_vousC{
             die("Error: ".$e->getMessage());
         }
     }
+         // ================= METIERS (regles de gestion) =================
+        // ---------- METIER 10 : un rdv "en attente" dont la date est deja passee = manque ----------
+    public function estExpire(array $rdv): bool{
+        return $rdv['statut'] === 'en_attente' && strtotime($rdv['date_rendez_vous']) < time();
+    }
+    // ---------- METIER 5 : le patient peut annuler seulement 24 h avant ----------
+    public function peutAnnuler(array $rdv): bool{
+        if (!in_array($rdv['statut'], ['en_attente', 'confirme'], true)) {
+            return false;
+        }
+        return (strtotime($rdv['date_rendez_vous']) - time()) >= 24 * 3600;
+    }
+        
 
+        // ---------- METIER 6 + 10 : nettoyage automatique des rdv ----------
+    public function terminerAuto(){
+        $db = config::getConnexion();
+        try{
+            // 6) confirmes dont la date est passee depuis 15 min -> "termine"
+            $limite = date('Y-m-d H:i:s', time() - 15 * 60);
+            $req = $db->prepare("UPDATE rendez_vous SET statut = 'termine'
+                                 WHERE statut = 'confirme' AND date_rendez_vous < :limite");
+            $req->execute([":limite" => $limite]);
+        }catch(Exception $e){
+            die("Error: ".$e->getMessage());
+        }
+
+        // 10) en attente et passes depuis plus de 7 jours -> supprimes
+        // (on garde ceux qui ont deja un document ou une consultation, pour ne rien laisser d'orphelin)
+        try{
+            $limite7 = date('Y-m-d H:i:s', time() - 7 * 24 * 3600);
+            $req = $db->prepare("DELETE FROM rendez_vous
+                                 WHERE statut = 'en_attente' AND date_rendez_vous < :limite
+                                 AND NOT EXISTS (SELECT 1 FROM documents d WHERE d.id_rendez_vous = rendez_vous.id_rendez_vous)
+                                 AND NOT EXISTS (SELECT 1 FROM consultations_en_ligne c WHERE c.id_rendez_vous = rendez_vous.id_rendez_vous)");
+            $req->execute([":limite" => $limite7]);
+        }catch(Exception $e){
+            // si la suppression echoue, ce n'est pas grave : on reessaiera au prochain chargement
+        }
+    }
+    // ---------- METIER 7 : nombre de rdv en attente d'un medecin (badge du menu) ----------
+    public function nombreEnAttenteMedecin($id_medecin){
+        if ((int) $id_medecin === 0) {
+            return 0;
+        }
+        $db = config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT COUNT(*) FROM rendez_vous
+                                 WHERE id_medecin = :id AND statut = 'en_attente' AND date_rendez_vous >= :maintenant");
+            $req->execute([":id" => $id_medecin, ":maintenant" => date('Y-m-d H:i:s')]);
+            return (int) $req->fetchColumn();
+        }catch(Exception $e){
+            return 0;
+        }
+    }
+
+    // ---------- METIER 8 : range la liste en 4 groupes selon le statut ----------
+    public function grouperParStatut(array $liste): array{
+        $groupes = ['confirme' => [], 'en_attente' => [], 'termine' => [], 'annule' => []];
+        foreach ($liste as $r) {
+            $groupes[$r['statut']][] = $r;
+        }
+        return $groupes;
+    }
+
+    // ---------- METIER 1 : recherche multicritere (admin) ----------
+    // $f = ['q' => texte, 'statut' => ..., 'type' => ..., 'd1' => date debut, 'd2' => date fin]
+    // Construit la partie WHERE : seuls les criteres remplis sont utilises
+    private function filtresSql(array $f): array{
+        $where = [];
+        $p = [];
+        if (($f['q'] ?? '') !== '') {
+            $where[] = "(um.nom LIKE :q1 OR um.prenom LIKE :q2 OR CONCAT(um.prenom, ' ', um.nom) LIKE :q3 OR m.specialite LIKE :q4)";
+            $p[':q1'] = $p[':q2'] = $p[':q3'] = $p[':q4'] = '%' . $f['q'] . '%';
+        }
+        if (($f['statut'] ?? '') !== '') {
+            $where[] = "rv.statut = :s";
+            $p[':s'] = $f['statut'];
+        }
+        if (($f['type'] ?? '') !== '') {
+            $where[] = "rv.type_rendez_vous = :t";
+            $p[':t'] = $f['type'];
+        }
+        if (($f['d1'] ?? '') !== '') {
+            $where[] = "rv.date_rendez_vous >= :d1";
+            $p[':d1'] = $f['d1'] . ' 00:00:00';
+        }
+        if (($f['d2'] ?? '') !== '') {
+            $where[] = "rv.date_rendez_vous <= :d2";
+            $p[':d2'] = $f['d2'] . ' 23:59:59';
+        }
+        return [$where ? 'WHERE ' . implode(' AND ', $where) : '', $p];
+    }
+
+    // ---------- METIER 1 + 4 : les rdv d'UNE page, filtres appliques ----------
+    public function rechercherRdv(array $f, int $page, int $parPage){
+        $db = config::getConnexion();
+        try{
+            [$where, $p] = $this->filtresSql($f);
+            $offset = max(0, ($page - 1) * $parPage);
+            $req = $db->prepare("SELECT rv.*,
+                                        up.nom AS patient_nom, up.prenom AS patient_prenom,
+                                        um.nom AS medecin_nom, um.prenom AS medecin_prenom,
+                                        m.specialite
+                                 FROM rendez_vous rv
+                                 JOIN utilisateurs up ON rv.id_patient = up.id_utilisateur
+                                 JOIN medecins m ON rv.id_medecin = m.id_medecin
+                                 JOIN utilisateurs um ON m.id_utilisateur = um.id_utilisateur
+                                 $where
+                                 ORDER BY rv.date_rendez_vous DESC
+                                 LIMIT " . (int) $parPage . " OFFSET " . (int) $offset);
+            $req->execute($p);
+            return $req->fetchAll();
+        }catch(Exception $e){
+            die("Erreur: ".$e->getMessage());
+        }
+    }
+
+    // ---------- METIER 4 : nombre total de resultats (pour calculer les pages) ----------
+    public function compterRdv(array $f){
+        $db = config::getConnexion();
+        try{
+            [$where, $p] = $this->filtresSql($f);
+            $req = $db->prepare("SELECT COUNT(*)
+                                 FROM rendez_vous rv
+                                 JOIN utilisateurs up ON rv.id_patient = up.id_utilisateur
+                                 JOIN medecins m ON rv.id_medecin = m.id_medecin
+                                 JOIN utilisateurs um ON m.id_utilisateur = um.id_utilisateur
+                                 $where");
+            $req->execute($p);
+            return (int) $req->fetchColumn();
+        }catch(Exception $e){
+            die("Erreur: ".$e->getMessage());
+        }
+    }
+
+    // ---------- METIER 9 : creneaux de 45 min (anti double reservation) ----------
+
+    // Lit "horaires_travail" du medecin, ex : "Lun-Ven 08:00-17:00"
+    // Si le texte ne contient pas de jours ou d'heures, on prend Lun-Ven et 08:00-17:00
+    public function horairesMedecin($id_medecin): array{
+        $h = ['jours' => [1, 2, 3, 4, 5], 'debut' => '08:00', 'fin' => '17:00'];
+
+        $db = config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT horaires_travail FROM medecins WHERE id_medecin = :id");
+            $req->execute([":id" => $id_medecin]);
+            $texte = (string) $req->fetchColumn();
+        }catch(Exception $e){
+            return $h;
+        }
+
+        // jours : "Lun-Ven", "Lun-Sam" ...
+        $noms = ['lun' => 1, 'mar' => 2, 'mer' => 3, 'jeu' => 4, 'ven' => 5, 'sam' => 6, 'dim' => 7];
+        if (preg_match('/(lun|mar|mer|jeu|ven|sam|dim)\w*\s*-\s*(lun|mar|mer|jeu|ven|sam|dim)/i', $texte, $m)) {
+            $a = $noms[strtolower($m[1])];
+            $b = $noms[strtolower($m[2])];
+            $h['jours'] = ($a <= $b) ? range($a, $b) : array_merge(range($a, 7), range(1, $b));
+        }
+
+        // heures : "08:00-17:00" ou "8h-17h"
+        if (preg_match('/(\d{1,2})\s*[:h]\s*(\d{2})?\s*-\s*(\d{1,2})\s*[:h]\s*(\d{2})?/i', $texte, $m)) {
+            $debut = sprintf('%02d:%02d', (int) $m[1], (int) ($m[2] ?? 0));
+            $fin = sprintf('%02d:%02d', (int) $m[3], (int) ($m[4] ?? 0));
+            if ($debut < $fin && $fin <= '23:59') {
+                $h['debut'] = $debut;
+                $h['fin'] = $fin;
+            }
+        }
+        return $h;
+    }
+
+    // Heures (timestamps) des rdv CONFIRMES d'un medecin pour un jour donne
+    private function rdvConfirmesDuJour($id_medecin, $date, $excludeId){
+        $db = config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT date_rendez_vous FROM rendez_vous
+                                 WHERE id_medecin = :m AND statut = 'confirme'
+                                 AND DATE(date_rendez_vous) = :d AND id_rendez_vous <> :x");
+            $req->execute([":m" => $id_medecin, ":d" => $date, ":x" => $excludeId]);
+            $heures = [];
+            foreach ($req->fetchAll() as $r) {
+                $heures[] = strtotime($r['date_rendez_vous']);
+            }
+            return $heures;
+        }catch(Exception $e){
+            return [];
+        }
+    }
+
+    // Liste des creneaux d'un jour : [ ['heure' => '09:00', 'libre' => true], ... ]
+    // libre = false si deja confirme pour ce medecin, ou si l'heure est passee
+    public function creneauxDuJour($id_medecin, $date, $excludeId = 0): array{
+        // date au format AAAA-MM-JJ et valide
+        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $d) || !checkdate((int) $d[2], (int) $d[3], (int) $d[1])) {
+            return [];
+        }
+        $h = $this->horairesMedecin($id_medecin);
+
+        // le medecin travaille-t-il ce jour-la ? (1 = lundi ... 7 = dimanche)
+        if (!in_array((int) date('N', strtotime($date)), $h['jours'], true)) {
+            return [];
+        }
+
+        $pris = $this->rdvConfirmesDuJour($id_medecin, $date, (int) $excludeId);
+        $liste = [];
+        $debut = strtotime($date . ' ' . $h['debut']);
+        $fin = strtotime($date . ' ' . $h['fin']);
+
+        // un creneau toutes les 45 minutes
+        for ($t = $debut; $t + 45 * 60 <= $fin; $t += 45 * 60) {
+            $libre = ($t > time());                       // pas dans le passe
+            foreach ($pris as $p) {
+                if ($p >= $t && $p < $t + 45 * 60) {      // un rdv confirme tombe dans ce creneau
+                    $libre = false;
+                }
+            }
+            $liste[] = ['heure' => date('H:i', $t), 'libre' => $libre];
+        }
+        return $liste;
+    }
+
+    // Ce creneau precis (timestamp) est-il valide et libre ?
+    public function creneauLibre($id_medecin, int $timestamp, int $excludeId = 0): bool{
+        foreach ($this->creneauxDuJour($id_medecin, date('Y-m-d', $timestamp), $excludeId) as $c) {
+            if ($c['heure'] === date('H:i', $timestamp)) {
+                return $c['libre'];
+            }
+        }
+        return false;   // heure hors creneaux (ou jour non travaille)
+    }
+
+    // Un autre rdv CONFIRME chevauche-t-il (moins de 45 min) ce rdv ? (utilise a la confirmation)
+    private function chevauchementConfirme($id_medecin, $dateRdv, $id): bool{
+        $db = config::getConnexion();
+        try{
+            $t = strtotime($dateRdv);
+            $req = $db->prepare("SELECT COUNT(*) FROM rendez_vous
+                                 WHERE id_medecin = :m AND statut = 'confirme' AND id_rendez_vous <> :x
+                                 AND date_rendez_vous BETWEEN :a AND :b");
+            $req->execute([
+                ":m" => $id_medecin,
+                ":x" => $id,
+                ":a" => date('Y-m-d H:i:s', $t - 44 * 60),
+                ":b" => date('Y-m-d H:i:s', $t + 44 * 60)
+            ]);
+            return (int) $req->fetchColumn() > 0;
+        }catch(Exception $e){
+            return true;   // dans le doute on refuse
+        }
+    }
     // ---------- CONTROLE DE SAISIE (utilise par add_rdv.php et update_rdv.php) ----------
     // Recoit $_POST, renvoie un tableau d'erreurs (vide = tout est bon)
-    public function controleSaisie(array $post): array{
+       public function controleSaisie(array $post, int $excludeId = 0): array{
         $erreurs = [];
 
         // 1) recuperer les champs et enlever les espaces inutiles
@@ -236,7 +493,12 @@ class rendez_vousC{
         } elseif (strtotime($date) <= time()) {
             $erreurs[] = "La date du rendez-vous doit être dans le futur.";
         }
-
+                // 3b) creneau : dans les horaires du medecin, par pas de 45 min, et pas deja pris
+        if ($medecin !== null && $date !== '' && strtotime($date) !== false && strtotime($date) > time()) {
+            if (!$this->creneauLibre($idMedecin, strtotime($date), $excludeId)) {
+                $erreurs[] = "Ce créneau n'est pas disponible (hors horaires du médecin ou déjà pris).";
+            }
+        }
         // 4) type : cabinet ou en_ligne (en_ligne seulement si le medecin accepte)
         if (!in_array($type, ['cabinet', 'en_ligne'], true)) {
             $erreurs[] = "Le type de rendez-vous est invalide.";

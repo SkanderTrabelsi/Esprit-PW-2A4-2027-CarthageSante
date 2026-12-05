@@ -44,7 +44,14 @@ if (!function_exists('navActive')) {
 
                      <!-- Lien médecin (étape 2) -->
                     <?php if (($_SESSION['role'] ?? '') === 'medecin'): ?>
-                    <li><a href="rdv_medecin.php" class="<?php echo navActive('rdv_medecin', $currentPage); ?>">Mes rendez-vous patients</a></li>
+                    <?php
+                    require_once __DIR__ . '/../../../Controllers/front/rendez_vousC.php';
+                    $ctrlBadge = new rendez_vousC();
+                    $nbAttente = $ctrlBadge->nombreEnAttenteMedecin($ctrlBadge->idMedecinParUtilisateur((int) $_SESSION['id_utilisateur']));
+                    ?>
+                    <li><a href="rdv_medecin.php" class="<?php echo navActive('rdv_medecin', $currentPage); ?>">Mes rendez-vous patients
+                    <?php if ($nbAttente > 0): ?><span class="badge bg-danger rounded-pill"><?= $nbAttente ?></span><?php endif; ?>
+                    </a></li>
                     <?php endif; ?>
 
                     <!-- drop down user -->

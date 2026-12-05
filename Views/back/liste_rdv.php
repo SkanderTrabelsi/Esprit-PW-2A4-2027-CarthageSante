@@ -11,6 +11,7 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
 }
 
 $ctrl = new rendez_vousC();
+$ctrl->terminerAuto();   // METIER 6
 
 // 2) DELETE : suppression definitive d'un rdv (formulaire POST)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id_supprimer'])) {
@@ -22,8 +23,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id_supprimer'])) {
     exit;
 }
 
-// 3) READ : tous les rdv
-$liste = $ctrl->listeRdv();
+// 3) METIER 1 : filtres de recherche (lus dans l'URL, valides un par un)
+$filtres = [
+    'q' => trim($_GET['q'] ?? ''),
+    'statut' => in_array($_GET['statut'] ?? '', ['en_attente', 'confirme', 'annule', 'termine'], true) ? $_GET['statut'] : '',
+    'type' => in_array($_GET['type'] ?? '', ['cabinet', 'en_ligne'], true) ? $_GET['type'] : '',
+    'd1' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $_GET['d1'] ?? '') ? $_GET['d1'] : '',
+    'd2' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $_GET['d2'] ?? '') ? $_GET['d2'] : ''
+];
+// si les dates sont dans le mauvais ordre, on les echange
+if ($filtres['d1'] !== '' && $filtres['d2'] !== '' && $filtres['d1'] > $filtres['d2']) {
+    [$filtres['d1'], $filtres['d2']] = [$filtres['d2'], $filtres['d1']];
+}
+
+// 3b) METIER 4 : pagination (10 rdv par page)
+$parPage = 10;
+$total = $ctrl->compterRdv($filtres);
+$nbPages = max(1, (int) ceil($total / $parPage));
+$page = min(max(1, (int) ($_GET['page'] ?? 1)), $nbPages);
+
+// 3c) READ : les rdv de la page demandee
+$liste = $ctrl->rechercherRdv($filtres, $page, $parPage);
 
 // 4) nom + couleur de chaque statut (pour les badges)
 $statuts = [
@@ -70,6 +90,40 @@ $statuts = [
                         <div class="card-header">
                             <h3 class="card-title">Tous les rendez-vous</h3>
                         </div>
+                                                <!-- METIER 1 : recherche multicritere (formulaire GET) -->
+                        <form method="get" class="row g-2 p-3 border-bottom">
+                            <div class="col-md-3">
+                                <input type="text" name="q" class="form-control" placeholder="Médecin ou spécialité"
+                                    value="<?= htmlspecialchars($filtres['q'], ENT_QUOTES, 'UTF-8') ?>">
+                            </div>
+                            <div class="col-md-2">
+                                <select name="statut" class="form-select">
+                                    <option value="">Tous les statuts</option>
+                                    <?php foreach ($statuts as $valeur => $infos) { ?>
+                                        <option value="<?= $valeur ?>" <?= $filtres['statut'] === $valeur ? 'selected' : '' ?>><?= $infos[0] ?></option>
+                                    <?php } ?>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <select name="type" class="form-select">
+                                    <option value="">Tous les types</option>
+                                    <option value="cabinet" <?= $filtres['type'] === 'cabinet' ? 'selected' : '' ?>>Cabinet</option>
+                                    <option value="en_ligne" <?= $filtres['type'] === 'en_ligne' ? 'selected' : '' ?>>En ligne</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <input type="date" name="d1" class="form-control" title="Du" value="<?= $filtres['d1'] ?>">
+                            </div>
+                            <div class="col-md-2">
+                                <input type="date" name="d2" class="form-control" title="Au" value="<?= $filtres['d2'] ?>">
+                            </div>
+                            <div class="col-md-1 d-grid">
+                                <button type="submit" class="btn btn-primary">OK</button>
+                            </div>
+                            <div class="col-12">
+                                <a href="liste_rdv.php" class="small">Réinitialiser les filtres</a>
+                            </div>
+                        </form>
                         <div class="card-body p-0">
                             <div class="table-responsive">
                                 <table class="table table-hover align-middle m-0">
@@ -114,6 +168,20 @@ $statuts = [
                                         <?php } ?>
                                     </tbody>
                                 </table>
+                            </div>
+                        </div>
+                                                <!-- METIER 4 : pagination (les filtres sont conserves dans les liens) -->
+                        <div class="card-footer d-flex justify-content-between align-items-center">
+                            <span><?= $total ?> rendez-vous - page <?= $page ?> / <?= $nbPages ?></span>
+                            <div>
+                                <?php if ($page > 1) { ?>
+                                    <a class="btn btn-sm btn-outline-secondary"
+                                        href="?<?= http_build_query(array_merge($filtres, ['page' => $page - 1])) ?>">Précédent</a>
+                                <?php } ?>
+                                <?php if ($page < $nbPages) { ?>
+                                    <a class="btn btn-sm btn-outline-secondary"
+                                        href="?<?= http_build_query(array_merge($filtres, ['page' => $page + 1])) ?>">Suivant</a>
+                                <?php } ?>
                             </div>
                         </div>
                     </div>

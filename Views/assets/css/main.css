@@ -6386,3 +6386,49 @@ zednehom a7na
   font-size: 0.8rem;
   font-weight: 500;
 }
+/* ===== Boutons Carthage Santé (module rendez-vous) ===== */
+
+/* Bouton plein : fond vert, au survol fond or + texte vert */
+.btn.btn-carthage {
+  background: var(--vert-color);
+  border: 1px solid var(--vert-color);
+  color: #ffffff;
+  border-radius: 50px;
+  font-weight: 500;
+  padding-left: 1.4rem;
+  padding-right: 1.4rem;
+  transition: all 0.3s ease;
+}
+
+.btn.btn-carthage:hover,
+.btn.btn-carthage:focus {
+  background: var(--gold-color);
+  border-color: var(--gold-color);
+  color: var(--vert-color);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(16, 72, 64, 0.25);
+}
+
+/* Bouton contour : bordure et texte verts, au survol il se remplit de vert */
+.btn.btn-carthage-outline {
+  background: transparent;
+  border: 1px solid var(--vert-color);
+  color: var(--vert-color);
+  border-radius: 50px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.btn.btn-carthage-outline:hover,
+.btn.btn-carthage-outline:focus {
+  background: var(--vert-color);
+  border-color: var(--vert-color);
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+/* Rendez-vous manque (en attente et date passee) : ligne barree et grisee, sauf la colonne Actions */
+.rdv-rate td:not(:last-child) {
+  text-decoration: line-through;
+  color: #8a8f98;
+  opacity: 0.75;
+}

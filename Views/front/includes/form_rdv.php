@@ -23,6 +23,9 @@
     <!-- Choix du medecin -->
     <div class="mb-3">
         <label for="id_medecin" class="form-label">Médecin</label>
+                <!-- Recherche : nom, specialite ou ville (filtre la liste ci-dessous) -->
+        <input type="text" id="recherche_medecin" class="form-control mb-2" autocomplete="off"
+            placeholder="Rechercher par nom, spécialité ou ville (ex : Tunis, dermatologue...)">
         <select name="id_medecin" id="id_medecin" class="form-select">
             <option value="">-- Choisir un médecin --</option>
             <?php foreach ($medecins as $m) { ?>
@@ -35,10 +38,21 @@
         </select>
     </div>
 
-    <!-- Date et heure -->
+       <!-- Date : le patient choisit un JOUR, puis un CRENEAU de 45 min -->
     <div class="mb-3">
-        <label for="date_rendez_vous" class="form-label">Date et heure</label>
-        <input type="datetime-local" name="date_rendez_vous" id="date_rendez_vous" class="form-control"
+        <label for="jour" class="form-label">Jour</label>
+        <input type="date" id="jour" class="form-control"
+            value="<?= htmlspecialchars(substr($valeurs['date_rendez_vous'], 0, 10), ENT_QUOTES, 'UTF-8') ?>">
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Créneau (45 min)</label>
+        <!-- le JS remplit cette zone avec des boutons (data-exclude = id du rdv modifie, 0 pour un ajout) -->
+        <div id="creneaux" class="d-flex flex-wrap gap-2" data-exclude="<?= (int) ($id ?? 0) ?>">
+            <span class="text-muted">Choisissez un médecin et un jour.</span>
+        </div>
+        <!-- champ envoye au serveur : rempli par le JS quand le patient clique un creneau -->
+        <input type="hidden" name="date_rendez_vous" id="date_rendez_vous"
             value="<?= htmlspecialchars($valeurs['date_rendez_vous'], ENT_QUOTES, 'UTF-8') ?>">
     </div>
 
@@ -75,6 +89,6 @@
         </select>
     </div>
 
-    <button type="submit" class="btn btn-primary"><?= $texteBouton ?></button>
-    <a href="liste_rdv.php" class="btn btn-outline-secondary">Retour</a>
+    <button type="submit" class="btn btn-carthage"><?= $texteBouton ?></button>
+    <a href="liste_rdv.php" class="btn btn-carthage-outline">Retour</a>
 </form>

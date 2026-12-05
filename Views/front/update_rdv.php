@@ -17,7 +17,7 @@ $id = (int) ($_GET['id'] ?? 0);
 $rdv = $ctrl->affRdv($id);
 
 // 3) securite : le rdv doit exister, appartenir a ce patient et etre encore "en_attente"
-if (!$rdv || (int) $rdv['id_patient'] !== (int) $_SESSION['id_utilisateur'] || $rdv['statut'] !== 'en_attente') {
+if (!$rdv || (int) $rdv['id_patient'] !== (int) $_SESSION['id_utilisateur'] || $rdv['statut'] !== 'en_attente' || $ctrl->estExpire($rdv)) {
     header('Location: liste_rdv.php?msg=impossible');
     exit;
 }
@@ -38,7 +38,7 @@ $valeurs = [
 // 5) quand le formulaire est envoye
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $valeurs = array_merge($valeurs, $_POST);        // on garde ce que le patient a saisi
-    $erreurs = $ctrl->controleSaisie($_POST);        // meme controle que pour l'ajout
+    $erreurs = $ctrl->controleSaisie($_POST, $id);   // meme controle que pour l'ajout ($id = ce rdv, exclu du controle des creneaux)
 
     if (empty($erreurs)) {
         $nouveau = $ctrl->postVersRdv((int) $_SESSION['id_utilisateur'], $_POST);
@@ -100,7 +100,8 @@ $texteBouton = "Enregistrer";
     <?php require_once './includes/footer.php'; ?>
     <?php require_once './includes/scripts.php'; ?>
     <script src="../assets/js/rdv.js"></script>
-
+    <script src="../assets/js/creneaux.js"></script>
+    <script src="../assets/js/recherche_medecin.js"></script>
 </body>
 
 </html>
