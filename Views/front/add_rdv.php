@@ -89,6 +89,8 @@ $texteBouton = "Réserver";
     <?php require_once './includes/footer.php'; ?>
     <?php require_once './includes/scripts.php'; ?>
     <script src="../assets/js/rdv.js"></script>
+    <script src="../assets/js/creneaux.js"></script>
+    <script src="../assets/js/recherche_medecin.js"></script>
 
 </body>
 

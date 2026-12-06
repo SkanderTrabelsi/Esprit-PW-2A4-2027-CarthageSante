@@ -7,17 +7,17 @@ require_once '../../Controllers/front/utilisateurC.php';
 $erreurs = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $utilisateurCtrl = new utilisateurC();
-// on efface une ancienne inscription google non terminee
-unset($_SESSION['google_inscription']);
+    // Effacer une ancienne inscription Google non terminée
+    unset($_SESSION['google_inscription']);
 
-// Google renvoie un champ 'credential', le formulaire normal non
-if (isset($_POST['credential'])) {
-    // connexion avec Google
-    $erreurs = $utilisateurCtrl->connexionGoogle($_POST);
-} else {
-    // connexion normale sans Google
-    $erreurs = $utilisateurCtrl->connexion($_POST);
-}
+    // Google renvoie le champ "credential"
+    if (isset($_POST['credential'])) {
+        // Connexion avec Google
+        $erreurs = $utilisateurCtrl->connexionGoogle($_POST);
+    } else {
+        // Connexion normale sans Google
+        $erreurs = $utilisateurCtrl->connexion($_POST);
+    }
     if (empty($erreurs)) {
       //si le compte google na pas de compte dans le site
       if (!empty($_SESSION['google_inscription'])) {
@@ -70,18 +70,13 @@ if (isset($_POST['credential'])) {
                   </ul>
               </div>
           <?php endif; ?>
-                 <?php if (isset($_POST['credential']) && isset($_SESSION['email_google'])): ?>
-              <div class="d-grid gap-2 mb-3">
-                  <a href="register.php" class="btn btn-primary">S'inscrire avec ce mail</a>
-                  <a href="login.php" class="btn btn-outline-secondary">Se reconnecter</a>
-              </div>
-          <?php endif; ?>
+
 
         <form action="" method="post" id="formu">
           <label class="visually-hidden" for="loginEmail">Email</label>
           <span class="err "></span>
           <div class="input-group mb-3">
-            <input id="loginEmail" name="email" type="text" class="form-control" placeholder="Email " autocomplete="new-email"
+            <input id="loginEmail" name="email" type="text" class="form-control" placeholder="Email" 
                         value="<?= htmlspecialchars($_POST['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
             />
             <div class="input-group-text">
@@ -91,7 +86,7 @@ if (isset($_POST['credential'])) {
           <label class="visually-hidden" for="loginPassword">MotDePasse</label>
           <span class="err "></span>
           <div class="input-group mb-3">
-            <input id="loginPassword" name="password" type="password" class="form-control" placeholder="Mot de passe" autocomplete="new-password"/>
+            <input id="loginPassword" name="password" type="password" class="form-control" placeholder="Mot de passe" />
             <div class="input-group-text">
               <span id="iconm" class="bi bi-lock-fill"></span>
             </div>
@@ -132,7 +127,8 @@ if (isset($_POST['credential'])) {
     data-client_id="<?= htmlspecialchars(config::env('GOOGLE_CLIENT_ID'), ENT_QUOTES, 'UTF-8') ?>"
     data-login_uri="<?= (isset($_SERVER['HTTPS']) ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'] . $_SERVER['SCRIPT_NAME'] ?>"
     data-ux_mode="redirect"
-    data-auto_prompt="false"></div>
+    data-auto_prompt="false">
+</div>
 
 <div class="position-relative mx-auto" style="width:300px; height:40px;">
     <button type="button" class="btn w-100 h-100">
@@ -144,6 +140,7 @@ if (isset($_POST['credential'])) {
         </svg>
         Se connecter avec Google
     </button>
+
     <div class="g_id_signin" data-type="standard" data-size="large" data-width="300"
         style="position:absolute; top:0; left:0; width:300px; height:40px; overflow:hidden; opacity:0.01;">
     </div>

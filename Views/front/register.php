@@ -5,11 +5,9 @@ require_once '../../Controllers/front/includes/session.php';
 require_once '../../Controllers/front/utilisateurC.php';
 
 $erreurs = [];
-$emailGoogle = $_SESSION['email_google'] ?? '';   // email venu de la page connexion
-unset($_SESSION['email_google']);
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $utilisateurCtrl = new utilisateurC();
-if (isset($_POST['credential'])) { // inscription avec le bouton Google
+if (isset($_POST['credential'])) { // Inscription avec le bouton Google
 
     // On efface une ancienne inscription Google non terminee
     unset($_SESSION['google_inscription']);
@@ -21,7 +19,7 @@ if (isset($_POST['credential'])) { // inscription avec le bouton Google
         exit;
     }
 
-} else { // inscription normale sans Google
+} else { // Inscription normale sans Google
         $erreurs = $utilisateurCtrl->inscription($_POST, $_FILES,false);
         if (empty($erreurs)) {
             header("Location: login.php?inscrit=1");
@@ -55,14 +53,8 @@ if (isset($_POST['credential'])) { // inscription avec le bouton Google
                             </ul>
                         </div>
                     <?php endif; ?>
-                    <!-- choix si le compte existe deja (inscription Google) -->
-                    <?php if (isset($_POST['credential']) && !empty($erreurs)): ?>
-                        <div class="d-grid gap-2 mb-3">
-                            <a href="register.php" class="btn btn-outline-secondary">Refaire l'inscription</a>
-                            <a href="login.php" class="btn btn-primary">Se connecter avec cet email</a>
-                        </div>
-                    <?php endif; ?>
-                <form action="" method="post" id="formu" enctype="multipart/form-data" autocomplete="off">
+
+                <form action="" method="post" id="formu" enctype="multipart/form-data">
                     <!-- champs en commun pour tous les utilisateurs -->
                         <label class="visually-hidden" for="registerName">Nom</label>
                         <span class="err "></span>
@@ -87,8 +79,8 @@ if (isset($_POST['credential'])) { // inscription avec le bouton Google
                         <label class="visually-hidden" for="registerEmail">Email</label>
                         <span class="err "></span>
                         <div class="input-group mb-3">
-                            <input id="registerEmail" name="email" type="text" class="form-control" placeholder="Email" autocomplete="off"
-                                    value="<?= htmlspecialchars($_POST['email'] ?? $emailGoogle, ENT_QUOTES, 'UTF-8') ?>"
+                            <input id="registerEmail" name="email" type="text" class="form-control" placeholder="Email" 
+                                    value="<?= htmlspecialchars($_POST['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                             />
                             <div class="input-group-text">
                                 <span class="bi bi-envelope"></span>
@@ -116,7 +108,7 @@ if (isset($_POST['credential'])) { // inscription avec le bouton Google
                         <label class="visually-hidden" for="registerCPassword">ConfirmerMotDePasse</label>
                         <span class="err "></span>
                         <div class="input-group mb-3">
-                            <input id="registerCPassword" name="Cpassword" type="password" class="form-control" placeholder="Confirmer le Mot De Passe" autocomplete="new-password" />
+                            <input id="registerCPassword" name="Cpassword" type="password" class="form-control" placeholder="Confirmer le Mot De Passe" />
                             <div class="input-group-text">
                                 <span id="iconn" class="bi bi-lock-fill"></span>
                             </div>
@@ -308,7 +300,7 @@ if (isset($_POST['credential'])) { // inscription avec le bouton Google
     S'inscrire avec Facebook
 </a>
 
-<!-- Bouton Google original -->
+<!-- Bouton Google -->
 <div id="g_id_onload"
     data-client_id="<?= htmlspecialchars(config::env('GOOGLE_CLIENT_ID'), ENT_QUOTES, 'UTF-8') ?>"
     data-login_uri="<?= (isset($_SERVER['HTTPS']) ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'] . $_SERVER['SCRIPT_NAME'] ?>"

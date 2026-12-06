@@ -23,9 +23,9 @@ class utilisateurC{
     public function addUtilisateur($u){
         $db = config::getConnexion();
         try{
-            $req = $db->prepare("INSERT INTO utilisateurs
-            (nom, prenom, email, mot_de_passe_hash, telephone, photo_profil_url, role, statut, date_creation)
-            VALUES(:n,:p,:e,:m,:t,:i,:r,:s,DEFAULT)");
+$req = $db->prepare("INSERT INTO utilisateurs
+(nom, prenom, email, mot_de_passe_hash, telephone, photo_profil_url, role, statut, date_creation)
+VALUES(:n,:p,:e,:m,:t,:i,:r,:s,DEFAULT)");
             $req->execute([
                 ":n" => $u->nom,
                 ":p" => $u->prenom,
@@ -628,7 +628,7 @@ class utilisateurC{
 
     public function connexion(array $post): array{
         $erreurs = [];
-        unset($_SESSION['email_google']);   // on efface l'ancien email memorise
+
         $email = trim($post['email'] ?? '');
         $password = (string) ($post['password'] ?? '');
 
@@ -645,13 +645,7 @@ class utilisateurC{
         }
 
         $user = $this->affutilisateurmail($email);
-        if(!$user){
-            // aucun compte avec cet email
-            $_SESSION['email_google'] = $email;   // pour pre-remplir l'inscription
-            $erreurs[] = "Il n'y a pas de compte lie a l'email " . $email . ".";
-            return $erreurs;
-        }
-        if(!password_verify($password, $user['mot_de_passe_hash'])){
+        if(!$user || !password_verify($password, $user['mot_de_passe_hash']) ){
             $erreurs[] = "Email ou mot de passe incorrect.";
             return $erreurs;
         }
@@ -700,8 +694,6 @@ class utilisateurC{
         }
         $this->updateDerniereConnexion((int) $user['id_utilisateur']);
     }
-
-
     public function deconnexion(){
         //ken andou session avec souvenir: nfaskhou le cokkie
         if (isset($_SESSION['id_utilisateur'])) {
