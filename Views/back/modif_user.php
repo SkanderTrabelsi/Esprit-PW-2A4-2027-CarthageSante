@@ -20,12 +20,12 @@ $id = (int) ($_GET['id'] ?? 0);
 $utilisateurCtrl = new utilisateurC();
 $user = $utilisateurCtrl->affUtilisateur($id);
 
-// Récupération du dossier médical du patient
+// Récupération du dossier médical du patient LOUAY
 $dossier = null;
 
 if ($user['role'] === 'patient') {
     $dossierCtrl = new dossierC();
-    $dossier = $dossierCtrl->affDossier($id);  //njibou dossier mta3 user selon id
+    $dossier = $dossierCtrl->affDossier($id);  //njibou dossier mta3 user selon id LOUAY
 }
 $listeMaladies = [];
 
@@ -61,38 +61,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $erreurs = $utilisateurCtrl->updateUtilisateur($id, $_POST, $_FILES);
 
     if (empty($erreurs)) {
-
-        // Médecin
         if ($user['role'] === 'medecin') {
-
-            $erreurs = $medecinCtrl->updateMedecin(
-                $pro['id_medecin'],
-                $_POST
-            );
-
-        // Pharmacie
-        } elseif ($user['role'] === 'pharmacie') {
-
-            $erreurs = $pharmacieCtrl->updatePharmacie(
-                $pro['id_pharmacie'],
-                $_POST
-            );
-
-        // Administrateur
-        } elseif ($user['role'] === 'admin') {
-
+            $erreurs = $medecinCtrl->updateMedecin($pro['id_medecin'], $_POST);
+        }elseif ($user['role'] === 'pharmacie') {
+            $erreurs = $pharmacieCtrl->updatePharmacie($pro['id_pharmacie'], $_POST);
+        }elseif ($user['role'] === 'admin') {
+            //recup niv acce admin
             $niv = trim($_POST['niv'] ?? '');
-
             if ($niv !== 'super' && $niv !== 'moderateur') {
                 $erreurs[] = "Veuillez choisir un niveau d'accès.";
             } else {
-                $adminCtrl->updateAdmin(
-                    $pro['id_admin'],
-                    new admin($id, $niv)
-                );
+                $adminCtrl->updateAdmin($pro['id_admin'], new admin($id, $niv));
             }
 
-        // Patient : mise à jour du dossier médical
+        // Patient : mise à jour du dossier médical LOUAY
         } elseif ($user['role'] === 'patient') {
 
             if (empty($dossier)) {
