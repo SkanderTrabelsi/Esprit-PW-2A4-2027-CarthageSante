@@ -90,7 +90,9 @@ $urgences = [
 
                 <!-- Message de confirmation -->
                 <?php if ($msg !== '') { ?>
-                    <div class="alert alert-info"><?= $msg ?></div>
+                    <div class="alert alert-info">
+    <?= htmlspecialchars($msg, ENT_QUOTES, 'UTF-8') ?>
+</div>
                 <?php } ?>
 
                                <!-- METIER 8 : un tableau par statut (urgents en premier dans chaque tableau) -->
@@ -149,9 +151,41 @@ $urgences = [
                                                     </form>
                                                 <?php } ?>
 
-                                                <?php if ($expire) { ?>
-                                                    <small class="text-muted">Manqué (supprimé après 7 jours)</small>
-                                                <?php } ?>
+<!-- confirme : Terminer -->
+<?php if ($r['statut'] === 'confirme') { ?>
+    <form action="" method="post" class="d-inline">
+        <input type="hidden" name="id_rdv" value="<?= $r['id_rendez_vous'] ?>">
+        <input type="hidden" name="nouveau_statut" value="termine">
+        <button type="submit" class="btn btn-sm btn-secondary">Terminer</button>
+    </form>
+<?php } ?>
+
+<!-- confirme ou termine : consulter les informations du patient -->
+<?php if (in_array($r['statut'], ['confirme', 'termine'], true)) { ?>
+    <a href="informations_patient.php?id_rdv=<?= (int)$r['id_rendez_vous'] ?>"
+       class="btn btn-sm btn-outline-success">
+        Dossier médical
+    </a>
+
+    <a href="messagerie.php?id_patient=<?= (int)$r['id_patient'] ?>"
+       class="btn btn-sm btn-outline-primary">
+        Messagerie
+    </a>
+<?php } ?>
+
+<!-- confirme + en ligne : creer / modifier la consultation -->
+<?php if ($r['statut'] === 'confirme' && $r['type_rendez_vous'] === 'en_ligne') { ?>
+    <a href="consultation.php?id_rdv=<?= $r['id_rendez_vous'] ?>"
+       class="btn btn-sm btn-outline-primary">
+        Consultation en ligne
+    </a>
+<?php } ?>
+
+
+<!-- Rendez-vous expiré -->
+<?php if ($expire) { ?>
+    <small class="text-muted">Manqué (supprimé après 7 jours)</small>
+<?php } ?>
 
                                                 
                                                                                                 <!-- Documents : pour tout rdv non annule -->

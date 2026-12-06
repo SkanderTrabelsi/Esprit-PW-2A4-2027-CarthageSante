@@ -33,11 +33,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // 2) date remplie et dans le futur
         let msgDate = '';
+        const dateChoisie = new Date(date.value);
+
         if (date.value === '') {
-            msgDate = 'La date du rendez-vous est obligatoire.';
-        } else if (new Date(date.value) <= new Date()) {
-            msgDate = 'La date du rendez-vous doit être dans le futur.';
-        }
+        msgDate = 'La date du rendez-vous est obligatoire.';
+        } else if (isNaN(dateChoisie.getTime())) {
+        msgDate = 'Veuillez saisir une date valide.';
+    } else if (dateChoisie <= new Date()) {
+    msgDate = 'La date du rendez-vous doit être dans le futur.';
+    }
         if (!afficherErreur(date, msgDate)) ok = false;
 
         // 3) "En ligne" seulement si le medecin accepte la teleconsultation

@@ -3,6 +3,11 @@ $pageTitle = "Liste des utilisateurs";
 $currentPage = "liste_user";
 require_once '../../Controllers/front/includes/session.php';
 require_once '../../Controllers/front/utilisateurC.php';
+require_once '../../Models/dossier.php';
+require_once '../../Models/maladie.php';
+require_once '../../Controllers/back/dossierC.php';
+require_once '../../Controllers/back/maladieC.php';
+
 
 // admin kahaw ichouf page
 if (($_SESSION['role'] ?? '') !== 'admin') {
@@ -14,6 +19,22 @@ $id = (int) ($_GET['id'] ?? 0);
 //importation donne du compte
 $utilisateurCtrl = new utilisateurC();
 $user = $utilisateurCtrl->affUtilisateur($id);
+
+// Récupération du dossier médical du patient LOUAY
+$dossier = null;
+
+if ($user['role'] === 'patient') {
+    $dossierCtrl = new dossierC();
+    $dossier = $dossierCtrl->affDossier($id);  //njibou dossier mta3 user selon id LOUAY
+}
+$listeMaladies = [];
+
+if (!empty($dossier)) {
+    $maladieCtrl = new maladieC();
+    $listeMaladies = $maladieCtrl->affMaladie(
+        (int) $dossier['id_dossier']
+    );
+}
 
 //importation doonne pro
 if ($user['role'] === 'medecin') {
@@ -32,10 +53,13 @@ if ($user['role'] === 'medecin') {
 
 $erreurs = [];
 $succes = isset($_GET['ok']) ? "Le compte a été mis à jour." : '';
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    //les info commun
+
+
+    // Mise à jour des informations communes
     $erreurs = $utilisateurCtrl->updateUtilisateur($id, $_POST, $_FILES);
-    //info haseb el role
+
     if (empty($erreurs)) {
         if ($user['role'] === 'medecin') {
             $erreurs = $medecinCtrl->updateMedecin($pro['id_medecin'], $_POST);
@@ -44,15 +68,185 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }elseif ($user['role'] === 'admin') {
             //recup niv acce admin
             $niv = trim($_POST['niv'] ?? '');
-            //pti controle de saisie
             if ($niv !== 'super' && $niv !== 'moderateur') {
                 $erreurs[] = "Veuillez choisir un niveau d'accès.";
             } else {
                 $adminCtrl->updateAdmin($pro['id_admin'], new admin($id, $niv));
             }
+
+        // Patient : mise à jour du dossier médical LOUAY
+        } elseif ($user['role'] === 'patient') {
+
+            if (empty($dossier)) {
+
+                $erreurs[] = "Aucun dossier médical trouvé.";
+
+            } else {
+
+                $antecedents = trim($_POST['antecedent_medicaux'] ?? '');//valeur eli user b3athha ki 3mal submit
+                $allergies = trim($_POST['allergies'] ?? '');
+                $groupe = trim($_POST['groupe_sanguin'] ?? '');
+                $vaccins = trim($_POST['vaccins'] ?? '');
+                $poids = trim($_POST['poids'] ?? '');
+                $taille = trim($_POST['taille'] ?? '');
+                $tension = trim($_POST['tension_arterielle'] ?? '');
+                $glycelie = trim($_POST['glycelie'] ?? '');
+                $frequence = trim($_POST['frequence_cardiaque'] ?? '');
+
+                // Vérification des nombres
+                if ($poids !== '' && !is_numeric($poids)) {
+                    $erreurs[] = "Le poids doit être un nombre.";
+                }
+
+                if ($taille !== '' && !is_numeric($taille)) {
+                    $erreurs[] = "La taille doit être un nombre.";
+                }
+
+                if ($glycelie !== '' && !is_numeric($glycelie)) {
+                    $erreurs[] = "La glycémie doit être un nombre.";
+                }
+
+                if ($frequence !== '' &&
+                    filter_var($frequence, FILTER_VALIDATE_INT) === false) {
+                    $erreurs[] = "La fréquence cardiaque doit être un entier.";
+                }
+
+                $groupesAutorises = [
+                    '', 'A+', 'A-', 'B+', 'B-',
+                    'AB+', 'AB-', 'O+', 'O-'
+                ];
+
+                if (!in_array($groupe, $groupesAutorises, true)) {
+                    $erreurs[] = "Groupe sanguin invalide.";
+                }
+
+
+// Vérification des maladies
+if (isset($_POST['maladies']) && is_array($_POST['maladies'])) {
+
+    $idsAutorises = array_column($listeMaladies, 'id_maladie');
+
+    foreach ($_POST['maladies'] as $idMaladie => $donnees) {
+
+        if (!in_array((int)$idMaladie, $idsAutorises)) {
+            $erreurs[] = "Maladie invalide.";
+            continue;
+        }
+
+        $nom = trim($donnees['nom_maladie'] ?? '');
+        $statut = trim($donnees['statut'] ?? '');
+
+        if ($nom === '') {
+            $erreurs[] = "Le nom de la maladie est obligatoire.";
+        }
+
+        if (!in_array($statut, ['en cours', 'guérie', 'chronique'], true)) {
+            $erreurs[] = "Statut de maladie invalide.";
         }
     }
-    //on recharge la page (evite le renvoi du formulaire avec F5)et recharger les nouv info
+}
+
+                // Validation de la nouvelle maladie
+if (isset($_POST['nouvelle_maladie'])) {
+
+    $nouvelle = $_POST['nouvelle_maladie'];
+
+    $nomNouveau = trim($nouvelle['nom_maladie'] ?? '');
+    $descriptionNouvelle = trim($nouvelle['description'] ?? '');
+    $dateNouvelle = trim($nouvelle['date_diagnostic'] ?? '');
+    $statutNouveau = trim($nouvelle['statut'] ?? '');
+
+    // Vérifier si l'admin a commencé à remplir le formulaire
+    if (
+        $nomNouveau !== '' ||
+        $descriptionNouvelle !== '' ||
+        $dateNouvelle !== '' ||
+        $statutNouveau !== ''
+    ) {
+        if ($nomNouveau === '') {
+            $erreurs[] = "Le nom de la nouvelle maladie est obligatoire.";
+        }
+
+        if (!in_array($statutNouveau, ['en cours', 'guérie', 'chronique'], true)) {
+            $erreurs[] = "Statut de la nouvelle maladie invalide.";
+        }
+    }
+}
+                // Enregistrement du dossier      hajet jdid li da5alhom user
+                if (empty($erreurs)) {
+
+                    $d = new dossier(
+                        (int) $id,
+                        $dossier['date_creation'],
+                        $antecedents !== '' ? $antecedents : null,
+                        $allergies !== '' ? $allergies : null,
+                        $groupe !== '' ? $groupe : null,
+                        $vaccins !== '' ? $vaccins : null,
+                        $poids !== '' ? (float) $poids : null,
+                        $taille !== '' ? (float) $taille : null,
+                        $tension !== '' ? $tension : null,
+                        $glycelie !== '' ? (float) $glycelie : null,
+                        $frequence !== '' ? (int) $frequence : null
+                    );
+
+                    $dossierCtrl->updateDossier(
+                        (int) $dossier['id_dossier'],
+                        $d
+                    );
+                    // Enregistrement des maladies
+if (isset($_POST['maladies']) && is_array($_POST['maladies'])) {
+
+    foreach ($_POST['maladies'] as $idMaladie => $donnees) {
+
+        $nom = trim($donnees['nom_maladie'] ?? '');
+        $description = trim($donnees['description'] ?? '');
+        $date = trim($donnees['date_diagnostic'] ?? '');
+        $statut = trim($donnees['statut'] ?? '');
+
+        $m = new maladie(
+            (int) $dossier['id_dossier'],
+            $nom,
+            $description !== '' ? $description : null,
+            $date !== '' ? $date : null,
+            $statut
+        );
+
+        $maladieCtrl->updateMaladie(
+            (int) $idMaladie,
+            (int) $dossier['id_dossier'],
+            $m
+        );
+    }
+}
+
+// Enregistrement d'une nouvelle maladie
+if (
+    isset($_POST['nouvelle_maladie']) &&
+    trim($_POST['nouvelle_maladie']['nom_maladie'] ?? '') !== ''
+) {
+    $nouvelle = $_POST['nouvelle_maladie'];
+
+    $nom = trim($nouvelle['nom_maladie']);
+    $description = trim($nouvelle['description'] ?? '');
+    $date = trim($nouvelle['date_diagnostic'] ?? '');
+    $statut = trim($nouvelle['statut'] ?? '');
+
+    $m = new maladie(
+        (int) $dossier['id_dossier'],
+        $nom,
+        $description !== '' ? $description : null,
+        $date !== '' ? $date : null,
+        $statut
+    );
+
+    $maladieCtrl->addMaladie($m);
+}
+                }
+            }
+        }
+    }
+
+    // Redirection après enregistrement
     if (empty($erreurs)) {
         header("Location: modif_user.php?id=" . $id . "&ok=1");
         exit;
@@ -60,7 +254,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 ?>
-
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -163,6 +356,207 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                                 <span class="bi bi-phone"></span>
                                             </div>
                                         </div>
+                                      
+<?php if ($user['role'] === 'patient') { ?>
+
+    <hr class="my-4">
+
+    <h4 class="mb-3">
+        <i class="bi bi-heart-pulse me-2"></i>
+        Dossier médical du patient
+    </h4>
+
+    <?php if (!empty($dossier)) { ?>
+
+        <!-- Date de création -->
+        <div class="mb-3">
+            <label class="form-label">Date de création</label>
+            <input type="text" class="form-control"
+                value="<?= htmlspecialchars($dossier['date_creation'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                readonly>
+        </div>
+
+        <!-- Antécédents médicaux -->
+        <div class="mb-3">
+            <label class="form-label">Antécédents médicaux</label>
+            <textarea name="antecedent_medicaux" class="form-control" rows="3"><?= htmlspecialchars($dossier['antecedent_medicaux'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+        </div>
+
+        <!-- Allergies -->
+        <div class="mb-3">
+            <label class="form-label">Allergies</label>
+            <textarea name="allergies" class="form-control" rows="3"><?= htmlspecialchars($dossier['allergies'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+        </div>
+
+        <!-- Groupe sanguin -->
+        <div class="mb-3">
+            <label class="form-label">Groupe sanguin</label>
+            <select name="groupe_sanguin" class="form-select">
+                <option value="">Choisir un groupe sanguin</option>
+                <?php
+                $groupes = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+                foreach ($groupes as $groupe) {
+                ?>
+                    <option value="<?= $groupe ?>"
+                        <?= ($dossier['groupe_sanguin'] ?? '') === $groupe ? 'selected' : '' ?>>
+                        <?= $groupe ?>
+                    </option>
+                <?php } ?>
+            </select>
+        </div>
+
+        <!-- Vaccins -->
+        <div class="mb-3">
+            <label class="form-label">Vaccins</label>
+            <textarea name="vaccins" class="form-control" rows="3"><?= htmlspecialchars($dossier['vaccins'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+        </div>
+
+        <!-- Poids -->
+        <div class="mb-3">
+            <label class="form-label">Poids (kg)</label>
+            <input type="text" step="0.01" name="poids" class="form-control"
+                value="<?= htmlspecialchars((string)($dossier['poids'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+        </div>
+
+        <!-- Taille -->
+        <div class="mb-3">
+            <label class="form-label">Taille (cm)</label>
+            <input type="text" step="0.01" name="taille" class="form-control"
+                value="<?= htmlspecialchars((string)($dossier['taille'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+        </div>
+
+        <!-- Tension artérielle -->
+        <div class="mb-3">
+            <label class="form-label">Tension artérielle</label>
+            <input type="text" name="tension_arterielle" class="form-control"
+                value="<?= htmlspecialchars($dossier['tension_arterielle'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+        </div>
+
+        <!-- Glycémie -->
+        <div class="mb-3">
+            <label class="form-label">Glycémie</label>
+            <input type="number" step="0.01" name="glycelie" class="form-control"
+                value="<?= htmlspecialchars((string)($dossier['glycelie'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+        </div>
+
+        <!-- Fréquence cardiaque -->
+        <div class="mb-3">
+            <label class="form-label">Fréquence cardiaque (bpm)</label>
+            <input type="number" step="1" name="frequence_cardiaque" class="form-control"
+                value="<?= htmlspecialchars((string)($dossier['frequence_cardiaque'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+        </div>
+
+        <!-- Maladies du patient -->
+<hr class="my-4">
+
+<h4 class="mb-3">
+    <i class="bi bi-clipboard2-pulse me-2"></i>
+    Maladies du patient
+</h4>
+
+<?php if (!empty($listeMaladies)) { ?>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Nom maladie</th>
+                    <th>Description</th>
+                    <th>Date diagnostic</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+
+          
+<tbody>
+    <?php foreach ($listeMaladies as $m) { ?>
+        <tr>
+            <td>
+                <input type="text"
+                    name="maladies[<?= (int)$m['id_maladie'] ?>][nom_maladie]"
+                    class="form-control"
+                    value="<?= htmlspecialchars($m['nom_maladie'], ENT_QUOTES, 'UTF-8') ?>">
+            </td>
+
+            <td>
+                <textarea
+                    name="maladies[<?= (int)$m['id_maladie'] ?>][description]"
+                    class="form-control"><?= htmlspecialchars($m['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+            </td>
+
+            <td>
+                <input type="date"
+                    name="maladies[<?= (int)$m['id_maladie'] ?>][date_diagnostic]"
+                    class="form-control"
+                    value="<?= htmlspecialchars($m['date_diagnostic'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+            </td>
+
+            <td>
+                <select
+                    name="maladies[<?= (int)$m['id_maladie'] ?>][statut]"
+                    class="form-select">
+                    <option value="en cours" <?= $m['statut'] === 'en cours' ? 'selected' : '' ?>>En cours</option>
+                    <option value="guérie" <?= $m['statut'] === 'guérie' ? 'selected' : '' ?>>Guérie</option>
+                    <option value="chronique" <?= $m['statut'] === 'chronique' ? 'selected' : '' ?>>Chronique</option>
+                </select>
+            </td>
+        </tr>
+    <?php } ?>
+</tbody>
+
+        </table>
+    </div>
+
+<?php } else { ?>
+
+    <div class="alert alert-info">
+        Aucune maladie enregistrée pour ce patient.
+    </div>
+
+<?php } ?>
+
+<hr class="my-4">
+
+<h5 class="mb-3">Ajouter une nouvelle maladie</h5>
+
+<div class="mb-3">
+    <label class="form-label">Nom maladie</label>
+    <input type="text" name="nouvelle_maladie[nom_maladie]"
+        class="form-control">
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Description</label>
+    <textarea name="nouvelle_maladie[description]"
+        class="form-control"></textarea>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Date diagnostic</label>
+    <input type="date" name="nouvelle_maladie[date_diagnostic]"
+        class="form-control">
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Statut</label>
+    <select name="nouvelle_maladie[statut]" class="form-select">
+        <option value="">Choisir un statut</option>
+        <option value="en cours">En cours</option>
+        <option value="guérie">Guérie</option>
+        <option value="chronique">Chronique</option>
+    </select>
+</div>
+
+    <?php } else { ?>
+
+        <div class="alert alert-warning">
+            Aucun dossier médical trouvé pour ce patient.
+        </div>
+
+    <?php } ?>
+
+<?php } ?>
+
                                         <label class="visually-hidden" for="registerPhoto">photoDeProfil</label>photoDeProfil
                                         <span class="err "></span>
                                         <div class="input-group mb-3">

@@ -538,5 +538,32 @@ class rendez_vousC{
             trim($post['niveau_urgence'])
         );
     }
+    // Récupérer le patient si le rendez-vous appartient au médecin
+// et si son statut est confirmé ou terminé
+public function patientAutorise($idRdv, $idMedecin) {
+    $db = config::getConnexion();
+
+    try {
+        $req = $db->prepare("
+            SELECT id_patient
+            FROM rendez_vous
+            WHERE id_rendez_vous = :id
+            AND id_medecin = :medecin
+            AND statut IN ('confirme', 'termine')
+        ");
+
+        $req->execute([
+            ":id" => $idRdv,
+            ":medecin" => $idMedecin
+        ]);
+
+        $idPatient = $req->fetchColumn();
+
+        return $idPatient ? (int) $idPatient : 0;
+
+    } catch (Exception $e) {
+        die("Erreur: " . $e->getMessage());
+    }
+}
 }
 ?>

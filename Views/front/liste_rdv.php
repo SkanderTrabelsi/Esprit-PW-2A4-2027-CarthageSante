@@ -18,8 +18,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id_annuler'])) {
     $idAnnuler = (int) $_POST['id_annuler'];
     $rdv = $ctrl->affRdv($idAnnuler);
 
-    // securite : rdv a ce patient + annulation permise (24 h avant minimum)
-    if ($rdv && (int) $rdv['id_patient'] === (int) $_SESSION['id_utilisateur'] && $ctrl->peutAnnuler($rdv)) {
+    // Sécurité : vérifier que le rendez-vous appartient au patient
+    if (!$rdv || (int) $rdv['id_patient'] !== (int) $_SESSION['id_utilisateur']) {
+        header('Location: liste_rdv.php?msg=impossible');
+    } elseif ($ctrl->peutAnnuler($rdv)) {
         $ctrl->annulerRdv($idAnnuler);
         header('Location: liste_rdv.php?msg=annule');
     } else {
@@ -31,14 +33,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id_annuler'])) {
 // 3) READ : les rdv de ce patient
 $liste = $ctrl->listeRdvPatient((int) $_SESSION['id_utilisateur']);
 
-// 3b) METIER 8 : 4 groupes (confirmes, en attente, termines, annules)
+// 3b) METIER 8 : regrouper les rdv par statut
 $groupes = $ctrl->grouperParStatut($liste);
-$titres = ['confirme' => 'Confirmés', 'en_attente' => 'En attente', 'termine' => 'Terminés', 'annule' => 'Annulés'];
 
-$groupes = $ctrl->grouperParStatut($liste);   // 4 groupes : confirmes, en attente, termines, annules
-$titres = ['confirme' => 'Confirmés', 'en_attente' => 'En attente', 'termine' => 'Terminés', 'annule' => 'Annulés'];
-// 3) READ : les rdv de ce patient
-$liste = $ctrl->listeRdvPatient((int) $_SESSION['id_utilisateur']);
+$titres = [
+    'confirme' => 'Confirmés',
+    'en_attente' => 'En attente',
+    'termine' => 'Terminés',
+    'annule' => 'Annulés'
+];
 
 // 4) messages de confirmation (apres ajout / modif / annulation)
 $messages = [
@@ -151,44 +154,68 @@ $urgences = [
                                                     <a href="update_rdv.php?id=<?= $r['id_rendez_vous'] ?>" class="btn btn-sm btn-carthage-outline">Modifier</a>
                                                 <?php } ?>
 
-                                                <!-- Annuler : seulement si au moins 24 h avant (METIER 5) -->
-                                                <?php if ($ctrl->peutAnnuler($r)) { ?>
-                                                    <form action="" method="post" class="d-inline"
-                                                        onsubmit="return confirm('Annuler ce rendez-vous ?')">
-                                                        <input type="hidden" name="id_annuler" value="<?= $r['id_rendez_vous'] ?>">
-                                                        <button type="submit" class="btn btn-sm btn-outline-danger">Annuler</button>
-                                                    </form>
-                                                <?php } elseif ($expire) { ?>
-                                                    <small class="text-muted">Manqué (supprimé après 7 jours)</small>
-                                                <?php } elseif (in_array($r['statut'], ['en_attente', 'confirme'], true)) { ?>
-                                                    <small class="text-muted">Annulation impossible (moins de 24 h)</small>
-                                                <?php } ?>
-                                                                                                 <!-- Documents : pour tout rdv non annule -->
-                                                <?php if ($r['statut'] !== 'annule') { ?>
-                                                    <a href="documents.php?id_rdv=<?= $r['id_rendez_vous'] ?>" class="btn btn-sm btn-outline-secondary" title="Documents">
-                                                        <i class="bi bi-folder2-open"></i> Documents
-                                                    </a>
-                                                <?php } ?>
 
-                                                <!-- Consultation en ligne : lien du medecin, visible si le rdv est confirme -->
-                                                <?php if ($r['type_rendez_vous'] === 'en_ligne' && $r['statut'] === 'confirme' && !empty($r['lien_reunion'])) { ?>
-                                                    <a href="<?= htmlspecialchars($r['lien_reunion'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" class="btn btn-sm btn-success">
-                                                        <i class="bi bi-camera-video"></i> Rejoindre
-                                                        <?php if (!empty($r['heure_debut'])) { ?>(<?= substr($r['heure_debut'], 0, 5) ?>)<?php } ?>
-                                                    </a>
-                                                <?php } ?>
-                                            </td>
-                                        </tr>
-                                    <?php } ?>
-                                </tbody>
-                            </table>
-                        </div>
+
+<!-- Documents : pour tout rdv non annulé -->
+<?php if ($r['statut'] !== 'annule') { ?>
+    <a href="documents.php?id_rdv=<?= $r['id_rendez_vous'] ?>"
+       class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-folder2-open"></i> Documents
+    </a>
+<?php } ?>
+
+<!-- Messagerie : seulement si le rdv est confirmé ou terminé -->
+<?php if (in_array($r['statut'], ['confirme', 'termine'], true)) { ?>
+    <a href="messagerie.php?id_medecin=<?= (int)$r['id_medecin'] ?>"
+       class="btn btn-sm btn-outline-primary">
+        Messagerie
+    </a>
+<?php } ?>
+
+<!-- Consultation en ligne : si le rdv est confirmé et le lien existe -->
+<?php if (
+    $r['type_rendez_vous'] === 'en_ligne' &&
+    $r['statut'] === 'confirme' &&
+    !empty($r['lien_reunion'])
+) { ?>
+    <a href="<?= htmlspecialchars($r['lien_reunion'], ENT_QUOTES, 'UTF-8') ?>"
+       target="_blank"
+       rel="noopener"
+       class="btn btn-sm btn-success">
+        <i class="bi bi-camera-video"></i> Rejoindre
+        <?php if (!empty($r['heure_debut'])) { ?>
+            (<?= substr($r['heure_debut'], 0, 5) ?>)
+        <?php } ?>
+    </a>
+<?php } ?>
+
+<!-- Annuler : selon la règle des 24 heures -->
+<?php if ($ctrl->peutAnnuler($r)) { ?>
+    <form action="" method="post" class="d-inline"
+          onsubmit="return confirm('Annuler ce rendez-vous ?')">
+        <input type="hidden" name="id_annuler"
+               value="<?= $r['id_rendez_vous'] ?>">
+        <button type="submit" class="btn btn-sm btn-outline-danger">
+            Annuler
+        </button>
+    </form>
+<?php } elseif ($expire) { ?>
+    <small class="text-muted">Manqué (supprimé après 7 jours)</small>
+<?php } elseif (in_array($r['statut'], ['en_attente', 'confirme'], true)) { ?>
+    <small class="text-muted">Annulation impossible (moins de 24 h)</small>
+<?php } ?>
+
+</td>
+</tr>
+<?php } ?>
+</tbody>
+</table>
+</div>
                     <?php } ?>
                 <?php } ?>
 
             </div>
         </section>
-
     </main>
 
     <?php require_once './includes/footer.php'; ?>
