@@ -24,6 +24,7 @@ if ($idMedecin === 0 || !$rdv || (int) $rdv['id_medecin'] !== $idMedecin || $rdv
     header('Location: rdv_medecin.php?msg=impossible');
     exit;
 }
+$entete = $rdvCtrl->entetePrescription($idRdv);   // infos medecin + patient pour le modele d'ordonnance
 
 // 4) SUPPRIMER une ordonnance (petit formulaire POST)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['supprimer'])) {
@@ -68,6 +69,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['supprimer'])) {
         if ($ordEdit) {
             $ordCtrl->updateOrdonnance((int) $ordEdit['id_ordonnance'], $objet);   // UPDATE
             $msgCode = 'modifiee';
+        } elseif (!empty($ordCtrl->listeParRdv($idRdv))) {
+            // une seule ordonnance par rendez-vous : on refuse la 2e
+            header('Location: ordonnance.php?id_rdv=' . $idRdv . '&msg=deja');
+            exit;
         } else {
             $ordCtrl->addOrdonnance($objet);                                       // INSERT
             $msgCode = 'ajoutee';
@@ -82,6 +87,7 @@ $liste = $ordCtrl->listeParRdv($idRdv);
 $messages = [
     'ajoutee' => 'Ordonnance enregistrée.',
     'modifiee' => 'Ordonnance modifiée.',
+    'deja' => 'Une seule ordonnance par consultation : modifiez celle qui existe.',
     'supprimee' => 'Ordonnance supprimée.'
 ];
 $msg = $messages[$_GET['msg'] ?? ''] ?? '';
@@ -137,27 +143,20 @@ $msg = $messages[$_GET['msg'] ?? ''] ?? '';
                             <p class="text-muted">Aucune ordonnance pour le moment.</p>
                         <?php } ?>
 
-                        <?php foreach ($liste as $o) { ?>
-                            <div class="card mb-3">
-                                <div class="card-body">
-                                    <h6 class="card-subtitle mb-2 text-muted">Émise le <?= date('d/m/Y', strtotime($o['date_emission'])) ?></h6>
-                                    <p class="mb-1"><strong>Diagnostic :</strong> <?= nl2br(htmlspecialchars($o['diagnostic'] ?? '', ENT_QUOTES, 'UTF-8')) ?></p>
-                                    <p class="mb-1"><strong>Ordonnance :</strong> <?= nl2br(htmlspecialchars($o['contenu'], ENT_QUOTES, 'UTF-8')) ?></p>
-                                    <?php if (!empty($o['bilan_demande'])) { ?>
-                                        <p class="mb-1"><strong>Bilan demandé :</strong> <?= nl2br(htmlspecialchars($o['bilan_demande'], ENT_QUOTES, 'UTF-8')) ?></p>
-                                    <?php } ?>
+                                               <?php foreach ($liste as $o) { ?>
+                            <?php require './includes/modele_ordonnance.php'; ?>
 
-                                    <a href="ordonnance.php?id_rdv=<?= $idRdv ?>&id=<?= $o['id_ordonnance'] ?>" class="btn btn-sm btn-outline-primary">Modifier</a>
-                                    <form action="" method="post" class="d-inline"
-                                        onsubmit="return confirm('Supprimer cette ordonnance ?')">
-                                        <input type="hidden" name="supprimer" value="1">
-                                        <input type="hidden" name="id_ordonnance" value="<?= $o['id_ordonnance'] ?>">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
-                                    </form>
-                                </div>
+                            <div class="mb-4 no-print">
+                                <a href="ordonnance.php?id_rdv=<?= $idRdv ?>&id=<?= $o['id_ordonnance'] ?>" class="btn btn-sm btn-carthage-outline">Modifier</a>
+                                <form action="" method="post" class="d-inline"
+                                    onsubmit="return confirm('Supprimer cette ordonnance ?')">
+                                    <input type="hidden" name="supprimer" value="1">
+                                    <input type="hidden" name="id_ordonnance" value="<?= $o['id_ordonnance'] ?>">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                </form>
                             </div>
                         <?php } ?>
-
+                        <?php if ($ordEdit || empty($liste)) { ?>
                         <hr class="my-4">
 
                         <!-- ===== CREATE / UPDATE : le formulaire ===== -->
@@ -176,8 +175,14 @@ $msg = $messages[$_GET['msg'] ?? ''] ?? '';
 
                         <form action="" method="post" id="formOrdonnance" novalidate>
 
-                            <div class="mb-3">
+                                                            <div class="mb-3">
                                 <label for="diagnostic" class="form-label">Diagnostic</label>
+
+                                <!-- API NLM ICD-10 : recherche d'un diagnostic (le resultat s'ajoute dans le champ ci-dessous) -->
+                                <input type="text" id="recherche_cim" class="form-control mb-1" autocomplete="off"
+                                    placeholder="Rechercher un diagnostic (ex : tuberc, diabetes...)">
+                                <div id="suggestions_cim" class="list-group mb-2"></div>
+
                                 <textarea name="diagnostic" id="diagnostic" rows="3"
                                     class="form-control"><?= htmlspecialchars($valeurs['diagnostic'], ENT_QUOTES, 'UTF-8') ?></textarea>
                             </div>
@@ -194,13 +199,13 @@ $msg = $messages[$_GET['msg'] ?? ''] ?? '';
                                     class="form-control"><?= htmlspecialchars($valeurs['bilan_demande'], ENT_QUOTES, 'UTF-8') ?></textarea>
                             </div>
 
-                            <button type="submit" class="btn btn-primary"><?= $ordEdit ? 'Enregistrer' : 'Créer l\'ordonnance' ?></button>
+                            <button type="submit" class="btn btn-carthage"><?= $ordEdit ? 'Enregistrer' : 'Créer l\'ordonnance' ?></button>
                             <?php if ($ordEdit) { ?>
-                                <a href="ordonnance.php?id_rdv=<?= $idRdv ?>" class="btn btn-outline-secondary">Annuler</a>
+                                <a href="ordonnance.php?id_rdv=<?= $idRdv ?>" class="btn btn-carthage-outline">Annuler</a>
                             <?php } ?>
-                            <a href="rdv_medecin.php" class="btn btn-outline-secondary">Retour</a>
+                            <a href="rdv_medecin.php" class="btn btn-carthage-outline">Retour</a>
                         </form>
-
+                     <?php } ?>
                     </div>
                 </div>
             </div>
@@ -211,6 +216,7 @@ $msg = $messages[$_GET['msg'] ?? ''] ?? '';
     <?php require_once './includes/footer.php'; ?>
     <?php require_once './includes/scripts.php'; ?>
     <script src="../assets/js/ordonnance.js"></script>
+    <script src="../assets/js/cim10.js"></script>
 
 </body>
 

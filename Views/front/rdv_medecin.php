@@ -46,10 +46,12 @@ $statuts = [
     'annule' => ['Annulé', 'danger'],
     'termine' => ['Terminé', 'secondary']
 ];
+// nom + classe CSS de chaque niveau d'urgence (voir main.css : .urg-...)
+// nom + couleurs de chaque niveau d'urgence : [texte, couleur du texte, fond, bordure]
 $urgences = [
-    'faible' => ['Faible', 'success'],
-    'moyen' => ['Moyen', 'warning'],
-    'eleve' => ['Élevé', 'danger']
+    'faible' => ['Faible', '#104840', '#E3F1EC', '#A9D1C5'],
+    'moyen'  => ['Moyen',  '#8A5A1F', '#F7EBD9', '#E2C396'],
+    'eleve'  => ['Élevé',  '#A32A1C', '#F8E0DB', '#E8A89E']
 ];
 ?>
 
@@ -133,24 +135,30 @@ $urgences = [
                                                     <br><small class="text-muted">Depuis : <?= htmlspecialchars($r['duree_symptomes'], ENT_QUOTES, 'UTF-8') ?></small>
                                                 <?php } ?>
                                             </td>
-                                            <td><span class="badge text-bg-<?= $urgences[$r['niveau_urgence']][1] ?>"><?= $urgences[$r['niveau_urgence']][0] ?></span></td>
-                                            <td class="text-end">
+                                            <td><span class="badge rounded-pill" style="color: <?= $urgences[$r['niveau_urgence']][1] ?>; background: <?= $urgences[$r['niveau_urgence']][2] ?>; border: 1px solid <?= $urgences[$r['niveau_urgence']][3] ?>; font-weight: 600; padding: .45em 1em;"><?= $urgences[$r['niveau_urgence']][0] ?></span></td>
+                                           <td class="text-end">
+    <!-- tous les boutons sur une ligne, avec un petit espace entre eux -->
+    <div class="d-flex flex-wrap justify-content-end align-items-center gap-2">
 
-                                                                                                <!-- en attente : Confirmer ou Refuser -->
-                                                <?php if ($r['statut'] === 'en_attente' && !$expire) { ?>
-                                                    <form action="" method="post" class="d-inline">
-                                                        <input type="hidden" name="id_rdv" value="<?= $r['id_rendez_vous'] ?>">
-                                                        <input type="hidden" name="nouveau_statut" value="confirme">
-                                                        <button type="submit" class="btn btn-sm btn-success">Confirmer</button>
-                                                    </form>
-                                                    <form action="" method="post" class="d-inline"
-                                                        onsubmit="return confirm('Refuser ce rendez-vous ?')">
-                                                        <input type="hidden" name="id_rdv" value="<?= $r['id_rendez_vous'] ?>">
-                                                        <input type="hidden" name="nouveau_statut" value="annule">
-                                                        <button type="submit" class="btn btn-sm btn-outline-danger">Refuser</button>
-                                                    </form>
-                                                <?php } ?>
+        <!-- en attente : Confirmer ou Refuser -->
+        <?php if ($r['statut'] === 'en_attente' && !$expire) { ?>
+            <form action="" method="post" class="m-0">
+                <input type="hidden" name="id_rdv" value="<?= $r['id_rendez_vous'] ?>">
+                <input type="hidden" name="nouveau_statut" value="confirme">
+                <button type="submit" class="btn btn-sm btn-carthage">Confirmer</button>
+            </form>
+            <form action="" method="post" class="m-0"
+                onsubmit="return confirm('Refuser ce rendez-vous ?')">
+                <input type="hidden" name="id_rdv" value="<?= $r['id_rendez_vous'] ?>">
+                <input type="hidden" name="nouveau_statut" value="annule">
+                <button type="submit" class="btn btn-sm btn-carthage-outline">Refuser</button>
+            </form>
+        <?php } ?>
 
+        <!-- rdv manque -->
+        <?php if ($expire) { ?>
+            <small class="text-muted">Manqué (supprimé après 7 jours)</small>
+        <?php } ?>
 <!-- confirme : Terminer -->
 <?php if ($r['statut'] === 'confirme') { ?>
     <form action="" method="post" class="d-inline">
@@ -187,37 +195,41 @@ $urgences = [
     <small class="text-muted">Manqué (supprimé après 7 jours)</small>
 <?php } ?>
 
-                                                
-                                                                                                <!-- Documents : pour tout rdv non annule -->
-                                                <?php if ($r['statut'] !== 'annule') { ?>
-                                                    <a href="documents.php?id_rdv=<?= $r['id_rendez_vous'] ?>" class="btn btn-sm btn-outline-secondary" title="Documents">
-                                                        <i class="bi bi-folder2-open"></i> Documents
-                                                    </a>
-                                                <?php } ?>
+        <!-- Documents : pour tout rdv non annule (badge = nombre de documents) -->
+        <?php if ($r['statut'] !== 'annule') { ?>
+            <a href="documents.php?id_rdv=<?= $r['id_rendez_vous'] ?>" class="btn btn-sm btn-carthage-outline text-nowrap" title="Documents">
+                <i class="bi bi-folder2-open"></i> Documents
+                <span class="badge rounded-pill <?= (int) $r['nb_documents'] > 0 ? 'bg-success' : 'bg-secondary' ?>"
+                    title="<?= (int) $r['nb_documents'] > 0 ? 'Documents déposés' : 'Aucun document' ?>"><?= (int) $r['nb_documents'] ?></span>
+            </a>
+        <?php } ?>
 
-                                                <!-- Consultation en ligne : rdv en ligne et confirme -->
-                                                <?php if ($r['type_rendez_vous'] === 'en_ligne' && $r['statut'] === 'confirme') { ?>
-                                                    <a href="consultation.php?id_rdv=<?= $r['id_rendez_vous'] ?>" class="btn btn-sm btn-outline-primary">
-                                                        <i class="bi bi-camera-video"></i> Consultation
-                                                    </a>
-                                                <?php } ?>
+        <!-- Consultation en ligne : rdv en ligne et confirme -->
+        <?php if ($r['type_rendez_vous'] === 'en_ligne' && $r['statut'] === 'confirme') { ?>
+            <a href="consultation.php?id_rdv=<?= $r['id_rendez_vous'] ?>" class="btn btn-sm btn-carthage-outline text-nowrap">
+                <i class="bi bi-camera-video"></i> Consultation
+            </a>
+        <?php } ?>
 
-                                                <!-- Ordonnance : rdv termine seulement -->
-                                                <?php if ($r['statut'] === 'termine') { ?>
-                                                    <a href="ordonnance.php?id_rdv=<?= $r['id_rendez_vous'] ?>" class="btn btn-sm btn-outline-success">
-                                                        <i class="bi bi-file-earmark-medical"></i> Ordonnance
-                                                    </a>
-                                                <?php } ?>
-                                                <!-- confirme : Terminer -->
-                                                <?php if ($r['statut'] === 'confirme') { ?>
-                                                    <form action="" method="post" class="d-inline">
-                                                        <input type="hidden" name="id_rdv" value="<?= $r['id_rendez_vous'] ?>">
-                                                        <input type="hidden" name="nouveau_statut" value="termine">
-                                                        <button type="submit" class="btn btn-sm btn-secondary">Terminer</button>
-                                                    </form>
-                                                <?php } ?>
+        <!-- Ordonnance : rdv termine seulement -->
+        <?php if ($r['statut'] === 'termine') { ?>
+            <a href="ordonnance.php?id_rdv=<?= $r['id_rendez_vous'] ?>" class="btn btn-sm btn-carthage-outline text-nowrap">
+                <i class="bi bi-file-earmark-medical"></i> Ordonnance
+                <?php if ((int) $r['nb_ordonnances'] > 0) { ?><i class="bi bi-check-circle-fill text-success" title="Ordonnance déjà rédigée"></i><?php } ?>
+            </a>
+        <?php } ?>
 
-                                            </td>
+        <!-- confirme : Terminer -->
+        <?php if ($r['statut'] === 'confirme') { ?>
+            <form action="" method="post" class="m-0">
+                <input type="hidden" name="id_rdv" value="<?= $r['id_rendez_vous'] ?>">
+                <input type="hidden" name="nouveau_statut" value="termine">
+                <button type="submit" class="btn btn-sm btn-carthage">Terminer</button>
+            </form>
+        <?php } ?>
+
+    </div>
+</td>
                                         </tr>
                                     <?php } ?>
                                 </tbody>

@@ -44,7 +44,7 @@ if ($consultation) {
         'plateforme' => 'Jitsi Meet',
         'lien_reunion' => '',
         'heure_debut' => date('H:i', strtotime($rdv['date_rendez_vous'])),   // heure du rdv par defaut
-        'heure_fin' => '',
+                'heure_fin' => date('H:i', strtotime($rdv['date_rendez_vous']) + 45 * 60),   // debut + 45 min par defaut
         'statut_consultation' => 'planifiee'
     ];
 }
@@ -138,11 +138,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 </select>
                             </div>
 
-                            <div class="mb-3">
+                                                        <div class="mb-3">
                                 <label for="lien_reunion" class="form-label">Lien de la réunion</label>
-                                <input type="text" name="lien_reunion" id="lien_reunion" class="form-control"
-                                    placeholder="https://meet.jit.si/mon-rdv"
-                                    value="<?= htmlspecialchars($valeurs['lien_reunion'], ENT_QUOTES, 'UTF-8') ?>">
+                                <div class="input-group">
+                                    <input type="text" name="lien_reunion" id="lien_reunion" class="form-control"
+                                        placeholder="https://meet.jit.si/mon-rdv"
+                                        value="<?= htmlspecialchars($valeurs['lien_reunion'], ENT_QUOTES, 'UTF-8') ?>">
+                                    <!-- API Jitsi : cree un lien unique pour ce rdv -->
+                                    <button type="button" id="btnGenererLien" class="btn btn-carthage-outline" data-rdv="<?= $idRdv ?>">
+                                        <i class="bi bi-camera-video"></i> Générer le lien
+                                    </button>
+                                </div>
                             </div>
 
                             <div class="row">
@@ -154,6 +160,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <div class="col-md-6 mb-3">
                                     <label for="heure_fin" class="form-label">Heure de fin</label>
                                     <input type="time" name="heure_fin" id="heure_fin" class="form-control"
+                                        data-auto="<?= $consultation ? '0' : '1' ?>"
                                         value="<?= htmlspecialchars($valeurs['heure_fin'], ENT_QUOTES, 'UTF-8') ?>">
                                 </div>
                             </div>
@@ -167,8 +174,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 </select>
                             </div>
 
-                            <button type="submit" class="btn btn-primary"><?= $consultation ? 'Enregistrer' : 'Créer la consultation' ?></button>
-                            <a href="rdv_medecin.php" class="btn btn-outline-secondary">Retour</a>
+                            <button type="submit" class="btn btn-carthage"><?= $consultation ? 'Enregistrer' : 'Créer la consultation' ?></button>
+                            <a href="rdv_medecin.php" class="btn btn-carthage-outline">Retour</a>
                         </form>
 
                         <!-- Supprimer (seulement si la consultation existe) -->
@@ -189,6 +196,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <?php require_once './includes/footer.php'; ?>
     <?php require_once './includes/scripts.php'; ?>
+    <script src="../assets/js/jitsi.js"></script>
 
 </body>
 

@@ -47,6 +47,6 @@ $noms = [
         <input type="file" name="fichier" id="fichier" class="form-control">
     </div>
 
-    <button type="submit" class="btn btn-primary"><?= $texteBouton ?></button>
-    <a href="<?= $lienRetour ?>" class="btn btn-outline-secondary">Retour</a>
+    <button type="submit" class="btn btn-carthage"><?= $texteBouton ?></button>
+    <a href="<?= $lienRetour ?>" class="btn btn-carthage-outline">Retour</a>
 </form>
