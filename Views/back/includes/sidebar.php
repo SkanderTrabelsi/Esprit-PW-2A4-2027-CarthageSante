@@ -41,7 +41,7 @@ function navActive($page, $currentPage) {
       <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false" id="navigation">
         <!--begin: dashboard-->
           <li class="nav-item">
-            <a href="index.php" class="nav-link active">
+            <a href="index.php" class="nav-link <?= navActive('index', $currentPage) ?>">
               <i class="nav-icon bi bi-speedometer"></i>
               <p>
                 Tableau de bord
@@ -50,7 +50,7 @@ function navActive($page, $currentPage) {
           </li>
         <li class="nav-header">PAGES</li>
         <!--begin: users-->
-        <li class="nav-item">
+        <li class="nav-item <?= in_array($currentPage, ['liste_user', 'add_user', 'demnd_pro']) ? 'menu-open' : '' ?>">
           <a href="#" class="nav-link">
             <i class="nav-icon bi bi-people"></i>
             <p>Utilisateurs
@@ -59,19 +59,19 @@ function navActive($page, $currentPage) {
           </a>
           <ul class="nav nav-treeview">
             <li class="nav-item">
-              <a href="liste_user.php" class="nav-link active">
+              <a href="liste_user.php" class="nav-link <?= navActive('liste_user', $currentPage) ?>">
                 <i class="nav-icon bi bi-circle"></i>
                 <p>Liste des utilisateurs</p>
               </a>
             </li>
             <li class="nav-item">
-              <a href="add_user.php" class="nav-link">
+              <a href="add_user.php" class="nav-link <?= navActive('add_user', $currentPage) ?>">
                 <i class="nav-icon bi bi-circle"></i>
                 <p>Ajouter un Utilisateur</p>
               </a>
             </li>
             <li class="nav-item">
-              <a href="demnd_pro.php" class="nav-link">
+              <a href="demnd_pro.php" class="nav-link <?= navActive('demnd_pro', $currentPage) ?>">
                 <i class="nav-icon bi bi-circle"></i>
                 <p>Demande comptes pro</p>
               </a>
@@ -79,6 +79,30 @@ function navActive($page, $currentPage) {
           </ul>
         </li>
         <!--begin: med et cat-->
+<<<<<<< HEAD
+          <li class="nav-item <?= in_array($currentPage, ['liste_med', 'liste_cat_med']) ? 'menu-open' : '' ?>">
+            <a href="#" class="nav-link">
+              <i class="bi bi-capsule" aria-hidden="true"></i>
+              <p> Pharmacie
+                <i class="nav-arrow bi bi-chevron-right"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="liste_med.php" class="nav-link <?= navActive('liste_med', $currentPage) ?>">
+                  <i class="nav-icon bi bi-circle"></i>
+                  <p>Liste des medicaments</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="liste_cat_med.php" class="nav-link <?= navActive('liste_cat_med', $currentPage) ?>">
+                  <i class="nav-icon bi bi-circle"></i>
+                  <p>Liste des categories</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+=======
         <li class="nav-item">
           <a href="#" class="nav-link">
             <i class="bi bi-capsule" aria-hidden="true"></i>
@@ -109,6 +133,7 @@ function navActive($page, $currentPage) {
             <p>Rendez-vous</p>
           </a>
         </li>
+>>>>>>> 83d74633782d3cda212d4e8c202e4cbded2ab888
       <!--end::Sidebar Menu-->
     </nav>
   </div>

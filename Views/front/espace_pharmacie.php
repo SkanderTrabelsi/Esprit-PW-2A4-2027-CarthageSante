@@ -192,8 +192,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                                             data-description_categorie="<?= htmlspecialchars($item['description_categorie'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                                                             data-prix="<?= htmlspecialchars($item['prix'], ENT_QUOTES, 'UTF-8') ?>"
                                                             data-quantite="<?= (int) $item['quantite'] ?>"
-                                                            data-image="<?= htmlspecialchars($item['image'], ENT_QUOTES, 'UTF-8') ?>"
-                                                            data-seule="<?= ((int) $item['nb_pharmacies'] === 1) ? '1' : '0' ?>">
+                                                            data-image="<?= htmlspecialchars($item['image'], ENT_QUOTES, 'UTF-8') ?>">
                                                             <img src="../<?= htmlspecialchars($item['image'], ENT_QUOTES, 'UTF-8') ?>"
                                                                 class="card-img-top medicament-img"
                                                                 alt="<?= htmlspecialchars($item['nom'], ENT_QUOTES, 'UTF-8') ?>">
@@ -379,7 +378,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             </div>
                             <!-- note : medicament partage avec d'autres pharmacies -->
                             <div class="alert alert-info" id="modif_note">
-                                Médicament proposé par d'autres pharmacies: son nom, sa catégorie ne peuvent pas être modifiés.
+                                Le nom, la catégorie et les descriptions sont gérés par l'administrateur.
+                                <a href="reclamation.php">Contactez un admin pour un changement</a>
                             </div>
                             <div class="row gx-4 gy-3">
                                 <div class="col-md-6">
@@ -395,7 +395,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     <div class="input-group">
                                         <input type="text" class="form-control bg-body-secondary" readonly list="liste-categories" id="modif_categorie" name="categorie" autocomplete="off">
                                     </div>
-                                    <div class="list-group suggestions-liste d-none" id="suggestions-modif-categorie"></div>
                                 </div>
                                 <div class="col-12">
                                     <label for="modif_description" class="form-label">Description du médicament</label>
