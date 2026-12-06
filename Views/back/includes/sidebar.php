@@ -113,8 +113,8 @@ function navActive($page, $currentPage) {
             </li>
           </ul>
         </li>
-  </a>
-</li>
+      </a>
+    </li>
         <!--begin: med et cat-->
           <li class="nav-item <?= in_array($currentPage, ['liste_med', 'liste_cat_med']) ? 'menu-open' : '' ?>">
             <a href="#" class="nav-link">
@@ -138,11 +138,7 @@ function navActive($page, $currentPage) {
               </li>
             </ul>
           </li>
-        
-
-       
-      <!--end::Sidebar Menu-->
-    </nav>
+      </nav>
   </div>
   <!--end::Sidebar Wrapper-->
 

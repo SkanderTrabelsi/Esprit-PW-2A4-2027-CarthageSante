@@ -167,7 +167,7 @@ $urgences = [
                                                 <?php } elseif (in_array($r['statut'], ['en_attente', 'confirme'], true)) { ?>
                                                     <small class="text-muted">Annulation impossible (moins de 24 h)</small>
                                                 <?php } ?>
-                                                                                                 <!-- Documents : pour tout rdv non annule -->
+                                                 <!-- Documents : pour tout rdv non annule -->
                                                 <?php if ($r['statut'] !== 'annule') { ?>
                                                     <a href="documents.php?id_rdv=<?= $r['id_rendez_vous'] ?>" class="btn btn-sm btn-carthage-outline" title="Documents">
                                                          <i class="bi bi-folder2-open"></i> Documents
@@ -175,7 +175,13 @@ $urgences = [
                                                             title="<?= (int) $r['nb_documents'] > 0 ? 'Documents déposés' : 'Aucun document' ?>"><?= (int) $r['nb_documents'] ?></span>
                                                     </a>
                                                 <?php } ?>
-
+                                                <!-- Messagerie : seulement si le rdv est confirmé ou terminé -->
+                                                <?php if (in_array($r['statut'], ['confirme', 'termine'], true)) { ?>
+                                                    <a href="messagerie.php?id_medecin=<?= (int)$r['id_medecin'] ?>"
+                                                    class="btn btn-sm btn-outline-primary">
+                                                        Messagerie
+                                                    </a>
+                                                <?php } ?>
                                                 <!-- Consultation en ligne : lien du medecin, visible si le rdv est confirme -->
                                                 <?php if ($r['type_rendez_vous'] === 'en_ligne' && $r['statut'] === 'confirme' && !empty($r['lien_reunion'])) { ?>
                                                     <a href="<?= htmlspecialchars($r['lien_reunion'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" class="btn btn-sm btn-carthage">

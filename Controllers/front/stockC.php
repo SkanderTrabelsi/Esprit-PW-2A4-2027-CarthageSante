@@ -89,7 +89,7 @@ class stockC{
         //les champs et suprimer les espace du nom et cat
         $nom = trim($post['nom_medicament'] ?? '');
         $cat = trim($post['categorie'] ?? '');
-        $prix = str_replace(",", ".", trim($post['prix']) ?? '');
+        $prix = str_replace(",", ".", trim($post['prix'] ?? ''));
         $qut = trim($post['quantite'] ?? '');
         $des = trim($post['description'] ?? '');
         $descat = trim($post['description_categorie'] ?? '');
@@ -97,9 +97,15 @@ class stockC{
         //controle saisie 
         if($nom === ""){
             $erreurs[] = "Le nom est obligatoire.";
-        }if(!is_numeric($prix) || $prix <= 0){
+        }else if(mb_strlen($nom) > 150){
+            $erreurs[] = "Le nom ne doit pas depaser les 150 caractere.";
+        }
+        
+        if(!is_numeric($prix) || $prix <= 0){
             $erreurs[] = "Le prix dois etre superieur a 0.";
-        }if(!ctype_digit($qut)){
+        }
+        
+        if(!ctype_digit($qut)){
             $erreurs[] = "La quantite est obligatoire est supperieur a 0.";
         }
 
@@ -221,7 +227,7 @@ class stockC{
         $erreurs = [];
         //les champs
         $id_s = $post['id_stock'] ?? 0;
-        $prix = str_replace(",", ".", trim($post['prix']) ?? '');
+        $prix = str_replace(",", ".", trim($post['prix'] ?? ''));
         $qut = trim($post['quantite'] ?? '');
         $fichier = $files['image'] ?? null;
 
@@ -240,6 +246,10 @@ class stockC{
 
         //nekhdou el photo eli mahtouta tawa
         $stockActuel = $this->affStock($id_s,$id_pharmacie);
+        if($stockActuel === false){
+            $erreurs[] = "Ce médicament n'est pas dans votre stock.";
+            return $erreurs;
+        }
         $photo = $stockActuel['image'];
         $ext = '';
         $photoEnvoyee = ($fichier !== null && $fichier['error'] !== UPLOAD_ERR_NO_FILE);
