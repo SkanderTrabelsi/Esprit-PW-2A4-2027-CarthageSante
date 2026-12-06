@@ -126,5 +126,29 @@ class consultation_en_ligneC{
             trim($post['statut_consultation'])
         );
     }
+
+    // ---------- READ (admin) : toutes les consultations + rdv + patient + medecin, avec recherche ----------
+    public function listeAdmin($q = ''){
+        $db = config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT c.*, rv.date_rendez_vous,
+                                        up.prenom AS patient_prenom, up.nom AS patient_nom,
+                                        um.prenom AS medecin_prenom, um.nom AS medecin_nom
+                                 FROM consultations_en_ligne c
+                                 JOIN rendez_vous rv ON c.id_rendez_vous = rv.id_rendez_vous
+                                 JOIN utilisateurs up ON rv.id_patient = up.id_utilisateur
+                                 JOIN medecins m ON rv.id_medecin = m.id_medecin
+                                 JOIN utilisateurs um ON m.id_utilisateur = um.id_utilisateur
+                                 WHERE CONCAT(up.prenom, ' ', up.nom) LIKE :q1
+                                    OR CONCAT(um.prenom, ' ', um.nom) LIKE :q2
+                                    OR c.plateforme LIKE :q3
+                                 ORDER BY rv.date_rendez_vous DESC
+                                 LIMIT 200");
+            $req->execute([":q1" => "%$q%", ":q2" => "%$q%", ":q3" => "%$q%"]);
+            return $req->fetchAll();
+        }catch(Exception $e){
+            die("Erreur: ".$e->getMessage());
+        }
+    }
 }
 ?>

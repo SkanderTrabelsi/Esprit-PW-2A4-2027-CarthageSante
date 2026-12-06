@@ -12,6 +12,49 @@ class medecinC{
         }
     }
 
+    // ---------- READ : annuaire public des medecins actifs (page liste_medecins.php) ----------
+    // $nom = texte libre (nom ou prenom), $specialite = '' pour toutes les specialites
+    public function rechercherMedecins(string $nom = '', string $specialite = ''): array{
+        $db = config::getConnexion();
+        try{
+            $sql = "SELECT m.id_medecin, m.specialite, m.adresse_cabinet, m.ville, m.horaires_travail,
+                           m.teleconsultation_active, u.nom, u.prenom, u.telephone, u.photo_profil_url
+                    FROM medecins m
+                    JOIN utilisateurs u ON m.id_utilisateur = u.id_utilisateur
+                    WHERE u.statut = 'actif'";
+            $params = [];
+            if ($nom !== '') {
+                $sql .= " AND CONCAT(u.prenom, ' ', u.nom, ' ', u.nom, ' ', u.prenom) LIKE :nom";
+                $params[':nom'] = '%' . $nom . '%';
+            }
+            if ($specialite !== '') {
+                $sql .= " AND m.specialite = :sp";
+                $params[':sp'] = $specialite;
+            }
+            $sql .= " ORDER BY u.nom, u.prenom";
+            $req = $db->prepare($sql);
+            $req->execute($params);
+            return $req->fetchAll();
+        }catch(Exception $e){
+            die("Erreur: ".$e->getMessage());
+        }
+    }
+
+    // ---------- READ : specialites disponibles (pour la liste deroulante) ----------
+    public function listeSpecialites(): array{
+        $db = config::getConnexion();
+        try{
+            $req = $db->query("SELECT DISTINCT m.specialite
+                               FROM medecins m
+                               JOIN utilisateurs u ON m.id_utilisateur = u.id_utilisateur
+                               WHERE u.statut = 'actif' AND m.specialite <> ''
+                               ORDER BY m.specialite");
+            return $req->fetchAll(PDO::FETCH_COLUMN);
+        }catch(Exception $e){
+            die("Erreur: ".$e->getMessage());
+        }
+    }
+
     public function addMedecin($m){
         $db = config::getConnexion();
         try{

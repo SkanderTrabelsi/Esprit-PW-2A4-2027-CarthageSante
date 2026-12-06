@@ -13,14 +13,19 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
 $ctrl = new rendez_vousC();
 $ctrl->terminerAuto();   // METIER 6
 
-// 2) DELETE : suppression definitive d'un rdv (formulaire POST)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id_supprimer'])) {
-    $idSuppr = (int) $_POST['id_supprimer'];
-    if ($idSuppr > 0) {
-        $ctrl->removeRdv($idSuppr);
+// 2) DELETE (suppression definitive) et UPDATE (changer le statut) : formulaires POST
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_POST['id_supprimer'])) {
+        $idSuppr = (int) $_POST['id_supprimer'];
+        if ($idSuppr > 0) {
+            $ctrl->removeRdv($idSuppr);
+        }
+    } elseif (isset($_POST['id_statut'])) {
+        $ctrl->changerStatutAdmin((int) $_POST['id_statut'], $_POST['nouveau_statut'] ?? '');
     }
     header('Location: liste_rdv.php');
     exit;
+
 }
 
 // 3) METIER 1 : filtres de recherche (lus dans l'URL, valides un par un)
@@ -118,7 +123,7 @@ $statuts = [
                                 <input type="date" name="d2" class="form-control" title="Au" value="<?= $filtres['d2'] ?>">
                             </div>
                             <div class="col-md-1 d-grid">
-                                <button type="submit" class="btn btn-primary">OK</button>
+                                <button type="submit" class="btn btn-carthage">OK</button>
                             </div>
                             <div class="col-12">
                                 <a href="liste_rdv.php" class="small">Réinitialiser les filtres</a>
@@ -154,16 +159,17 @@ $statuts = [
                                                 </td>
                                                 <td><?= $r['type_rendez_vous'] === 'en_ligne' ? 'En ligne' : 'Cabinet' ?></td>
                                                 <td><span class="badge text-bg-<?= $statuts[$r['statut']][1] ?>"><?= $statuts[$r['statut']][0] ?></span></td>
-                                                <td class="text-end">
-                                                    <!-- Supprimer (POST + confirmation) -->
-                                                    <form action="" method="post" class="d-inline"
-                                                        onsubmit="return confirm('Supprimer définitivement ce rendez-vous ?')">
-                                                        <input type="hidden" name="id_supprimer" value="<?= $r['id_rendez_vous'] ?>">
-                                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
-                                                            <i class="bi bi-trash"></i>
-                                                        </button>
-                                                    </form>
-                                                </td>
+                                                <td>
+                                                  <!-- UPDATE : l'admin change le statut (le formulaire part quand on choisit) -->
+                                                  <form action="" method="post" class="m-0">
+                                                         <input type="hidden" name="id_statut" value="<?= $r['id_rendez_vous'] ?>">
+                                                        <select name="nouveau_statut" class="form-select form-select-sm" onchange="this.form.submit()">
+                                                        <?php foreach ($statuts as $valeur => $infos) { ?>
+                                                         <option value="<?= $valeur ?>" <?= $r['statut'] === $valeur ? 'selected' : '' ?>><?= $infos[0] ?></option>
+                                                          <?php } ?>
+                                                        </select>
+                                                 </form>
+                                               </td>
                                             </tr>
                                         <?php } ?>
                                     </tbody>
@@ -175,11 +181,11 @@ $statuts = [
                             <span><?= $total ?> rendez-vous - page <?= $page ?> / <?= $nbPages ?></span>
                             <div>
                                 <?php if ($page > 1) { ?>
-                                    <a class="btn btn-sm btn-outline-secondary"
+                                    <a class="btn btn-sm btn-carthage-outline"
                                         href="?<?= http_build_query(array_merge($filtres, ['page' => $page - 1])) ?>">Précédent</a>
                                 <?php } ?>
                                 <?php if ($page < $nbPages) { ?>
-                                    <a class="btn btn-sm btn-outline-secondary"
+                                    <a class="btn btn-sm btn-carthage-outline"
                                         href="?<?= http_build_query(array_merge($filtres, ['page' => $page + 1])) ?>">Suivant</a>
                                 <?php } ?>
                             </div>

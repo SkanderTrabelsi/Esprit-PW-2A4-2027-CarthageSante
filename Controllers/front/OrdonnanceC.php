@@ -35,12 +35,15 @@ class ordonnanceC{
     public function listePatient($id_patient){
         $db = config::getConnexion();
         try{
-            $req = $db->prepare("SELECT o.*, rv.date_rendez_vous,
-                                        um.nom AS medecin_nom, um.prenom AS medecin_prenom, m.specialite
+                        $req = $db->prepare("SELECT o.*, rv.date_rendez_vous,
+                                        um.nom AS medecin_nom, um.prenom AS medecin_prenom, um.telephone AS medecin_tel,
+                                        m.specialite, m.adresse_cabinet, m.ville, m.num_ordre_medecin AS num_ordre,
+                                        up.nom AS patient_nom, up.prenom AS patient_prenom
                                  FROM ordonnances o
                                  JOIN rendez_vous rv ON o.id_rendez_vous = rv.id_rendez_vous
                                  JOIN medecins m ON rv.id_medecin = m.id_medecin
                                  JOIN utilisateurs um ON m.id_utilisateur = um.id_utilisateur
+                                 JOIN utilisateurs up ON rv.id_patient = up.id_utilisateur
                                  WHERE rv.id_patient = :id
                                  ORDER BY o.date_emission DESC, o.id_ordonnance DESC");
             $req->execute([":id" => $id_patient]);
@@ -120,6 +123,29 @@ class ordonnanceC{
             trim($post['contenu']),
             $bilan !== '' ? $bilan : null
         );
+    }
+        // ---------- READ (admin) : toutes les ordonnances + rdv + patient + medecin, avec recherche ----------
+    public function listeAdmin($q = ''){
+        $db = config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT o.*, rv.date_rendez_vous,
+                                        up.prenom AS patient_prenom, up.nom AS patient_nom,
+                                        um.prenom AS medecin_prenom, um.nom AS medecin_nom
+                                 FROM ordonnances o
+                                 JOIN rendez_vous rv ON o.id_rendez_vous = rv.id_rendez_vous
+                                 JOIN utilisateurs up ON rv.id_patient = up.id_utilisateur
+                                 JOIN medecins m ON rv.id_medecin = m.id_medecin
+                                 JOIN utilisateurs um ON m.id_utilisateur = um.id_utilisateur
+                                 WHERE CONCAT(up.prenom, ' ', up.nom) LIKE :q1
+                                    OR CONCAT(um.prenom, ' ', um.nom) LIKE :q2
+                                    OR o.diagnostic LIKE :q3
+                                 ORDER BY o.date_emission DESC
+                                 LIMIT 200");
+            $req->execute([":q1" => "%$q%", ":q2" => "%$q%", ":q3" => "%$q%"]);
+            return $req->fetchAll();
+        }catch(Exception $e){
+            die("Erreur: ".$e->getMessage());
+        }
     }
 }
 ?>

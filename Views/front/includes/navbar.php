@@ -23,24 +23,23 @@ if (!function_exists('navActive')) {
                 <ul>
                     <li><a href="index.php" class="<?php echo navActive('index', $currentPage); ?>">Home</a></li>
                     <li><a href="about.php" class="<?php echo navActive('about', $currentPage); ?>">About</a></li>
+                    <li><a href="liste_medecins.php" class="<?php echo navActive('liste_medecins', $currentPage); ?>">Médecins</a></li>
                     <li><a href="contact.php" class="<?php echo navActive('contact', $currentPage); ?>">Contact</a></li>
                                                                         <!-- Liens patient -->
-                    <?php if (($_SESSION['role'] ?? '') === 'patient'): ?>
-                    <li><a href="liste_rdv.php" class="<?php echo navActive('liste_rdv', $currentPage); ?>">Mes rendez-vous</a></li>
-                    <li><a href="mes_ordonnances.php" class="<?php echo navActive('mes_ordonnances', $currentPage); ?>">Mes ordonnances</a></li>
-                    <?php endif; ?>
-
-                     <!-- Lien médecin (étape 2) -->
-                    <?php if (($_SESSION['role'] ?? '') === 'medecin'): ?>
-                    <?php
-                    require_once __DIR__ . '/../../../Controllers/front/rendez_vousC.php';
-                    $ctrlBadge = new rendez_vousC();
-                    $nbAttente = $ctrlBadge->nombreEnAttenteMedecin($ctrlBadge->idMedecinParUtilisateur((int) $_SESSION['id_utilisateur']));
+                                       <?php
+                    // nombre affiche dans le badge a cote du nom :
+                    // medecin = rdv en attente, patient = rdv confirmes a venir
+                    $nbAttente = 0;
+                    if (!empty($_SESSION['id_utilisateur']) && in_array(($_SESSION['role'] ?? ''), ['medecin', 'patient'])) {
+                        require_once __DIR__ . '/../../../Controllers/front/rendez_vousC.php';
+                        $ctrlBadge = new rendez_vousC();
+                        if ($_SESSION['role'] === 'medecin') {
+                            $nbAttente = $ctrlBadge->nombreEnAttenteMedecin($ctrlBadge->idMedecinParUtilisateur((int) $_SESSION['id_utilisateur']));
+                        } else {
+                            $nbAttente = $ctrlBadge->nombreAVenirPatient((int) $_SESSION['id_utilisateur']);
+                        }
+                    }
                     ?>
-                    <li><a href="rdv_medecin.php" class="<?php echo navActive('rdv_medecin', $currentPage); ?>">Mes rendez-vous patients
-                    <?php if ($nbAttente > 0): ?><span class="badge bg-danger rounded-pill"><?= $nbAttente ?></span><?php endif; ?>
-                    </a></li>
-                    <?php endif; ?>
 
                     <!-- drop down user -->
                         <?php if (! empty($_SESSION['id_utilisateur'])): ?>
@@ -49,6 +48,7 @@ if (!function_exists('navActive')) {
                                     <span class="nav-user-badge">
                                         <img src="../<?php echo($_SESSION['photo']) ?>" alt="<?php echo($_SESSION['nom']) ?>" class="nav-user-avatar">
                                         <span class="nav-user-name"><?php echo($_SESSION['prenom'] .' '. $_SESSION['nom']) ?></span>
+                                        <?php if ($nbAttente > 0): ?><span class="badge bg-danger rounded-pill ms-2" title="<?= $_SESSION['role'] === 'medecin' ? 'Rendez-vous en attente' : 'Rendez-vous à venir' ?>"><?= $nbAttente ?></span><?php endif; ?>
                                     </span>
                                     <i class="bi bi-chevron-down toggle-dropdown"></i>
                                 </a>
@@ -61,7 +61,17 @@ if (!function_exists('navActive')) {
                                         </div>
                                     </li>
                                     <li><a href="profile.php?id=<?php echo($_SESSION['id_utilisateur']) ?>" class="<?php echo navActive('profile', $currentPage); ?>"><i class="bi bi-person me-2"></i>Profil</a></li>
-<?php if ($_SESSION['role'] === 'admin'){ ?>
+                                                                        <!-- liens patient : dans le menu deroulant -->
+                                    <?php if ($_SESSION['role'] === 'patient'): ?>
+                                        <li><a href="liste_rdv.php" class="<?php echo navActive('liste_rdv', $currentPage); ?>"><i class="bi bi-calendar-check me-2"></i>Mes rendez-vous
+                                         <?php if ($nbAttente > 0): ?><span class="badge bg-danger rounded-pill ms-1" title="Rendez-vous à venir"><?= $nbAttente ?></span><?php endif; ?>
+                                          </a></li>
+                                        <li><a href="mes_ordonnances.php" class="<?php echo navActive('mes_ordonnances', $currentPage); ?>"><i class="bi bi-file-earmark-medical me-2"></i>Mes ordonnances</a></li>
+                                    <?php endif; ?>
+
+                                    
+                                    <?php if ($_SESSION['role'] === 'admin'){ ?>
+
                                         <li><a href="../back/index.php"><i class="bi bi-speedometer2 me-2"></i>Backoffice</a></li>
                                     <?php }if ($_SESSION['role'] === 'medecin'){ ?>
                                         <li><a href="espace_medecin.php"><i class="bi bi-speedometer2 me-2"></i>Espace pro</a></li>

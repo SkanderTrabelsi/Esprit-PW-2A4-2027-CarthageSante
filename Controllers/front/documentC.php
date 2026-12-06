@@ -34,7 +34,15 @@ class documentC{
         }
         return false;
     }
-
+        // ---------- API QR code : adresse de l'image QR d'un document ----------
+    // Le QR contient le lien vers voir_document.php (le lien reste protege par la connexion)
+    public function lienQr($idDocument, $taille = 90){
+        $schema = !empty($_SERVER['HTTPS']) ? 'https' : 'http';
+        $dossier = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
+        $lienDocument = $schema . '://' . $_SERVER['HTTP_HOST'] . $dossier . '/voir_document.php?id=' . (int) $idDocument;
+        return 'https://api.qrserver.com/v1/create-qr-code/?size=' . (int) $taille . 'x' . (int) $taille
+            . '&data=' . urlencode($lienDocument);
+    }
     // ---------- READ : les documents d'un rdv avec le nom de la personne qui a depose ----------
     public function listeParRdv($id_rdv){
         $db = config::getConnexion();
@@ -183,6 +191,28 @@ class documentC{
         $chemin = __DIR__ . '/../../Views/assets/uploads/documents/' . basename($url);   // basename = securite
         if (is_file($chemin)) {
             unlink($chemin);
+        }
+    }
+        // ---------- READ (admin) : tous les documents + rdv + auteur + patient, avec recherche ----------
+    public function listeAdmin($q = ''){
+        $db = config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT d.*, rv.date_rendez_vous,
+                                        ua.prenom AS auteur_prenom, ua.nom AS auteur_nom, ua.role AS auteur_role,
+                                        up.prenom AS patient_prenom, up.nom AS patient_nom
+                                 FROM documents d
+                                 JOIN rendez_vous rv ON d.id_rendez_vous = rv.id_rendez_vous
+                                 JOIN utilisateurs ua ON d.id_utilisateur = ua.id_utilisateur
+                                 JOIN utilisateurs up ON rv.id_patient = up.id_utilisateur
+                                 WHERE CONCAT(up.prenom, ' ', up.nom) LIKE :q1
+                                    OR CONCAT(ua.prenom, ' ', ua.nom) LIKE :q2
+                                    OR d.type_document LIKE :q3
+                                 ORDER BY d.date_creation DESC
+                                 LIMIT 200");
+            $req->execute([":q1" => "%$q%", ":q2" => "%$q%", ":q3" => "%$q%"]);
+            return $req->fetchAll();
+        }catch(Exception $e){
+            die("Erreur: ".$e->getMessage());
         }
     }
 }

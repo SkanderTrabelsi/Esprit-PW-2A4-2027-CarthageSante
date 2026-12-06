@@ -24,6 +24,11 @@ $valeurs = [
     'niveau_urgence' => 'faible'
 ];
 
+// 2 bis) venu depuis l'annuaire des medecins : on preselectionne le medecin (liste_medecins.php?... -> add_rdv.php?id_medecin=X)
+if (isset($_GET['id_medecin'])) {
+    $valeurs['id_medecin'] = (int) $_GET['id_medecin'];
+}
+
 // 3) quand le formulaire est envoye
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $valeurs = array_merge($valeurs, $_POST);        // on garde ce que le patient a saisi

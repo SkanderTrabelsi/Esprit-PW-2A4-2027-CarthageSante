@@ -55,25 +55,9 @@ $liste = (new ordonnanceC())->listePatient((int) $_SESSION['id_utilisateur']);
                             <p class="text-center text-muted">Aucune ordonnance pour le moment.</p>
                         <?php } ?>
 
-                        <!-- le patient lit seulement : aucun bouton Modifier / Supprimer -->
                         <?php foreach ($liste as $o) { ?>
-                            <div class="card mb-3">
-                                <div class="card-body">
-                                    <h5 class="card-title">Ordonnance du <?= date('d/m/Y', strtotime($o['date_emission'])) ?></h5>
-                                    <h6 class="card-subtitle mb-3 text-muted">
-                                        Dr <?= htmlspecialchars($o['medecin_prenom'] . ' ' . $o['medecin_nom'], ENT_QUOTES, 'UTF-8') ?>
-                                        (<?= htmlspecialchars($o['specialite'], ENT_QUOTES, 'UTF-8') ?>)
-                                        · rendez-vous du <?= date('d/m/Y', strtotime($o['date_rendez_vous'])) ?>
-                                    </h6>
-                                    <p class="mb-1"><strong>Diagnostic :</strong> <?= nl2br(htmlspecialchars($o['diagnostic'] ?? '', ENT_QUOTES, 'UTF-8')) ?></p>
-                                    <p class="mb-1"><strong>Ordonnance :</strong> <?= nl2br(htmlspecialchars($o['contenu'], ENT_QUOTES, 'UTF-8')) ?></p>
-                                    <?php if (!empty($o['bilan_demande'])) { ?>
-                                        <p class="mb-0"><strong>Bilan demandé :</strong> <?= nl2br(htmlspecialchars($o['bilan_demande'], ENT_QUOTES, 'UTF-8')) ?></p>
-                                    <?php } ?>
-                                </div>
-                            </div>
+                            <?php require './includes/modele_ordonnance.php'; ?>
                         <?php } ?>
-
                     </div>
                 </div>
             </div>

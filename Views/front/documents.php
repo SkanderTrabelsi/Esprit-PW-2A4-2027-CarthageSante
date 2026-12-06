@@ -124,6 +124,7 @@ $fichierObligatoire = true;
                                 <th>Type</th>
                                 <th>Déposé par</th>
                                 <th>Date</th>
+                                <th>QR code</th>
                                 <th class="text-end">Actions</th>
                             </tr>
                         </thead>
@@ -142,13 +143,18 @@ $fichierObligatoire = true;
                                         <small class="text-muted">(<?= $d['role'] === 'medecin' ? 'médecin' : 'patient' ?>)</small>
                                     </td>
                                     <td><?= date('d/m/Y H:i', strtotime($d['date_creation'])) ?></td>
+                                    <!-- API QR code : scanner pour ouvrir le document (connexion necessaire) -->
+                                    <td>
+                                        <img src="<?= htmlspecialchars($ctrl->lienQr($d['id_document']), ENT_QUOTES, 'UTF-8') ?>"
+                                            alt="QR code du document" width="90" height="90" loading="lazy">
+                                    </td>
                                     <td class="text-end">
                                         <!-- Voir : passe par voir_document.php (le fichier n'est pas accessible directement) -->
-                                        <a href="voir_document.php?id=<?= $d['id_document'] ?>" target="_blank" class="btn btn-sm btn-outline-secondary">Voir</a>
+                                        <a href="voir_document.php?id=<?= $d['id_document'] ?>" target="_blank" class="btn btn-sm btn-carthage-outline">Voir</a>
 
                                         <!-- Modifier / Supprimer : seulement pour celui qui a depose le document -->
                                         <?php if ((int) $d['id_utilisateur'] === $idUser) { ?>
-                                            <a href="update_document.php?id=<?= $d['id_document'] ?>" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                            <a href="update_document.php?id=<?= $d['id_document'] ?>" class="btn btn-sm btn-carthage-outline">Modifier</a>
                                             <form action="" method="post" class="d-inline"
                                                 onsubmit="return confirm('Supprimer ce document ?')">
                                                 <input type="hidden" name="id_supprimer" value="<?= $d['id_document'] ?>">
