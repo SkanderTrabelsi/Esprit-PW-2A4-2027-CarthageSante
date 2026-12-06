@@ -1,11 +1,19 @@
+# Éditeurs
+.vscode/
+.idea/
+
+# Système
+.DS_Store
+Thumbs.db
+
+# Dépendances et journaux
+node_modules/
+*.log
+
 # Fichiers locaux
 .env
 
-# Photo utilisateur
+#photo utilisateur et medicament et document patien
 Views/assets/uploads/profils/*
-
-# Images medicaments
 Views/assets/uploads/medicament/*
-
-# Documents deposes (patients / medecins)
-uploads/documents/*
+Views/assets/uploads/documents/*
