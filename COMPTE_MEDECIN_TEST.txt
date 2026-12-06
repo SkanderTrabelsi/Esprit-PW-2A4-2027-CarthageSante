@@ -1,4 +1,4 @@
 COMPTE MÉDECIN DE TEST — CARTHAGE SANTÉ
-medecin.test@carthagesante.tn
 
-TestMedecin2026!
+Adresse e-mail : medecin.test@carthagesante.tn
+Mot de passe   : TestMedecin2026!

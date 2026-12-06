@@ -1,120 +1,49 @@
 <?php
-/**
- * Modèle de gestion des notifications des utilisateurs.
- */
-require_once __DIR__ . '/../db.php';
-
+/** Modèle de données simple : attributs, constructeur, getters et setters. */
 class NotificationModel
 {
-    private function db(): PDO
+    private $id_notification;
+    private $id_utilisateur;
+    private $type_notification;
+    private $titre;
+    private $message;
+    private $lien;
+    private $lue;
+    private $date_creation;
+
+    public function __construct(array $data = [])
     {
-        return config::getConnexion();
+        $this->setIdNotification($data['id_notification'] ?? null);
+        $this->setIdUtilisateur($data['id_utilisateur'] ?? null);
+        $this->setTypeNotification($data['type_notification'] ?? null);
+        $this->setTitre($data['titre'] ?? null);
+        $this->setMessage($data['message'] ?? null);
+        $this->setLien($data['lien'] ?? null);
+        $this->setLue($data['lue'] ?? null);
+        $this->setDateCreation($data['date_creation'] ?? null);
     }
 
-    public function notifierUtilisateur(
-        int $userId,
-        string $type,
-        string $titre,
-        string $message,
-        string $lien
-    ): void {
-        if (!in_array($type, ['urgence', 'reclamation'], true)) {
-            throw new InvalidArgumentException('Type de notification invalide.');
-        }
+    public function getIdNotification() { return $this->id_notification; }
+    public function setIdNotification($value): void { $this->id_notification = $value; }
 
-        $sql = "INSERT INTO notifications
-                (id_utilisateur, type_notification, titre, message, lien)
-                VALUES (:utilisateur, :type, :titre, :message, :lien)";
+    public function getIdUtilisateur() { return $this->id_utilisateur; }
+    public function setIdUtilisateur($value): void { $this->id_utilisateur = $value; }
 
-        $requete = $this->db()->prepare($sql);
-        $requete->execute([
-            ':utilisateur' => $userId,
-            ':type' => $type,
-            ':titre' => $titre,
-            ':message' => $message,
-            ':lien' => $lien
-        ]);
-    }
+    public function getTypeNotification() { return $this->type_notification; }
+    public function setTypeNotification($value): void { $this->type_notification = $value; }
 
-    /** Envoie une notification à tous les administrateurs et médecins actifs. */
-    public function notifierEquipe(string $type, string $titre, string $message): void
-    {
-        if (!in_array($type, ['urgence', 'reclamation'], true)) {
-            return;
-        }
+    public function getTitre() { return $this->titre; }
+    public function setTitre($value): void { $this->titre = $value; }
 
-        $lien = ($type === 'urgence') ? 'alertes' : 'reclamations';
-        $sql = "INSERT INTO notifications
-                (id_utilisateur, type_notification, titre, message, lien)
-                SELECT id_utilisateur, :type, :titre, :message, :lien
-                FROM utilisateurs
-                WHERE role IN ('admin', 'medecin') AND statut = 'actif'";
+    public function getMessage() { return $this->message; }
+    public function setMessage($value): void { $this->message = $value; }
 
-        $requete = $this->db()->prepare($sql);
-        $requete->execute([
-            ':type' => $type,
-            ':titre' => $titre,
-            ':message' => $message,
-            ':lien' => $lien
-        ]);
-    }
+    public function getLien() { return $this->lien; }
+    public function setLien($value): void { $this->lien = $value; }
 
-    public function pourUtilisateur(int $userId, int $limite = 12): array
-    {
-        $limite = max(1, min(50, $limite));
-        $sql = "SELECT * FROM notifications
-                WHERE id_utilisateur = :utilisateur
-                ORDER BY lue ASC, date_creation DESC
-                LIMIT $limite";
+    public function getLue() { return $this->lue; }
+    public function setLue($value): void { $this->lue = $value; }
 
-        $requete = $this->db()->prepare($sql);
-        $requete->execute([':utilisateur' => $userId]);
-
-        return $requete->fetchAll(PDO::FETCH_ASSOC);
-    }
-
-    public function nombreNonLues(int $userId): int
-    {
-        $sql = "SELECT COUNT(*) FROM notifications
-                WHERE id_utilisateur = :utilisateur AND lue = 0";
-
-        $requete = $this->db()->prepare($sql);
-        $requete->execute([':utilisateur' => $userId]);
-
-        return (int) $requete->fetchColumn();
-    }
-
-    public function marquerLue(int $notificationId, int $userId): ?string
-    {
-        $sql = "SELECT lien FROM notifications
-                WHERE id_notification = :id AND id_utilisateur = :utilisateur";
-
-        $requete = $this->db()->prepare($sql);
-        $requete->execute([
-            ':id' => $notificationId,
-            ':utilisateur' => $userId
-        ]);
-
-        $lien = $requete->fetchColumn();
-        if ($lien === false) {
-            return null;
-        }
-
-        $sql = "UPDATE notifications SET lue = 1
-                WHERE id_notification = :id AND id_utilisateur = :utilisateur";
-        $requete = $this->db()->prepare($sql);
-        $requete->execute([
-            ':id' => $notificationId,
-            ':utilisateur' => $userId
-        ]);
-
-        return (string) $lien;
-    }
-
-    public function marquerLues(int $userId): void
-    {
-        $sql = "UPDATE notifications SET lue = 1 WHERE id_utilisateur = :utilisateur";
-        $requete = $this->db()->prepare($sql);
-        $requete->execute([':utilisateur' => $userId]);
-    }
+    public function getDateCreation() { return $this->date_creation; }
+    public function setDateCreation($value): void { $this->date_creation = $value; }
 }

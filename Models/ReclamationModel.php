@@ -1,156 +1,44 @@
 <?php
-/**
- * Modèle de gestion des réclamations et de leur historique.
- */
-require_once __DIR__ . '/../db.php';
-require_once __DIR__ . '/NotificationModel.php';
-
+/** Modèle de données simple : attributs, constructeur, getters et setters. */
 class ReclamationModel
 {
-    private function db(): PDO
+    private $id_reclamation;
+    private $id_utilisateur;
+    private $sujet;
+    private $categorie;
+    private $description;
+    private $statut;
+    private $date_reclamation;
+
+    public function __construct(array $data = [])
     {
-        return config::getConnexion();
+        $this->setIdReclamation($data['id_reclamation'] ?? null);
+        $this->setIdUtilisateur($data['id_utilisateur'] ?? null);
+        $this->setSujet($data['sujet'] ?? null);
+        $this->setCategorie($data['categorie'] ?? null);
+        $this->setDescription($data['description'] ?? null);
+        $this->setStatut($data['statut'] ?? null);
+        $this->setDateReclamation($data['date_reclamation'] ?? null);
     }
 
-    public function mesReclamations(int $userId): array
-    {
-        $sql = "SELECT r.*,
-                    (SELECT COUNT(*) FROM reponses rp
-                     WHERE rp.id_reclamation = r.id_reclamation) AS nb_reponses
-                FROM reclamations r
-                WHERE r.id_utilisateur = :utilisateur
-                ORDER BY r.date_reclamation DESC";
+    public function getIdReclamation() { return $this->id_reclamation; }
+    public function setIdReclamation($value): void { $this->id_reclamation = $value; }
 
-        $requete = $this->db()->prepare($sql);
-        $requete->execute([':utilisateur' => $userId]);
+    public function getIdUtilisateur() { return $this->id_utilisateur; }
+    public function setIdUtilisateur($value): void { $this->id_utilisateur = $value; }
 
-        return $requete->fetchAll();
-    }
+    public function getSujet() { return $this->sujet; }
+    public function setSujet($value): void { $this->sujet = $value; }
 
-    public function creer(int $userId, array $donnees): void
-    {
-        $sujet = trim((string) ($donnees['sujet'] ?? ''));
-        $categorie = (string) ($donnees['categorie'] ?? '');
-        $description = trim((string) ($donnees['description'] ?? ''));
-        $categoriesAutorisees = ['service', 'technique', 'medecin', 'pharmacie', 'autre'];
+    public function getCategorie() { return $this->categorie; }
+    public function setCategorie($value): void { $this->categorie = $value; }
 
-        if ($userId < 1 || $sujet === '' || mb_strlen($sujet) > 150
-            || !in_array($categorie, $categoriesAutorisees, true)
-            || $description === '' || mb_strlen($description) > 5000) {
-            throw new InvalidArgumentException(
-                'Le sujet, la catégorie et la description sont obligatoires et doivent respecter les limites autorisées.'
-            );
-        }
+    public function getDescription() { return $this->description; }
+    public function setDescription($value): void { $this->description = $value; }
 
-        $db = $this->db();
-        $db->beginTransaction();
+    public function getStatut() { return $this->statut; }
+    public function setStatut($value): void { $this->statut = $value; }
 
-        try {
-            $sql = "INSERT INTO reclamations (id_utilisateur, sujet, categorie, description)
-                    VALUES (:utilisateur, :sujet, :categorie, :description)";
-            $requete = $db->prepare($sql);
-            $requete->execute([
-                ':utilisateur' => $userId,
-                ':sujet' => $sujet,
-                ':categorie' => $categorie,
-                ':description' => $description
-            ]);
-
-            $id = (int) $db->lastInsertId();
-            $sql = "INSERT INTO historique_reclamations (id_reclamation, statut, message)
-                    VALUES (:id, 'nouvelle', 'Réclamation créée')";
-            $historique = $db->prepare($sql);
-            $historique->execute([':id' => $id]);
-
-            $db->commit();
-
-            try {
-                (new NotificationModel())->notifierEquipe(
-                    'reclamation',
-                    'Nouvelle réclamation',
-                    'Une nouvelle réclamation a été déposée : ' . $sujet
-                );
-            } catch (Throwable $erreur) {
-                error_log('Notification : ' . $erreur->getMessage());
-            }
-        } catch (Throwable $erreur) {
-            if ($db->inTransaction()) {
-                $db->rollBack();
-            }
-            throw $erreur;
-        }
-    }
-
-    public function toutes(): array
-    {
-        $sql = "SELECT r.*, u.nom, u.prenom, u.email
-                FROM reclamations r
-                JOIN utilisateurs u ON u.id_utilisateur = r.id_utilisateur
-                ORDER BY FIELD(r.statut, 'nouvelle', 'en_cours', 'resolue', 'rejetee'),
-                         r.date_reclamation DESC";
-
-        return $this->db()->query($sql)->fetchAll();
-    }
-
-    public function historique(int $id, int $userId = 0): array
-    {
-        $sql = "SELECT h.*
-                FROM historique_reclamations h
-                JOIN reclamations r ON r.id_reclamation = h.id_reclamation
-                WHERE h.id_reclamation = :id";
-        $parametres = [':id' => $id];
-
-        if ($userId > 0) {
-            $sql .= ' AND r.id_utilisateur = :utilisateur';
-            $parametres[':utilisateur'] = $userId;
-        }
-
-        $sql .= ' ORDER BY h.date_changement ASC';
-        $requete = $this->db()->prepare($sql);
-        $requete->execute($parametres);
-
-        return $requete->fetchAll();
-    }
-
-    public function changerStatut(int $id, string $statut): void
-    {
-        $db = $this->db();
-        $sql = "SELECT id_utilisateur, statut FROM reclamations WHERE id_reclamation = :id";
-        $requete = $db->prepare($sql);
-        $requete->execute([':id' => $id]);
-        $reclamation = $requete->fetch(PDO::FETCH_ASSOC);
-
-        if (!$reclamation) {
-            throw new RuntimeException('Réclamation introuvable.');
-        }
-
-        if ($reclamation['statut'] === $statut) {
-            return;
-        }
-
-        $sql = "UPDATE reclamations SET statut = :statut WHERE id_reclamation = :id";
-        $requete = $db->prepare($sql);
-        $requete->execute([':statut' => $statut, ':id' => $id]);
-
-        $sql = "INSERT INTO historique_reclamations (id_reclamation, statut, message)
-                VALUES (:id, :statut, :message)";
-        $historique = $db->prepare($sql);
-        $historique->execute([
-            ':id' => $id,
-            ':statut' => $statut,
-            ':message' => 'Statut modifié : ' . $reclamation['statut'] . ' → ' . $statut
-        ]);
-
-        try {
-            (new NotificationModel())->notifierUtilisateur(
-                (int) $reclamation['id_utilisateur'],
-                'reclamation',
-                'Statut de votre réclamation modifié',
-                'Votre réclamation #' . $id . ' est maintenant : ' . $statut,
-                'reclamations'
-            );
-        } catch (Throwable $erreur) {
-            error_log('Notification : ' . $erreur->getMessage());
-        }
-    }
+    public function getDateReclamation() { return $this->date_reclamation; }
+    public function setDateReclamation($value): void { $this->date_reclamation = $value; }
 }

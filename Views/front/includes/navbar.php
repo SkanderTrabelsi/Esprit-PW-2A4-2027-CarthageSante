@@ -1,9 +1,9 @@
 <?php
 $notificationsFront=[];$notificationsNonLuesFront=0;
 if (!empty($_SESSION['id_utilisateur'])) {
-    require_once __DIR__ . '/../../../Models/NotificationModel.php';
+    require_once __DIR__ . '/../../../Controllers/front/notifications/NotificationController.php';
     try {
-        $notificationServiceFront=new NotificationModel();
+        $notificationServiceFront=new NotificationController();
         $notificationsFront=$notificationServiceFront->pourUtilisateur((int)$_SESSION['id_utilisateur'],8);
         $notificationsNonLuesFront=$notificationServiceFront->nombreNonLues((int)$_SESSION['id_utilisateur']);
     } catch(Throwable $e) { error_log('Notifications front: '.$e->getMessage()); }

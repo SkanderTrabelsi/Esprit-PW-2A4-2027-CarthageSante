@@ -4,7 +4,7 @@ $currentPage = "profile";
 require_once '../../Controllers/front/includes/session.php';
 require_once '../../Controllers/front/utilisateurC.php';
 require_once '../../Controllers/front/a2fC.php';
-require_once '../../Models/NotificationModel.php';
+require_once '../../Controllers/front/notifications/NotificationController.php';
 
 // compte conecter kahaw ichouf page 
 if (empty($_SESSION['id_utilisateur'])) {
@@ -15,7 +15,7 @@ if (empty($_SESSION['id_utilisateur'])) {
 //importation donne du compte
 $utilisateurCtrl = new utilisateurC();
 $user = $utilisateurCtrl->affUtilisateur($_SESSION['id_utilisateur']);
-$notificationModel = new NotificationModel();
+$notificationModel = new NotificationController();
 $notifications = in_array($_SESSION['role'] ?? '', ['admin', 'medecin'], true) ? $notificationModel->pourUtilisateur((int)$_SESSION['id_utilisateur']) : [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form_type'] ?? '') === 'notifications_lues') {
     $notificationModel->marquerLues((int)$_SESSION['id_utilisateur']);

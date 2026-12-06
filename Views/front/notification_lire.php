@@ -1,9 +1,9 @@
 <?php
 require_once '../../Controllers/front/includes/session.php';
-require_once '../../Models/NotificationModel.php';
+require_once '../../Controllers/front/notifications/NotificationController.php';
 if(empty($_SESSION['id_utilisateur'])){header('Location: login.php');exit;}
 $id=(int)($_GET['id']??0);
-$lien=(new NotificationModel())->marquerLue($id,(int)$_SESSION['id_utilisateur']);
+$lien=(new NotificationController())->marquerLue($id,(int)$_SESSION['id_utilisateur']);
 if($lien===null){header('Location: index.php');exit;}
 $role=$_SESSION['role']??'patient';
 if($role==='admin'){

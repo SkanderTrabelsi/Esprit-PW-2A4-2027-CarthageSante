@@ -1,109 +1,34 @@
 <?php
-/**
- * Modèle de gestion des réponses aux réclamations.
- */
-require_once __DIR__ . '/../db.php';
-require_once __DIR__ . '/NotificationModel.php';
-
+/** Modèle de données simple : attributs, constructeur, getters et setters. */
 class ReponseModel
 {
-    private function db(): PDO
+    private $id_reponse;
+    private $id_reclamation;
+    private $id_utilisateur;
+    private $message;
+    private $date_reponse;
+
+    public function __construct(array $data = [])
     {
-        return config::getConnexion();
+        $this->setIdReponse($data['id_reponse'] ?? null);
+        $this->setIdReclamation($data['id_reclamation'] ?? null);
+        $this->setIdUtilisateur($data['id_utilisateur'] ?? null);
+        $this->setMessage($data['message'] ?? null);
+        $this->setDateReponse($data['date_reponse'] ?? null);
     }
 
-    public function pourUtilisateur(int $userId): array
-    {
-        $sql = "SELECT rp.*, r.sujet
-                FROM reponses rp
-                JOIN reclamations r ON r.id_reclamation = rp.id_reclamation
-                WHERE r.id_utilisateur = :utilisateur
-                ORDER BY rp.date_reponse DESC";
+    public function getIdReponse() { return $this->id_reponse; }
+    public function setIdReponse($value): void { $this->id_reponse = $value; }
 
-        $requete = $this->db()->prepare($sql);
-        $requete->execute([':utilisateur' => $userId]);
+    public function getIdReclamation() { return $this->id_reclamation; }
+    public function setIdReclamation($value): void { $this->id_reclamation = $value; }
 
-        return $requete->fetchAll();
-    }
+    public function getIdUtilisateur() { return $this->id_utilisateur; }
+    public function setIdUtilisateur($value): void { $this->id_utilisateur = $value; }
 
-    public function pourReclamation(int $id): array
-    {
-        $sql = "SELECT rp.*, u.nom, u.prenom
-                FROM reponses rp
-                JOIN utilisateurs u ON u.id_utilisateur = rp.id_utilisateur
-                WHERE rp.id_reclamation = :id
-                ORDER BY rp.date_reponse ASC";
+    public function getMessage() { return $this->message; }
+    public function setMessage($value): void { $this->message = $value; }
 
-        $requete = $this->db()->prepare($sql);
-        $requete->execute([':id' => $id]);
-
-        return $requete->fetchAll();
-    }
-
-    public function repondre(int $id, int $adminId, string $message, string $statut): void
-    {
-        $db = $this->db();
-        $db->beginTransaction();
-
-        try {
-            $sql = "SELECT id_utilisateur, statut
-                    FROM reclamations
-                    WHERE id_reclamation = :id
-                    FOR UPDATE";
-            $requete = $db->prepare($sql);
-            $requete->execute([':id' => $id]);
-            $reclamation = $requete->fetch(PDO::FETCH_ASSOC);
-
-            if (!$reclamation) {
-                throw new RuntimeException('Réclamation introuvable.');
-            }
-
-            $patientId = (int) $reclamation['id_utilisateur'];
-            $ancienStatut = (string) $reclamation['statut'];
-
-            $sql = "INSERT INTO reponses (id_reclamation, id_utilisateur, message)
-                    VALUES (:reclamation, :admin, :message)";
-            $requete = $db->prepare($sql);
-            $requete->execute([
-                ':reclamation' => $id,
-                ':admin' => $adminId,
-                ':message' => $message
-            ]);
-
-            $sql = "UPDATE reclamations SET statut = :statut WHERE id_reclamation = :id";
-            $requete = $db->prepare($sql);
-            $requete->execute([':statut' => $statut, ':id' => $id]);
-
-            if ($ancienStatut !== $statut) {
-                $sql = "INSERT INTO historique_reclamations (id_reclamation, statut, message)
-                        VALUES (:id, :statut, :message)";
-                $historique = $db->prepare($sql);
-                $historique->execute([
-                    ':id' => $id,
-                    ':statut' => $statut,
-                    ':message' => 'Réponse de l’administration — statut : '
-                        . $ancienStatut . ' → ' . $statut
-                ]);
-            }
-
-            $db->commit();
-        } catch (Throwable $erreur) {
-            if ($db->inTransaction()) {
-                $db->rollBack();
-            }
-            throw $erreur;
-        }
-
-        try {
-            (new NotificationModel())->notifierUtilisateur(
-                $patientId,
-                'reclamation',
-                'Nouvelle réponse de l’administration',
-                'Vous avez reçu une réponse pour votre réclamation #' . $id . '.',
-                'reclamations'
-            );
-        } catch (Throwable $erreur) {
-            error_log('Notification : ' . $erreur->getMessage());
-        }
-    }
+    public function getDateReponse() { return $this->date_reponse; }
+    public function setDateReponse($value): void { $this->date_reponse = $value; }
 }

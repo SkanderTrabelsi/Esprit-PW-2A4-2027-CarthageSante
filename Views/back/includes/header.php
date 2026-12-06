@@ -1,8 +1,8 @@
 <?php
 $notificationsBack=[];$notificationsNonLuesBack=0;
 if(!empty($_SESSION['id_utilisateur'])){
-    require_once __DIR__ . '/../../../Models/NotificationModel.php';
-    try{$notificationServiceBack=new NotificationModel();$notificationsBack=$notificationServiceBack->pourUtilisateur((int)$_SESSION['id_utilisateur'],8);$notificationsNonLuesBack=$notificationServiceBack->nombreNonLues((int)$_SESSION['id_utilisateur']);}catch(Throwable $e){error_log('Notifications backoffice: '.$e->getMessage());}
+    require_once __DIR__ . '/../../../Controllers/front/notifications/NotificationController.php';
+    try{$notificationServiceBack=new NotificationController();$notificationsBack=$notificationServiceBack->pourUtilisateur((int)$_SESSION['id_utilisateur'],8);$notificationsNonLuesBack=$notificationServiceBack->nombreNonLues((int)$_SESSION['id_utilisateur']);}catch(Throwable $e){error_log('Notifications backoffice: '.$e->getMessage());}
 }
 ?>
 <nav class="app-header navbar navbar-expand">
