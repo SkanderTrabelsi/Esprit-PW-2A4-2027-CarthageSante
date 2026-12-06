@@ -55,21 +55,43 @@ $ctrlMaladie = new maladieC();
 // 6 bis) Modifier le dossier médical
 $msgDossier = '';
 
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['modifier_dossier']) && $dossier) {
 
     $poids = trim($_POST['poids'] ?? '');
     $taille = trim($_POST['taille'] ?? '');
+    $tension = trim($_POST['tension_arterielle'] ?? '');
     $glycelie = trim($_POST['glycelie'] ?? '');
     $frequence = trim($_POST['frequence_cardiaque'] ?? '');
 
-    // Vérifier les valeurs numériques
+    // Vérifier le poids et la taille
     if (
-        ($poids !== '' && !is_numeric($poids)) ||
-        ($taille !== '' && !is_numeric($taille)) ||
-        ($glycelie !== '' && !is_numeric($glycelie)) ||
-        ($frequence !== '' && !ctype_digit($frequence))
+        ($poids !== '' && (!is_numeric($poids) || (float)$poids <= 0)) ||
+        ($taille !== '' && (!is_numeric($taille) || (float)$taille <= 0))
     ) {
-        $msgDossier = "Veuillez vérifier les valeurs numériques.";
+        $msgDossier = "Veuillez vérifier le poids et la taille.";
+
+    // Vérifier la tension artérielle
+    } elseif (
+        $tension !== '' &&
+        !preg_match('/^\d{1,3}\s*\/\s*\d{1,3}$/', $tension)
+    ) {
+        $msgDossier = "La tension artérielle doit respecter le format 12/8.";
+
+    // Vérifier la glycémie
+    } elseif (
+        $glycelie !== '' &&
+        (!is_numeric($glycelie) || (float)$glycelie <= 0)
+    ) {
+        $msgDossier = "La glycémie doit être un nombre positif.";
+
+    // Vérifier la fréquence cardiaque
+    } elseif (
+        $frequence !== '' &&
+        (!ctype_digit($frequence) || (int)$frequence <= 0)
+    ) {
+        $msgDossier = "La fréquence cardiaque doit être un entier positif.";
+
     } else {
 
         $nouveauDossier = new dossier(
@@ -81,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['modifier_dossier']) &
             trim($_POST['vaccins'] ?? '') ?: null,
             $poids !== '' ? (float) $poids : null,
             $taille !== '' ? (float) $taille : null,
-            trim($_POST['tension_arterielle'] ?? '') ?: null,
+            $tension ?: null,
             $glycelie !== '' ? (float) $glycelie : null,
             $frequence !== '' ? (int) $frequence : null
         );
@@ -95,6 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['modifier_dossier']) &
         exit;
     }
 }
+
 // 6 bis) Traitement des actions sur les maladies
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $dossier) {
 
@@ -206,7 +229,7 @@ if ($dossier) {
 
             <h2 style="padding-top: 100px;">Dossier médical du patient</h2>
 
-            <?php if (($_GET['msg'] ?? '') === 'dossier_ok') { ?>
+<?php if (($_GET['msg'] ?? '') === 'dossier_ok' && $msgDossier === '') { ?>
     <div class="alert alert-success">
         Le dossier médical a été modifié avec succès.
     </div>

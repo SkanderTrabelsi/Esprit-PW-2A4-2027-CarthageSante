@@ -181,21 +181,6 @@ $urgences = [
     </a>
 <?php } ?>
 
-<!-- Documents : deposer / voir les fichiers de ce rdv (sauf rdv annule) -->
-<?php if ($r['statut'] !== 'annule') { ?>
-    <a href="documents.php?id_rdv=<?= $r['id_rendez_vous'] ?>"
-       class="btn btn-sm btn-outline-secondary">
-        Documents
-    </a>
-<?php } ?>
-
-<!-- termine : rediger / gerer les ordonnances -->
-<?php if ($r['statut'] === 'termine') { ?>
-    <a href="ordonnance.php?id_rdv=<?= $r['id_rendez_vous'] ?>"
-       class="btn btn-sm btn-outline-primary">
-        Ordonnances
-    </a>
-<?php } ?>
 
 <!-- Rendez-vous expiré -->
 <?php if ($expire) { ?>

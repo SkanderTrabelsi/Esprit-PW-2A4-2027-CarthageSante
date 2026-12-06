@@ -11,7 +11,7 @@ require_once '../../Controllers/front/includes/session.php';
 
 
 require_once '../../Controllers/front/messagerieC.php';
-echo "TEST C";
+
 // Vérifier que l'utilisateur est patient ou médecin
 $role = $_SESSION['role'] ?? '';
 
