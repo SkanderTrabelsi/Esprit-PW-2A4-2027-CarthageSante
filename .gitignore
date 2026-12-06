@@ -7,7 +7,6 @@
 Thumbs.db
 
 # Dépendances et journaux
-
 node_modules/
 *.log
 

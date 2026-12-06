@@ -65,7 +65,7 @@ class medicamentC{
         }
         
         if($des === ""){
-            $erreurs[] = "La categorie est obligatoire.";
+            $erreurs[] = "La desciption est obligatoire.";
         }
 
         if($poso === ""){ 
