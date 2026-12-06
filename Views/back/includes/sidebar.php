@@ -81,32 +81,32 @@ function navActive($page, $currentPage) {
                 <!--begin: rendez-vous (groupe : rdv, consultations, documents, ordonnances)-->
         <li class="nav-item">
           <a href="#" class="nav-link">
-            <i class="nav-icon bi bi-calendar-check"></i>
-            <p>Rendez-vous
+            <i class="nav-icon bi bi-calendar-check <?= in_array($currentPage, ['liste_rdv', 'liste_consultations', 'liste_documents', 'liste_ordonnances']) ? 'menu-open' : '' ?>"></i>
+            <p>Medecin
               <i class="nav-arrow bi bi-chevron-right"></i>
             </p>
           </a>
           <ul class="nav nav-treeview">
             <li class="nav-item">
-              <a href="liste_rdv.php" class="nav-link">
+              <a href="liste_rdv.php" class="nav-link <?= navActive('liste_rdv', $currentPage) ?>">
                 <i class="nav-icon bi bi-circle"></i>
                 <p>Liste des rendez-vous</p>
               </a>
             </li>
             <li class="nav-item">
-              <a href="liste_consultations.php" class="nav-link">
+              <a href="liste_consultations.php" class="nav-link <?= navActive('liste_consultations', $currentPage) ?>">
                 <i class="nav-icon bi bi-circle"></i>
                 <p>Liste des consultations</p>
               </a>
             </li>
             <li class="nav-item">
-              <a href="liste_documents.php" class="nav-link">
+              <a href="liste_documents.php" class="nav-link <?= navActive('liste_documents', $currentPage) ?>">
                 <i class="nav-icon bi bi-circle"></i>
                 <p>Liste des documents</p>
               </a>
             </li>
             <li class="nav-item">
-              <a href="liste_ordonnances.php" class="nav-link">
+              <a href="liste_ordonnances.php" class="nav-link <?= navActive('liste_ordonnances', $currentPage) ?>">
                 <i class="nav-icon bi bi-circle"></i>
                 <p>Liste des ordonnances</p>
               </a>
