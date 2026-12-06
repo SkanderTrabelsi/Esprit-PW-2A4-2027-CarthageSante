@@ -9,13 +9,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $utilisateurCtrl = new utilisateurC();
     //on efface une ancienne inscription google non terminee
     unset($_SESSION['google_inscription']);
-    // Google renvoie le champ "credential"
-    if (isset($_POST['credential'])) {
-        // Connexion avec Google
-        $erreurs = $utilisateurCtrl->connexionGoogle($_POST);
-    } else {
-        // Connexion normale sans Google
-        $erreurs = $utilisateurCtrl->connexion($_POST);
+    // Google renvoie un champ 'credential', le formulaire normal non
+    if(isset($_POST['credential'])){//donc connexion avec google 
+      $erreurs = $utilisateurCtrl->connexionGoogle($_POST);
+    }else{//connexion normal maghir google
+      $erreurs = $utilisateurCtrl->connexion($_POST);
     }
     if (empty($erreurs)) {
       //si le compte google na pas de compte dans le site
