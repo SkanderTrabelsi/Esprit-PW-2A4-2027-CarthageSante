@@ -24,7 +24,7 @@ if (!is_file($chemin)) {
     http_response_code(404);
     die('Fichier introuvable');
 }
-
+header('X-Frame-Options: SAMEORIGIN');   // autorise l'affichage dans un cadre, mais seulement depuis notre propre site
 // 4) on envoie le fichier au navigateur
 header('Content-Type: ' . (new finfo(FILEINFO_MIME_TYPE))->file($chemin));
 header('Content-Disposition: inline; filename="document_' . $doc['id_document'] . '.' . pathinfo($chemin, PATHINFO_EXTENSION) . '"');
