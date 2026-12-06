@@ -1,28 +1,12 @@
 <?php
 require_once __DIR__ . '/../../db.php';
 require_once __DIR__ . '/../../Models/rendez_vous.php';
+require_once __DIR__ . '/rdvMailC.php';   // emails du module rendez-vous
 
 // ============ CONTROLLER : tout le SQL de rendez_vous est ici ============
 class rendez_vousC{
 
-    // ---------- READ : tous les rdv (pour l'admin) avec nom du patient et du medecin ----------
-    public function listeRdv(){
-        $db = config::getConnexion();
-        try{
-            $req = $db->query("SELECT rv.*,
-                                      up.nom AS patient_nom, up.prenom AS patient_prenom,
-                                      um.nom AS medecin_nom, um.prenom AS medecin_prenom,
-                                      m.specialite
-                               FROM rendez_vous rv
-                               JOIN utilisateurs up ON rv.id_patient = up.id_utilisateur
-                               JOIN medecins m ON rv.id_medecin = m.id_medecin
-                               JOIN utilisateurs um ON m.id_utilisateur = um.id_utilisateur
-                               ORDER BY rv.date_rendez_vous DESC");
-            return $req->fetchAll();
-        }catch(Exception $e){
-            die("Erreur: ".$e->getMessage());
-        }
-    }
+    
 
     // ---------- READ : les rdv d'un seul patient (Front Office) ----------
     public function listeRdvPatient($id_patient){
@@ -31,7 +15,8 @@ class rendez_vousC{
                         $req = $db->prepare("SELECT rv.*,
                                         um.nom AS medecin_nom, um.prenom AS medecin_prenom,
                                         m.specialite,
-                                        c.plateforme, c.lien_reunion, c.heure_debut, c.heure_fin
+                                        c.plateforme, c.lien_reunion, c.heure_debut, c.heure_fin,
+                                        (SELECT COUNT(*) FROM documents d WHERE d.id_rendez_vous = rv.id_rendez_vous) AS nb_documents
                                  FROM rendez_vous rv
                                  JOIN medecins m ON rv.id_medecin = m.id_medecin
                                  JOIN utilisateurs um ON m.id_utilisateur = um.id_utilisateur
@@ -128,6 +113,8 @@ class rendez_vousC{
         }catch(Exception $e){
             die("Error: ".$e->getMessage());
         }
+        // EMAIL 4a : annulation par le patient (patient + medecin)
+        (new rdvMailC())->annulationParPatient($id);
     }
 
     // ---------- DELETE cote admin : suppression definitive ----------
@@ -162,7 +149,9 @@ class rendez_vousC{
         try{
             $req = $db->prepare("SELECT rv.*,
                                         up.nom AS patient_nom, up.prenom AS patient_prenom,
-                                        up.telephone AS patient_telephone
+                                         up.telephone AS patient_telephone,
+                                        (SELECT COUNT(*) FROM documents d WHERE d.id_rendez_vous = rv.id_rendez_vous) AS nb_documents,
+                                        (SELECT COUNT(*) FROM ordonnances o WHERE o.id_rendez_vous = rv.id_rendez_vous) AS nb_ordonnances
                                  FROM rendez_vous rv
                                  JOIN utilisateurs up ON rv.id_patient = up.id_utilisateur
                                  WHERE rv.id_medecin = :id
@@ -194,7 +183,9 @@ class rendez_vousC{
             return false;
         }
                 // un rdv manque (date passee) ne peut plus etre confirme
-        if ($nouveauStatut === 'confirme' && $this->estExpire($rdv)) {
+        if ($nouveauStatut === 'confirme' && $this->chevauchementConfirme($id_medecin, $rdv['date_rendez_vous'], $id)) {
+            // EMAIL 2 : creneau deja confirme pour un autre patient -> le patient doit modifier l'horaire
+            (new rdvMailC())->creneauDejaPris($id);
             return false;
         }
                 // anti double reservation : on ne confirme pas 2 rdv qui se chevauchent (45 min)
@@ -205,6 +196,18 @@ class rendez_vousC{
         try{
             $req = $db->prepare("UPDATE rendez_vous SET statut = :s WHERE id_rendez_vous = :id");
             $req->execute([":s" => $nouveauStatut, ":id" => $id]);
+
+            // EMAILS selon ce que le medecin vient de faire
+            $mails = new rdvMailC();
+            if ($nouveauStatut === 'confirme') {
+                $mails->confirmation($id);                 // EMAIL 1 : confirme
+            } elseif ($nouveauStatut === 'annule') {
+                if ($rdv['statut'] === 'en_attente') {
+                    $mails->refus($id);                    // EMAIL 3 : demande refusee
+                } else {
+                    $mails->annulationParMedecin($id);     // EMAIL 4b : rdv confirme annule par le medecin
+                }
+            }
             return true;
         }catch(Exception $e){
             die("Error: ".$e->getMessage());
@@ -265,7 +268,18 @@ class rendez_vousC{
             return 0;
         }
     }
-
+        // ---------- Badge patient : nombre de rdv confirmes a venir ----------
+    public function nombreAVenirPatient($id_patient){
+        $db = config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT COUNT(*) FROM rendez_vous
+                                 WHERE id_patient = :id AND statut = 'confirme' AND date_rendez_vous >= :maintenant");
+            $req->execute([":id" => $id_patient, ":maintenant" => date('Y-m-d H:i:s')]);
+            return (int) $req->fetchColumn();
+        }catch(Exception $e){
+            return 0;
+        }
+    }
     // ---------- METIER 8 : range la liste en 4 groupes selon le statut ----------
     public function grouperParStatut(array $liste): array{
         $groupes = ['confirme' => [], 'en_attente' => [], 'termine' => [], 'annule' => []];
@@ -461,6 +475,24 @@ class rendez_vousC{
             return true;   // dans le doute on refuse
         }
     }
+        // ---------- READ : en-tete d'une ordonnance (medecin + patient d'un rdv) ----------
+    public function entetePrescription($id_rdv){
+        $db = config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT um.nom AS medecin_nom, um.prenom AS medecin_prenom, um.telephone AS medecin_tel,
+                                        m.specialite, m.adresse_cabinet, m.ville, m.num_ordre_medecin AS num_ordre,
+                                        up.nom AS patient_nom, up.prenom AS patient_prenom
+                                 FROM rendez_vous rv
+                                 JOIN medecins m ON rv.id_medecin = m.id_medecin
+                                 JOIN utilisateurs um ON m.id_utilisateur = um.id_utilisateur
+                                 JOIN utilisateurs up ON rv.id_patient = up.id_utilisateur
+                                 WHERE rv.id_rendez_vous = :id");
+            $req->execute([":id" => $id_rdv]);
+            return $req->fetch();
+        }catch(Exception $e){
+            die("Erreur: ".$e->getMessage());
+        }
+    }
     // ---------- CONTROLE DE SAISIE (utilise par add_rdv.php et update_rdv.php) ----------
     // Recoit $_POST, renvoie un tableau d'erreurs (vide = tout est bon)
        public function controleSaisie(array $post, int $excludeId = 0): array{
@@ -537,6 +569,20 @@ class rendez_vousC{
             trim($post['duree_symptomes']) !== '' ? trim($post['duree_symptomes']) : null,
             trim($post['niveau_urgence'])
         );
+    }
+        // ---------- UPDATE (admin) : l'admin change le statut d'un rdv ----------
+    public function changerStatutAdmin($id, $statut){
+        if (!in_array($statut, ['en_attente', 'confirme', 'annule', 'termine'], true)) {
+            return false;
+        }
+        $db = config::getConnexion();
+        try{
+            $req = $db->prepare("UPDATE rendez_vous SET statut = :s WHERE id_rendez_vous = :id");
+            $req->execute([":s" => $statut, ":id" => $id]);
+            return true;
+        }catch(Exception $e){
+            die("Error: ".$e->getMessage());
+        }
     }
 }
 ?>
