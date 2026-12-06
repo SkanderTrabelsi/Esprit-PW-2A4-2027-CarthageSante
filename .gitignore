@@ -13,6 +13,7 @@ node_modules/
 # Fichiers locaux
 .env
 
-#photo utilisateur
+#photo utilisateur et medicament et document patien
 Views/assets/uploads/profils/*
 Views/assets/uploads/medicament/*
+Views/assets/uploads/documents/*

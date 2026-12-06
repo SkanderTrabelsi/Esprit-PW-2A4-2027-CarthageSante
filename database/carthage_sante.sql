@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : 127.0.0.1
--- Généré le : mar. 01 déc. 2026 à 01:12
+-- Généré le : dim. 06 déc. 2026 à 17:36
 -- Version du serveur : 10.4.32-MariaDB
 -- Version de PHP : 8.2.12
 
@@ -70,6 +70,118 @@ INSERT INTO `categories_medicament` (`id_categorie`, `nom`, `description`) VALUE
 -- --------------------------------------------------------
 
 --
+-- Structure de la table `consultations_en_ligne`
+--
+
+CREATE TABLE `consultations_en_ligne` (
+  `id_consultation` int(11) NOT NULL,
+  `id_rendez_vous` int(11) NOT NULL,
+  `plateforme` varchar(50) DEFAULT NULL,
+  `lien_reunion` varchar(255) DEFAULT NULL,
+  `heure_debut` time DEFAULT NULL,
+  `heure_fin` time DEFAULT NULL,
+  `statut_consultation` enum('planifiee','en_cours','terminee') DEFAULT 'planifiee'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `conversations`
+--
+
+CREATE TABLE `conversations` (
+  `id_conversation` int(11) NOT NULL,
+  `id_patient` int(11) NOT NULL,
+  `id_medecin` int(11) NOT NULL,
+  `date_creation` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `conversations`
+--
+
+INSERT INTO `conversations` (`id_conversation`, `id_patient`, `id_medecin`, `date_creation`) VALUES
+(1, 4, 1, '2026-12-05 21:08:39'),
+(2, 5, 3, '2026-12-06 17:35:02');
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `documents`
+--
+
+CREATE TABLE `documents` (
+  `id_document` int(11) NOT NULL,
+  `id_rendez_vous` int(11) NOT NULL,
+  `id_utilisateur` int(11) NOT NULL,
+  `type_document` varchar(50) DEFAULT NULL,
+  `url_fichier` varchar(255) NOT NULL,
+  `date_creation` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `documents`
+--
+
+INSERT INTO `documents` (`id_document`, `id_rendez_vous`, `id_utilisateur`, `type_document`, `url_fichier`, `date_creation`) VALUES
+(1, 8, 11, 'photo', 'uploads/documents/doc_974f315c551a87c7.png', '2026-12-02 14:39:46'),
+(2, 9, 5, 'photo', 'Views/assets/uploads/documentsdoc_03ea0775fbb1d0ed.png', '2026-12-06 17:28:53');
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `dossier`
+--
+
+CREATE TABLE `dossier` (
+  `id_dossier` int(11) NOT NULL,
+  `id_utilisateur` int(11) NOT NULL,
+  `date_creation` date NOT NULL,
+  `antecedent_medicaux` text DEFAULT NULL,
+  `allergies` text DEFAULT NULL,
+  `groupe_sanguin` enum('A+','A-','B+','B-','AB+','AB-','O+','O-') DEFAULT NULL,
+  `vaccins` text DEFAULT NULL,
+  `poids` decimal(5,2) DEFAULT NULL,
+  `taille` decimal(5,2) DEFAULT NULL,
+  `tension_arterielle` varchar(20) DEFAULT NULL,
+  `glycelie` decimal(5,2) DEFAULT NULL,
+  `frequence_cardiaque` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `dossier`
+--
+
+INSERT INTO `dossier` (`id_dossier`, `id_utilisateur`, `date_creation`, `antecedent_medicaux`, `allergies`, `groupe_sanguin`, `vaccins`, `poids`, `taille`, `tension_arterielle`, `glycelie`, `frequence_cardiaque`) VALUES
+(2, 3, '2026-11-28', 'Asthme', 'Pénicilline', 'O+', 'Vaccin tétanos, hépatite B', 40.00, 170.00, '12/8', 0.90, 75),
+(3, 4, '2026-11-28', 'diabéte type 1', 'Aucune allergie connue', 'AB+', 'Grippe, tétanos, hépatite B', 85.00, 190.00, '11/22', 1.10, 84);
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `maladie`
+--
+
+CREATE TABLE `maladie` (
+  `id_maladie` int(11) NOT NULL,
+  `id_dossier` int(11) NOT NULL,
+  `nom_maladie` varchar(30) NOT NULL,
+  `description` text DEFAULT NULL,
+  `date_diagnostic` date DEFAULT NULL,
+  `statut` enum('en cours','guérie','chronique') NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `maladie`
+--
+
+INSERT INTO `maladie` (`id_maladie`, `id_dossier`, `nom_maladie`, `description`, `date_diagnostic`, `statut`) VALUES
+(4, 3, 'Migraine', 'Maux de tête intenses et répétitifs.', '2026-01-02', 'chronique'),
+(13, 3, 'Grippe saisonnière', 'mal au gorge', '2026-12-10', 'chronique');
+
+-- --------------------------------------------------------
+
+--
 -- Structure de la table `medecins`
 --
 
@@ -129,6 +241,57 @@ INSERT INTO `medicaments` (`id_medicament`, `id_categorie`, `nom`, `description`
 -- --------------------------------------------------------
 
 --
+-- Structure de la table `messages`
+--
+
+CREATE TABLE `messages` (
+  `id_message` int(11) NOT NULL,
+  `id_conversation` int(11) NOT NULL,
+  `id_expediteur` int(11) NOT NULL,
+  `contenu` text NOT NULL,
+  `date_envoi` datetime DEFAULT current_timestamp(),
+  `lu` tinyint(1) DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `messages`
+--
+
+INSERT INTO `messages` (`id_message`, `id_conversation`, `id_expediteur`, `contenu`, `date_envoi`, `lu`) VALUES
+(1, 1, 4, 'salut', '2026-12-05 21:24:46', 1),
+(2, 1, 5, 'comment cv', '2026-12-05 21:25:10', 1),
+(3, 1, 5, 'cv bien et toi', '2026-12-05 21:25:57', 1),
+(4, 1, 4, 'asma3 docteur n7es b douleur fi rasi', '2026-12-05 21:26:34', 1),
+(5, 1, 4, 'aaa', '2026-12-05 21:49:03', 1),
+(6, 1, 5, 'aaaa', '2026-12-06 15:24:39', 1),
+(7, 2, 5, 'salut', '2026-12-06 17:35:07', 1),
+(8, 2, 9, 'ok waw', '2026-12-06 17:35:35', 0);
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `ordonnances`
+--
+
+CREATE TABLE `ordonnances` (
+  `id_ordonnance` int(11) NOT NULL,
+  `id_rendez_vous` int(11) NOT NULL,
+  `date_emission` date NOT NULL,
+  `diagnostic` text DEFAULT NULL,
+  `contenu` text NOT NULL,
+  `bilan_demande` text DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `ordonnances`
+--
+
+INSERT INTO `ordonnances` (`id_ordonnance`, `id_rendez_vous`, `date_emission`, `diagnostic`, `contenu`, `bilan_demande`) VALUES
+(1, 2, '2026-12-01', 'Angine aiguë d\'allure bactérienne avec fièvre modérée (38,5 °C) et odynophagie', 'Amoxicilline 1 g : 1 comprimé matin et soir pendant 6 jours.\r\n\r\nParacétamol 1000 mg : 1 comprimé toutes les 6 heures en cas de douleur ou de fièvre (maximum 4 g par jour).\r\n\r\nCollutoire antiseptique / anesthésique local : 2 pulvérisations au fond de la gorge 3 fois par jour pendant 5 jours.', 'Bilan demandé (facultatif) : Numération Formule Sanguine (NFS) et dosage de la CRP si persistance de la fièvre au-delà de 72 heures.');
+
+-- --------------------------------------------------------
+
+--
 -- Structure de la table `pharmacies`
 --
 
@@ -157,6 +320,39 @@ INSERT INTO `pharmacies` (`id_pharmacie`, `id_utilisateur`, `nom_officine`, `num
 -- --------------------------------------------------------
 
 --
+-- Structure de la table `rendez_vous`
+--
+
+CREATE TABLE `rendez_vous` (
+  `id_rendez_vous` int(11) NOT NULL,
+  `id_patient` int(11) NOT NULL,
+  `id_medecin` int(11) NOT NULL,
+  `date_rendez_vous` datetime NOT NULL,
+  `statut` enum('en_attente','confirme','annule','termine') DEFAULT 'en_attente',
+  `type_rendez_vous` enum('cabinet','en_ligne') NOT NULL,
+  `description_symptomes` text DEFAULT NULL,
+  `duree_symptomes` varchar(50) DEFAULT NULL,
+  `niveau_urgence` enum('faible','moyen','eleve') DEFAULT 'faible',
+  `date_creation` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `rendez_vous`
+--
+
+INSERT INTO `rendez_vous` (`id_rendez_vous`, `id_patient`, `id_medecin`, `date_rendez_vous`, `statut`, `type_rendez_vous`, `description_symptomes`, `duree_symptomes`, `niveau_urgence`, `date_creation`) VALUES
+(1, 11, 4, '2026-12-02 12:41:00', 'annule', 'cabinet', 'fatigue et fievre', NULL, 'moyen', '2026-12-01 12:42:04'),
+(2, 11, 28, '2026-12-03 13:50:00', 'termine', 'cabinet', 'douleur , fièvre , fatigue', '1 JOUR', 'faible', '2026-12-01 13:51:20'),
+(3, 11, 28, '2026-12-01 15:49:00', 'annule', 'cabinet', 'douleur fatigue fiévre', '3 jrs', 'eleve', '2026-12-01 14:50:00'),
+(5, 11, 28, '2026-12-10 18:34:00', 'en_attente', 'en_ligne', 'fatigue , douleur , allergie', '3 jours', 'eleve', '2026-12-01 18:34:59'),
+(6, 11, 28, '2026-12-26 18:36:00', 'en_attente', 'en_ligne', 'douleur fièvre hypotension', '3 jrs', 'moyen', '2026-12-01 18:37:46'),
+(7, 11, 28, '2026-12-11 19:09:00', 'confirme', 'en_ligne', 'douleurrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr', '2 JRS', 'moyen', '2026-12-01 19:09:31'),
+(8, 11, 29, '2026-12-03 14:26:00', 'en_attente', 'cabinet', 'Rougeurs (érythème) : Des plaques rouges vives, étendues et bien délimitées sur le bas du visage (joues, pourtour de la bouche, menton et ailes du nez).\r\n\r\nDesquamation et croûtes : La surface des plaques est sèche, squameuse (petites peaux qui pèlent) et présente par endroits de fines croûtes légèrement jaunâtres, notamment près des plis du nez et sur le menton.\r\n\r\nTexture irrégulière : La peau paraît irritée, rugueuse et légèrement gonflée au niveau des zones touchées, contrastant avec la peau saine autour.', '3 mois', 'eleve', '2026-12-02 14:39:21'),
+(9, 5, 3, '2026-12-10 08:00:00', 'confirme', 'cabinet', 'test de rendv', NULL, 'faible', '2026-12-06 17:17:43');
+
+-- --------------------------------------------------------
+
+--
 -- Structure de la table `reservations`
 --
 
@@ -169,7 +365,7 @@ CREATE TABLE `reservations` (
   `prix_unitaire` decimal(10,3) NOT NULL,
   `statut` enum('en_attente','confirmee','refusee','retiree','annulee') NOT NULL DEFAULT 'en_attente',
   `date_creation` datetime NOT NULL DEFAULT current_timestamp()
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -184,7 +380,7 @@ CREATE TABLE `stocks` (
   `quantite` int(11) NOT NULL DEFAULT 0,
   `prix` decimal(10,3) NOT NULL DEFAULT 0.000,
   `image` varchar(255) NOT NULL DEFAULT 'assets/uploads/default-medicament.svg'
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Déchargement des données de la table `stocks`
@@ -229,15 +425,15 @@ CREATE TABLE `utilisateurs` (
 --
 
 INSERT INTO `utilisateurs` (`id_utilisateur`, `nom`, `prenom`, `email`, `mot_de_passe_hash`, `telephone`, `photo_profil_url`, `role`, `statut`, `date_creation`, `derniere_connexion`, `token_souvenir`, `token_expiration`, `token_reset`, `reset_expiration`, `a2f_actif`, `a2f_email`, `a2f_totp`, `a2f_secret`, `a2f_code_hash`, `a2f_code_expiration`) VALUES
-(1, 'Skander', 'TRABELSI', 'skander.trabelsi@esprit.tn', '$2y$10$aF1BWnPxCOSr0UDvoT5wauafcLKigMqZyJfPJgjc/gz8gEzhnTp4K', '93524523', 'assets/uploads/profils/87b6e216f4c79ef9429a3fcf46778b25.jpg', 'admin', 'actif', '2026-11-24 14:34:32', '2026-11-30 23:34:12', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(2, 'Louay', 'CHOKKI', 'louay.chokki@esprit.tn', '$2y$10$XVgMmeUQmXTW5JF3X17/3OY./CuXZqAvMOi2YsBzDFJ8JnPXtiP96', '25000111', 'assets/uploads/default-avatar.svg', 'admin', 'actif', '2026-11-24 14:35:22', '2026-11-28 21:20:29', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(3, 'Nour', 'AZZABI', 'nour.azzabi@esprit.tn', '$2y$10$8fdlejevQmZD42M5WjtBh.hqA3WE2t18.H6xUHtCyJxSBfUTfvAFi', '52111000', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-11-24 14:37:56', '2026-11-30 23:55:34', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
+(1, 'Skander', 'TRABELSI', 'skander.trabelsi@esprit.tn', '$2y$10$aF1BWnPxCOSr0UDvoT5wauafcLKigMqZyJfPJgjc/gz8gEzhnTp4K', '93524523', 'assets/uploads/profils/87b6e216f4c79ef9429a3fcf46778b25.jpg', 'admin', 'actif', '2026-11-24 14:34:32', '2026-12-06 16:50:52', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
+(2, 'Louay', 'CHOKKI', 'louay.chokki@esprit.tn', '$2y$10$XVgMmeUQmXTW5JF3X17/3OY./CuXZqAvMOi2YsBzDFJ8JnPXtiP96', '25000111', 'assets/uploads/default-avatar.svg', 'admin', 'actif', '2026-11-24 14:35:22', '2026-12-06 17:10:01', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
+(3, 'Nour', 'AZZABI', 'nour.azzabi@esprit.tn', '$2y$10$8fdlejevQmZD42M5WjtBh.hqA3WE2t18.H6xUHtCyJxSBfUTfvAFi', '52111000', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-11-24 14:37:56', '2026-12-06 17:10:18', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
 (4, 'Abed El Malek', 'TRABELSI', 'trabelsi.malek@esprit.tn', '$2y$10$93iVOUY5MVhB49YxN52RueAHBoakhJobDsp3znAIvrmK7X2WIxEvy', '58000111', 'assets/uploads/default-avatar.svg', 'medecin', 'en_attente', '2026-11-22 14:41:21', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(5, 'Rimess', 'BenROMDHANE', 'rimes.benromdhane@esprit.tn', '$2y$10$Hi9crxmqPlZyzn85KNkJwuH74Pejs7uklxJF1zm7jRdkEry18s1eS', '98010101', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-11-24 14:42:45', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
+(5, 'Rimess', 'BenROMDHANE', 'rimes.benromdhane@esprit.tn', '$2y$10$Hi9crxmqPlZyzn85KNkJwuH74Pejs7uklxJF1zm7jRdkEry18s1eS', '98010101', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-11-24 14:42:45', '2026-12-06 17:23:22', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
 (6, 'Bechir', 'BRAHMI', 'bechir.brahmi@esprit.tn', '$2y$10$KjB8AJ8hVeoPRViIBBWAdusRhjL32prvcVZ4tFyWAYqye7YTkrfgy', '92030405', 'assets/uploads/default-avatar.svg', 'patient', 'suspendu', '2026-11-24 14:44:01', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
 (7, 'validation1', 'validation 1', 'valid1@esprit.tn', '$2y$10$tWpJC9z2cyez7SJkjyp3L.CO2.GCL67dd7UZbEZUjDXwIjiAKx0QS', '93524523', 'assets/uploads/profils/4f50d29f5167dbf46f679e2093fe616a.jpg', 'patient', 'actif', '2026-11-24 15:39:56', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
 (8, 'validation', 'medecin', 'validmed@esprit.tn', '$2y$10$jsYdajlL240L5.fyjmNP.u10o5oWw4.jT71Dn7pzV1QhCrS/mzC6C', '92345678', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-11-24 15:46:04', '2026-11-28 21:22:58', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(9, 'Skander', 'Med', 'skantrabelsi.tn@gmail.com', '$2y$10$efBfIxFUI22vNKi7kiDT/u6sroWsyGxPstjw5sfFUK.KEprZZ7.OG', '59523524', 'assets/uploads/profils/f45297445fc9a98914d3cc948fff4dac.png', 'medecin', 'actif', '2026-11-26 22:05:06', '2026-11-28 22:18:53', NULL, NULL, NULL, NULL, 1, 1, 1, 'PHP5VMC3L2BC62CJYY5IWBL7W3NNJHYE', NULL, NULL),
+(9, 'Skander', 'Med', 'skantrabelsi.tn@gmail.com', '$2y$10$efBfIxFUI22vNKi7kiDT/u6sroWsyGxPstjw5sfFUK.KEprZZ7.OG', '59523524', 'assets/uploads/profils/f45297445fc9a98914d3cc948fff4dac.png', 'medecin', 'actif', '2026-11-26 22:05:06', '2026-12-06 17:35:26', NULL, NULL, NULL, NULL, 1, 1, 1, 'PHP5VMC3L2BC62CJYY5IWBL7W3NNJHYE', NULL, NULL),
 (10, 'test', 'horaire', 'testhor@gmail.com', '$2y$10$Jh9hk3HcEl8w6YJOndaJKe/bMZOska.8IbEaRFWpTcg39qBiKkS7m', '52365564', 'assets/uploads/default-avatar.svg', 'pharmacie', 'en_attente', '2026-11-28 14:53:13', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL);
 
 --
@@ -259,6 +455,43 @@ ALTER TABLE `categories_medicament`
   ADD UNIQUE KEY `uq_categorie_nom` (`nom`);
 
 --
+-- Index pour la table `consultations_en_ligne`
+--
+ALTER TABLE `consultations_en_ligne`
+  ADD PRIMARY KEY (`id_consultation`),
+  ADD UNIQUE KEY `id_rendez_vous` (`id_rendez_vous`);
+
+--
+-- Index pour la table `conversations`
+--
+ALTER TABLE `conversations`
+  ADD PRIMARY KEY (`id_conversation`),
+  ADD UNIQUE KEY `unique_conversation` (`id_patient`,`id_medecin`),
+  ADD KEY `fk_conversation_medecin` (`id_medecin`);
+
+--
+-- Index pour la table `documents`
+--
+ALTER TABLE `documents`
+  ADD PRIMARY KEY (`id_document`),
+  ADD KEY `fk_doc_rdv` (`id_rendez_vous`),
+  ADD KEY `fk_doc_user` (`id_utilisateur`);
+
+--
+-- Index pour la table `dossier`
+--
+ALTER TABLE `dossier`
+  ADD PRIMARY KEY (`id_dossier`),
+  ADD UNIQUE KEY `unique_dossier_utilisateur` (`id_utilisateur`);
+
+--
+-- Index pour la table `maladie`
+--
+ALTER TABLE `maladie`
+  ADD PRIMARY KEY (`id_maladie`),
+  ADD KEY `id_dossier` (`id_dossier`);
+
+--
 -- Index pour la table `medecins`
 --
 ALTER TABLE `medecins`
@@ -275,12 +508,36 @@ ALTER TABLE `medicaments`
   ADD KEY `fk_id_cat` (`id_categorie`);
 
 --
+-- Index pour la table `messages`
+--
+ALTER TABLE `messages`
+  ADD PRIMARY KEY (`id_message`),
+  ADD KEY `fk_message_conversation` (`id_conversation`),
+  ADD KEY `fk_message_expediteur` (`id_expediteur`);
+
+--
+-- Index pour la table `ordonnances`
+--
+ALTER TABLE `ordonnances`
+  ADD PRIMARY KEY (`id_ordonnance`),
+  ADD KEY `fk_ord_rdv` (`id_rendez_vous`);
+
+--
 -- Index pour la table `pharmacies`
 --
 ALTER TABLE `pharmacies`
   ADD PRIMARY KEY (`id_pharmacie`),
   ADD UNIQUE KEY `id_utilisateur` (`id_utilisateur`),
   ADD UNIQUE KEY `num_autorisation` (`num_autorisation`);
+
+--
+-- Index pour la table `rendez_vous`
+--
+ALTER TABLE `rendez_vous`
+  ADD PRIMARY KEY (`id_rendez_vous`),
+  ADD KEY `idx_date` (`date_rendez_vous`),
+  ADD KEY `fk_rdv_patient` (`id_patient`),
+  ADD KEY `fk_rdv_medecin` (`id_medecin`);
 
 --
 -- Index pour la table `reservations`
@@ -314,7 +571,7 @@ ALTER TABLE `utilisateurs`
 -- AUTO_INCREMENT pour la table `admin`
 --
 ALTER TABLE `admin`
-  MODIFY `id_admin` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id_admin` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT pour la table `categories_medicament`
@@ -323,10 +580,40 @@ ALTER TABLE `categories_medicament`
   MODIFY `id_categorie` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
+-- AUTO_INCREMENT pour la table `consultations_en_ligne`
+--
+ALTER TABLE `consultations_en_ligne`
+  MODIFY `id_consultation` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT pour la table `conversations`
+--
+ALTER TABLE `conversations`
+  MODIFY `id_conversation` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT pour la table `documents`
+--
+ALTER TABLE `documents`
+  MODIFY `id_document` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT pour la table `dossier`
+--
+ALTER TABLE `dossier`
+  MODIFY `id_dossier` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT pour la table `maladie`
+--
+ALTER TABLE `maladie`
+  MODIFY `id_maladie` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+
+--
 -- AUTO_INCREMENT pour la table `medecins`
 --
 ALTER TABLE `medecins`
-  MODIFY `id_medecin` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id_medecin` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=30;
 
 --
 -- AUTO_INCREMENT pour la table `medicaments`
@@ -335,10 +622,28 @@ ALTER TABLE `medicaments`
   MODIFY `id_medicament` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=59;
 
 --
+-- AUTO_INCREMENT pour la table `messages`
+--
+ALTER TABLE `messages`
+  MODIFY `id_message` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+
+--
+-- AUTO_INCREMENT pour la table `ordonnances`
+--
+ALTER TABLE `ordonnances`
+  MODIFY `id_ordonnance` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
 -- AUTO_INCREMENT pour la table `pharmacies`
 --
 ALTER TABLE `pharmacies`
   MODIFY `id_pharmacie` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT pour la table `rendez_vous`
+--
+ALTER TABLE `rendez_vous`
+  MODIFY `id_rendez_vous` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT pour la table `reservations`
@@ -350,7 +655,7 @@ ALTER TABLE `reservations`
 -- AUTO_INCREMENT pour la table `stocks`
 --
 ALTER TABLE `stocks`
-  MODIFY `id_stock` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id_stock` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT pour la table `utilisateurs`
@@ -369,6 +674,25 @@ ALTER TABLE `admin`
   ADD CONSTRAINT `fk_admin_user` FOREIGN KEY (`id_utilisateur`) REFERENCES `utilisateurs` (`id_utilisateur`) ON DELETE CASCADE;
 
 --
+-- Contraintes pour la table `conversations`
+--
+ALTER TABLE `conversations`
+  ADD CONSTRAINT `fk_conversation_medecin` FOREIGN KEY (`id_medecin`) REFERENCES `medecins` (`id_medecin`),
+  ADD CONSTRAINT `fk_conversation_patient` FOREIGN KEY (`id_patient`) REFERENCES `utilisateurs` (`id_utilisateur`);
+
+--
+-- Contraintes pour la table `dossier`
+--
+ALTER TABLE `dossier`
+  ADD CONSTRAINT `fk_dossier_utilisateur` FOREIGN KEY (`id_utilisateur`) REFERENCES `utilisateurs` (`id_utilisateur`) ON DELETE CASCADE;
+
+--
+-- Contraintes pour la table `maladie`
+--
+ALTER TABLE `maladie`
+  ADD CONSTRAINT `maladie_ibfk_1` FOREIGN KEY (`id_dossier`) REFERENCES `dossier` (`id_dossier`);
+
+--
 -- Contraintes pour la table `medecins`
 --
 ALTER TABLE `medecins`
@@ -379,6 +703,13 @@ ALTER TABLE `medecins`
 --
 ALTER TABLE `medicaments`
   ADD CONSTRAINT `fk_id_cat` FOREIGN KEY (`id_categorie`) REFERENCES `categories_medicament` (`id_categorie`) ON UPDATE CASCADE;
+
+--
+-- Contraintes pour la table `messages`
+--
+ALTER TABLE `messages`
+  ADD CONSTRAINT `fk_message_conversation` FOREIGN KEY (`id_conversation`) REFERENCES `conversations` (`id_conversation`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_message_expediteur` FOREIGN KEY (`id_expediteur`) REFERENCES `utilisateurs` (`id_utilisateur`);
 
 --
 -- Contraintes pour la table `pharmacies`
