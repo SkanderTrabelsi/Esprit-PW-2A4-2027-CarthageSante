@@ -57,10 +57,11 @@ $statuts = [
     'annule' => ['Annulé', 'danger'],
     'termine' => ['Terminé', 'secondary']
 ];
+// nom + couleurs de chaque niveau d'urgence : [texte, couleur du texte, fond, bordure]
 $urgences = [
-    'faible' => ['Faible', 'success'],
-    'moyen' => ['Moyen', 'warning'],
-    'eleve' => ['Élevé', 'danger']
+    'faible' => ['Faible', '#104840', '#E3F1EC', '#A9D1C5'],
+    'moyen'  => ['Moyen',  '#8A5A1F', '#F7EBD9', '#E2C396'],
+    'eleve'  => ['Élevé',  '#A32A1C', '#F8E0DB', '#E8A89E']
 ];
 ?>
 
@@ -143,7 +144,7 @@ $urgences = [
                                                 <small class="text-muted">(<?= htmlspecialchars($r['specialite'], ENT_QUOTES, 'UTF-8') ?>)</small>
                                             </td>
                                             <td><?= $r['type_rendez_vous'] === 'en_ligne' ? 'En ligne' : 'Cabinet' ?></td>
-                                            <td><span class="badge text-bg-<?= $urgences[$r['niveau_urgence']][1] ?>"><?= $urgences[$r['niveau_urgence']][0] ?></span></td>
+                                            <td><span class="badge rounded-pill" style="color: <?= $urgences[$r['niveau_urgence']][1] ?>; background: <?= $urgences[$r['niveau_urgence']][2] ?>; border: 1px solid <?= $urgences[$r['niveau_urgence']][3] ?>; font-weight: 600; padding: .45em 1em;"><?= $urgences[$r['niveau_urgence']][0] ?></span></td>
                                             <td class="text-end">
 
                                                 <!-- Modifier : seulement si en attente -->
@@ -165,14 +166,16 @@ $urgences = [
                                                 <?php } ?>
                                                                                                  <!-- Documents : pour tout rdv non annule -->
                                                 <?php if ($r['statut'] !== 'annule') { ?>
-                                                    <a href="documents.php?id_rdv=<?= $r['id_rendez_vous'] ?>" class="btn btn-sm btn-outline-secondary" title="Documents">
-                                                        <i class="bi bi-folder2-open"></i> Documents
+                                                    <a href="documents.php?id_rdv=<?= $r['id_rendez_vous'] ?>"class="btn btn-sm btn-carthage-outline" title="Documents">
+                                                         <i class="bi bi-folder2-open"></i> Documents
+                                                        <span class="badge rounded-pill <?= (int) $r['nb_documents'] > 0 ? 'bg-success' : 'bg-secondary' ?>"
+                                                            title="<?= (int) $r['nb_documents'] > 0 ? 'Documents déposés' : 'Aucun document' ?>"><?= (int) $r['nb_documents'] ?></span>
                                                     </a>
                                                 <?php } ?>
 
                                                 <!-- Consultation en ligne : lien du medecin, visible si le rdv est confirme -->
                                                 <?php if ($r['type_rendez_vous'] === 'en_ligne' && $r['statut'] === 'confirme' && !empty($r['lien_reunion'])) { ?>
-                                                    <a href="<?= htmlspecialchars($r['lien_reunion'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" class="btn btn-sm btn-success">
+                                                    <a href="<?= htmlspecialchars($r['lien_reunion'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" class="btn btn-sm btn-carthage">
                                                         <i class="bi bi-camera-video"></i> Rejoindre
                                                         <?php if (!empty($r['heure_debut'])) { ?>(<?= substr($r['heure_debut'], 0, 5) ?>)<?php } ?>
                                                     </a>

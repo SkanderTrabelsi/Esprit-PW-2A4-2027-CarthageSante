@@ -6426,6 +6426,33 @@ zednehom a7na
   color: #ffffff;
   transform: translateY(-2px);
 }
+/* ===== Niveau d'urgence : texte colore + fond clair (degrade faible -> eleve) ===== */
+.badge.urg-faible, .badge.text-bg-faible,
+.badge.urg-moyen, .badge.text-bg-moyen,
+.badge.urg-eleve, .badge.text-bg-eleve {
+  border-radius: 50px;
+  font-weight: 600;
+  padding: 0.45em 1em;
+  font-size: 0.8rem;
+}
+/* faible : vert du template */
+.badge.urg-faible {
+  background: #E3F1EC !important;
+  color: #104840 !important;
+  border: 1px solid #A9D1C5;
+}
+/* moyen : or du template */
+.badge.urg-moyen {
+  background: #F7EBD9 !important;
+  color: #8A5A1F !important;
+  border: 1px solid #E2C396;
+}
+/* eleve : rouge brique */
+.badge.urg-eleve {
+  background: #F8E0DB !important;
+  color: #A32A1C !important;
+  border: 1px solid #E8A89E;
+}
 /* Rendez-vous manque (en attente et date passee) : ligne barree et grisee, sauf la colonne Actions */
 .rdv-rate td:not(:last-child) {
   text-decoration: line-through;
