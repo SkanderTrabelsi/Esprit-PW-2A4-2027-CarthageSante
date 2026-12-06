@@ -581,7 +581,7 @@ class utilisateurC{
                     $horaires
                 );
                 (new pharmacieC())->addPharmacie($p);
-                       }elseif ($role === 'admin') {
+            }elseif ($role === 'admin') {
                 $m = new admin(
                     $id,
                     $niveau_acces
@@ -589,7 +589,7 @@ class utilisateurC{
                 (new adminC())->addAdmin($m);
             }
 
-            // Création automatique du dossier médical du patient
+            // Création automatique du dossier médical du patient LOUAY
             if ($role === 'patient') {
                 $reqDossier = $db->prepare("
                     INSERT INTO dossier (id_utilisateur, date_creation)
@@ -669,7 +669,6 @@ class utilisateurC{
 
         //creation session
         $this->ouvrirSession($user);
-
         //si btn souvenir de moi : creation cookie
         if (isset($post['souvenir'])) {
             $this->creerSouvenir((int) $user['id_utilisateur']);
