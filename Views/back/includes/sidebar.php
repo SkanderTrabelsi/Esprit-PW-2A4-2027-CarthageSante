@@ -78,11 +78,41 @@ function navActive($page, $currentPage) {
             </li>
           </ul>
         </li>
-        <!--begin: rendez-vous-->
-       <li class="nav-item">
-       <a href="liste_rdv.php" class="nav-link">
-       <i class="nav-icon bi bi-calendar-check"></i>
-       <p>Rendez-vous</p>
+                <!--begin: rendez-vous (groupe : rdv, consultations, documents, ordonnances)-->
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <i class="nav-icon bi bi-calendar-check"></i>
+            <p>Rendez-vous
+              <i class="nav-arrow bi bi-chevron-right"></i>
+            </p>
+          </a>
+          <ul class="nav nav-treeview">
+            <li class="nav-item">
+              <a href="liste_rdv.php" class="nav-link">
+                <i class="nav-icon bi bi-circle"></i>
+                <p>Liste des rendez-vous</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="liste_consultations.php" class="nav-link">
+                <i class="nav-icon bi bi-circle"></i>
+                <p>Liste des consultations</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="liste_documents.php" class="nav-link">
+                <i class="nav-icon bi bi-circle"></i>
+                <p>Liste des documents</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="liste_ordonnances.php" class="nav-link">
+                <i class="nav-icon bi bi-circle"></i>
+                <p>Liste des ordonnances</p>
+              </a>
+            </li>
+          </ul>
+        </li>
   </a>
 </li>
         <!--begin: med et cat-->
