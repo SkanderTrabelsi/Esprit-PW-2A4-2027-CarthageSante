@@ -27,15 +27,21 @@ class config
         return self::$pdo;
     }
 
-    // ne5tho el valeur du GOOGLE_CLIENT_ID
-    public static function env($cle){
-        $env = @parse_ini_file(__DIR__ . '/.env');
-        // si la cle existe on renvoie sa valeur, sinon texte vide
-        if (isset($env[$cle])) {
-            return $env[$cle];
-        } else {
-            return '';
-        }
+// ne5tho el valeur du GOOGLE_CLIENT_ID
+public static function env($cle){
+    $fichier = __DIR__ . '/.env';
+
+    if (!file_exists($fichier)) {
+        return '';
     }
+
+    $env = @parse_ini_file($fichier);
+
+    if (isset($env[$cle])) {
+        return $env[$cle];
+    } else {
+        return '';
+    }
+}
 }
 ?>

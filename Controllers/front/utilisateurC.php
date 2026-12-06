@@ -23,9 +23,9 @@ class utilisateurC{
     public function addUtilisateur($u){
         $db = config::getConnexion();
         try{
-            $req = $db->prepare("INSERT INTO utilisateurs 
-            (nom, prenom, email, mot_de_passe_hash, telephone, photo_profil_url, role, statut)
-            VALUES(:n,:p,:e,:m,:t,:i,:r,:s)" );
+            $req = $db->prepare("INSERT INTO utilisateurs
+            (nom, prenom, email, mot_de_passe_hash, telephone, photo_profil_url, role, statut, date_creation)
+            VALUES(:n,:p,:e,:m,:t,:i,:r,:s,DEFAULT)");
             $req->execute([
                 ":n" => $u->nom,
                 ":p" => $u->prenom,
@@ -187,7 +187,7 @@ class utilisateurC{
             (new mailC())->envoyer($user['email'], "Mise à jour du statut de votre compte - Carthage Santé", $contenu);
         }catch(Exception $e){
             die("Error: ".$e->getMessage());
-        } 
+        }
 
     }
 
@@ -225,7 +225,7 @@ class utilisateurC{
         if (!empty($erreurs)) {
             return $erreurs;
         }
-        //verification mot de passe act shih wala le 
+        //verification mot de passe act shih wala le
         $user = $this->affUtilisateur($id);
         if (!password_verify($mdpActuel, $user['mot_de_passe_hash'])){
             $erreurs[] = "Le mot de passe actuel est incorrect.";
@@ -237,7 +237,7 @@ class utilisateurC{
             return $erreurs;
         }
 
-        //nabathou lel base 
+        //nabathou lel base
         $db = config::getConnexion();
         try {
             $req = $db->prepare("UPDATE utilisateurs SET mot_de_passe_hash = :m WHERE id_utilisateur = :id");
@@ -271,7 +271,7 @@ class utilisateurC{
             $db = config::getConnexion();
             try{
                 //nsajlo el hash mta token w expiration ba3d 1 heure
-                $req = $db->prepare("UPDATE utilisateurs 
+                $req = $db->prepare("UPDATE utilisateurs
                     SET token_reset = :t, reset_expiration = DATE_ADD(NOW(), INTERVAL 1 HOUR)
                     WHERE id_utilisateur = :id");
                 $req->execute([
@@ -298,7 +298,7 @@ class utilisateurC{
         $db = config::getConnexion();
         try{
             //token s7i7 w mazel ma expirech
-            $req = $db->prepare("SELECT * FROM utilisateurs 
+            $req = $db->prepare("SELECT * FROM utilisateurs
                 WHERE token_reset = :t AND reset_expiration > NOW()");
             $req->execute([
                 ":t" => hash('sha256', (string) $token)
@@ -337,7 +337,7 @@ class utilisateurC{
         $db = config::getConnexion();
         try{
             //nbadlou el mdp w nfas5ou token reset w token souvenir
-            $req = $db->prepare("UPDATE utilisateurs 
+            $req = $db->prepare("UPDATE utilisateurs
                 SET mot_de_passe_hash = :m, token_reset = NULL, reset_expiration = NULL,
                     token_souvenir = NULL, token_expiration = NULL
                 WHERE id_utilisateur = :id");
@@ -628,7 +628,7 @@ class utilisateurC{
 
     public function connexion(array $post): array{
         $erreurs = [];
-
+        unset($_SESSION['email_google']);   // on efface l'ancien email memorise
         $email = trim($post['email'] ?? '');
         $password = (string) ($post['password'] ?? '');
 
@@ -645,7 +645,13 @@ class utilisateurC{
         }
 
         $user = $this->affutilisateurmail($email);
-        if(!$user || !password_verify($password, $user['mot_de_passe_hash']) ){
+        if(!$user){
+            // aucun compte avec cet email
+            $_SESSION['email_google'] = $email;   // pour pre-remplir l'inscription
+            $erreurs[] = "Il n'y a pas de compte lie a l'email " . $email . ".";
+            return $erreurs;
+        }
+        if(!password_verify($password, $user['mot_de_passe_hash'])){
             $erreurs[] = "Email ou mot de passe incorrect.";
             return $erreurs;
         }
@@ -666,10 +672,12 @@ class utilisateurC{
             $_SESSION['a2f_essais'] = 0;
             return [];
         }
+
         //creation session
         $this->ouvrirSession($user);
-        //si btn souvenir de moi : creation cokkie
-        if (isset($_POST['souvenir'])) {
+
+        //si btn souvenir de moi : creation cookie
+        if (isset($post['souvenir'])) {
             $this->creerSouvenir((int) $user['id_utilisateur']);
         }
 
@@ -693,13 +701,14 @@ class utilisateurC{
         $this->updateDerniereConnexion((int) $user['id_utilisateur']);
     }
 
+
     public function deconnexion(){
-        //ken andou session avec souvenir: nfaskhou le cokkie 
+        //ken andou session avec souvenir: nfaskhou le cokkie
         if (isset($_SESSION['id_utilisateur'])) {
             $this->oublierSouvenir((int) $_SESSION['id_utilisateur']);
         }
         $_SESSION = [];
-        // nfas5ou el cookie PHPSESSID 
+        // nfas5ou el cookie PHPSESSID
         if (ini_get('session.use_cookies')) {
             $p = session_get_cookie_params();
             setcookie(session_name(), '', time() - 42000,
@@ -724,7 +733,7 @@ class utilisateurC{
         $token = bin2hex(random_bytes(32));
         $db = config::getConnexion();
         try{
-            $req = $db->prepare("UPDATE utilisateurs 
+            $req = $db->prepare("UPDATE utilisateurs
                 SET token_souvenir = :t, token_expiration = DATE_ADD(NOW(), INTERVAL 30 DAY)
                 WHERE id_utilisateur = :id");
             $req->execute([
@@ -745,7 +754,7 @@ class utilisateurC{
     private function oublierSouvenir($id){
         $db = config::getConnexion();
         try{
-            $req = $db->prepare("UPDATE utilisateurs 
+            $req = $db->prepare("UPDATE utilisateurs
                 SET token_souvenir = NULL, token_expiration = NULL
                 WHERE id_utilisateur = :id");
             $req->execute([":id" => $id]);
@@ -774,7 +783,7 @@ class utilisateurC{
         }
     }
 
-    //pour le btn google 
+    //pour le btn google
     public function connexionGoogle(array $post, $inscription = false): array{
         $erreurs = [];
 

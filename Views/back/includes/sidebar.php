@@ -78,29 +78,37 @@ function navActive($page, $currentPage) {
             </li>
           </ul>
         </li>
-        <!--begin: med et cat-->
-          <li class="nav-item">
-            <a href="#" class="nav-link">
-              <i class="bi bi-capsule" aria-hidden="true"></i>
-              <p> Pharmacie
-                <i class="nav-arrow bi bi-chevron-right"></i>
-              </p>
+<!--begin: med et cat-->
+<li class="nav-item">
+    <a href="#" class="nav-link">
+        <i class="bi bi-capsule" aria-hidden="true"></i>
+        <p>Pharmacie
+            <i class="nav-arrow bi bi-chevron-right"></i>
+        </p>
+    </a>
+    <ul class="nav nav-treeview">
+        <li class="nav-item">
+            <a href="liste_med.php" class="nav-link active">
+                <i class="nav-icon bi bi-circle"></i>
+                <p>Liste des medicaments</p>
             </a>
-            <ul class="nav nav-treeview">
-              <li class="nav-item">
-                <a href="liste_med.php" class="nav-link active">
-                  <i class="nav-icon bi bi-circle"></i>
-                  <p>Liste des medicaments</p>
-                </a>
-              </li>
-              <li class="nav-item">
-                <a href="liste_cat_med.php" class="nav-link">
-                  <i class="nav-icon bi bi-circle"></i>
-                  <p>Liste des categories</p>
-                </a>
-              </li>
-            </ul>
-          </li>
+        </li>
+        <li class="nav-item">
+            <a href="liste_cat_med.php" class="nav-link">
+                <i class="nav-icon bi bi-circle"></i>
+                <p>Liste des categories</p>
+            </a>
+        </li>
+    </ul>
+</li>
+
+<!--begin: rendez-vous-->
+<li class="nav-item">
+    <a href="liste_rdv.php" class="nav-link">
+        <i class="nav-icon bi bi-calendar-check"></i>
+        <p>Rendez-vous</p>
+    </a>
+</li>
       <!--end::Sidebar Menu-->
     </nav>
   </div>

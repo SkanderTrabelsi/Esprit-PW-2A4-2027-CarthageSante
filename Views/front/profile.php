@@ -80,31 +80,41 @@ if (($_POST['form_type'] ?? '') === 'dossier') {
         $frequence = trim($_POST['frequence_cardiaque'] ?? '');
 
         // Vérification des valeurs numériques
-        if ($poids !== '' && !is_numeric($poids)) {
-            $erreurs[] = "Le poids doit être un nombre.";
-        }
+// Vérification du poids
+if ($poids !== '' && (!is_numeric($poids) || (float)$poids <= 0)) {
+    $erreurs[] = "Le poids doit être un nombre positif.";
+}
 
-        if ($taille !== '' && !is_numeric($taille)) {
-            $erreurs[] = "La taille doit être un nombre.";
-        }
+// Vérification de la taille
+if ($taille !== '' && (!is_numeric($taille) || (float)$taille <= 0)) {
+    $erreurs[] = "La taille doit être un nombre positif.";
+}
 
-        if ($glycelie !== '' && !is_numeric($glycelie)) {
-            $erreurs[] = "La glycémie doit être un nombre.";
-        }
+// Vérification de la glycémie
+if ($glycelie !== '' && (!is_numeric($glycelie) || (float)$glycelie <= 0)) {
+    $erreurs[] = "La glycémie doit être un nombre positif.";
+}
 
-        if ($frequence !== '' &&
-            filter_var($frequence, FILTER_VALIDATE_INT) === false) {
-            $erreurs[] = "La fréquence cardiaque doit être un entier.";
-        }
+// Vérification de la fréquence cardiaque
+if ($frequence !== '' &&
+    (filter_var($frequence, FILTER_VALIDATE_INT) === false || (int)$frequence <= 0)) {
+    $erreurs[] = "La fréquence cardiaque doit être un entier positif.";
+}
 
-        $groupesAutorises = [
-            '', 'A+', 'A-', 'B+', 'B-',
-            'AB+', 'AB-', 'O+', 'O-'
-        ];
+// Vérification de la tension artérielle
+if ($tension !== '' && !preg_match('/^[0-9]{1,3}\s*\/\s*[0-9]{1,3}$/', $tension)) {
+    $erreurs[] = "La tension artérielle doit respecter le format 12/8.";
+}
 
-        if (!in_array($groupe, $groupesAutorises, true)) {
-            $erreurs[] = "Groupe sanguin invalide.";
-        }
+// Vérification du groupe sanguin
+$groupesAutorises = [
+    '', 'A+', 'A-', 'B+', 'B-',
+    'AB+', 'AB-', 'O+', 'O-'
+];
+
+if (!in_array($groupe, $groupesAutorises, true)) {
+    $erreurs[] = "Groupe sanguin invalide.";
+}
 
         // Enregistrement si aucune erreur
         if (empty($erreurs)) {
@@ -666,13 +676,13 @@ if (($_POST['form_type'] ?? '') === 'supprimer_maladie') {
 
                     <div class="col-md-6">
                         <label class="form-label">Poids (kg)</label>
-                        <input type="number" step="0.01" min="0" class="form-control"
+                        <input type="text" step="0.01" min="0" class="form-control"
                             name="poids" value="<?= htmlspecialchars($dossier['poids'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Taille (cm)</label>
-                        <input type="number" step="0.01" min="0" class="form-control"
+                        <input type="text" step="0.01" min="0" class="form-control"
                             name="taille" value="<?= htmlspecialchars($dossier['taille'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                     </div>
 
@@ -685,13 +695,13 @@ if (($_POST['form_type'] ?? '') === 'supprimer_maladie') {
 
                     <div class="col-md-6">
                         <label class="form-label">Glycémie</label>
-                        <input type="number" step="0.01" min="0" class="form-control"
+                        <input type="text" step="0.01" min="0" class="form-control"
                             name="glycelie" value="<?= htmlspecialchars($dossier['glycelie'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Fréquence cardiaque (bpm)</label>
-                        <input type="number" min="0" class="form-control"
+                        <input type="text" min="0" class="form-control"
                             name="frequence_cardiaque"
                             value="<?= htmlspecialchars($dossier['frequence_cardiaque'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                     </div>
