@@ -19,7 +19,7 @@ if (!$doc || !$ctrl->accesRdv((int) $doc['id_rendez_vous'], (int) $_SESSION['id_
 }
 
 // 3) le fichier doit exister sur le disque
-$chemin = __DIR__ . '/../../uploads/documents/' . basename($doc['url_fichier']);
+$chemin = __DIR__ . '/../assets/uploads/documents/' . basename($doc['url_fichier']);
 if (!is_file($chemin)) {
     http_response_code(404);
     die('Fichier introuvable');

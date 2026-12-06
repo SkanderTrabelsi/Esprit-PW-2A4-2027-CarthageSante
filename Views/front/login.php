@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $erreurs = $utilisateurCtrl->connexionGoogle($_POST);
     }else{//connexion normal maghir google
       $erreurs = $utilisateurCtrl->connexion($_POST);
-    }    
+    }
     if (empty($erreurs)) {
       //si le compte google na pas de compte dans le site
       if (!empty($_SESSION['google_inscription'])) {
@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       }else{
         header('Location: index.php');
       }
-      exit;
+      exit; 
     }
 }
 ?>
@@ -153,6 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <?php require_once './includes/scripts.php'; ?>
   <script src="../assets/js/login.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+
 
 </body>
 

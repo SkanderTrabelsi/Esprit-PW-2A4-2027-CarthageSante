@@ -15,13 +15,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header("Location: completer-inscription.php");
             exit;
         }
-    } else {//inscription noraml maghir google
-        $erreurs = $utilisateurCtrl->inscription($_POST, $_FILES,false);
-        if (empty($erreurs)) {
-            header("Location: login.php?inscrit=1");
-            exit;
+    }else{//inscription noraml maghir google
+            $erreurs = $utilisateurCtrl->inscription($_POST, $_FILES,false);
+            if (empty($erreurs)) {
+                header("Location: login.php?inscrit=1");
+                exit;
+            }
         }
-    }
 }
 ?>
 

@@ -18,8 +18,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id_annuler'])) {
     $idAnnuler = (int) $_POST['id_annuler'];
     $rdv = $ctrl->affRdv($idAnnuler);
 
-    // securite : rdv a ce patient + annulation permise (24 h avant minimum)
-    if ($rdv && (int) $rdv['id_patient'] === (int) $_SESSION['id_utilisateur'] && $ctrl->peutAnnuler($rdv)) {
+    // Sécurité : vérifier que le rendez-vous appartient au patient
+    if (!$rdv || (int) $rdv['id_patient'] !== (int) $_SESSION['id_utilisateur']) {
+        header('Location: liste_rdv.php?msg=impossible');
+    } elseif ($ctrl->peutAnnuler($rdv)) {
         $ctrl->annulerRdv($idAnnuler);
         header('Location: liste_rdv.php?msg=annule');
     } else {
@@ -31,14 +33,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id_annuler'])) {
 // 3) READ : les rdv de ce patient
 $liste = $ctrl->listeRdvPatient((int) $_SESSION['id_utilisateur']);
 
-// 3b) METIER 8 : 4 groupes (confirmes, en attente, termines, annules)
+// 3b) METIER 8 : regrouper les rdv par statut
 $groupes = $ctrl->grouperParStatut($liste);
-$titres = ['confirme' => 'Confirmés', 'en_attente' => 'En attente', 'termine' => 'Terminés', 'annule' => 'Annulés'];
 
-$groupes = $ctrl->grouperParStatut($liste);   // 4 groupes : confirmes, en attente, termines, annules
-$titres = ['confirme' => 'Confirmés', 'en_attente' => 'En attente', 'termine' => 'Terminés', 'annule' => 'Annulés'];
-// 3) READ : les rdv de ce patient
-$liste = $ctrl->listeRdvPatient((int) $_SESSION['id_utilisateur']);
+$titres = [
+    'confirme' => 'Confirmés',
+    'en_attente' => 'En attente',
+    'termine' => 'Terminés',
+    'annule' => 'Annulés'
+];
 
 // 4) messages de confirmation (apres ajout / modif / annulation)
 $messages = [
@@ -166,7 +169,7 @@ $urgences = [
                                                 <?php } ?>
                                                                                                  <!-- Documents : pour tout rdv non annule -->
                                                 <?php if ($r['statut'] !== 'annule') { ?>
-                                                    <a href="documents.php?id_rdv=<?= $r['id_rendez_vous'] ?>"class="btn btn-sm btn-carthage-outline" title="Documents">
+                                                    <a href="documents.php?id_rdv=<?= $r['id_rendez_vous'] ?>" class="btn btn-sm btn-carthage-outline" title="Documents">
                                                          <i class="bi bi-folder2-open"></i> Documents
                                                         <span class="badge rounded-pill <?= (int) $r['nb_documents'] > 0 ? 'bg-success' : 'bg-secondary' ?>"
                                                             title="<?= (int) $r['nb_documents'] > 0 ? 'Documents déposés' : 'Aucun document' ?>"><?= (int) $r['nb_documents'] ?></span>
@@ -186,12 +189,12 @@ $urgences = [
                                 </tbody>
                             </table>
                         </div>
+
                     <?php } ?>
                 <?php } ?>
 
             </div>
         </section>
-
     </main>
 
     <?php require_once './includes/footer.php'; ?>

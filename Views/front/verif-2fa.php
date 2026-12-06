@@ -41,7 +41,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         unset($_SESSION['a2f_user_id'], $_SESSION['a2f_souvenir'], $_SESSION['a2f_debut'],
               $_SESSION['a2f_essais'], $_SESSION['a2f_login_email_envoye']);
         $uc->finaliserConnexion($id, $souvenir);
-        header('Location: ' . ($user['role'] === 'admin' ? '../back/index.php' : 'index.php'));
+        if($user['role'] === 'admin'){
+          header('Location: ../back/index.php');
+        }else if($user['role'] === 'medecin'){
+          header('Location: espace_medecin.php');
+        }else if($user['role'] === 'pharmacie'){
+          header('Location: espace_pharmacie.php');
+        }else{
+          header('Location: index.php');
+        }
         exit;
     }
     //code faux : 5 essais maximum
@@ -49,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($_SESSION['a2f_essais'] >= 5) {
         unset($_SESSION['a2f_user_id'], $_SESSION['a2f_souvenir'], $_SESSION['a2f_debut'],
               $_SESSION['a2f_essais'], $_SESSION['a2f_login_email_envoye']);
-        header('Location: login.php');
+        header('Location: login.php');  
         exit;
     }
     $erreurs[] = "Code incorrect ou expiré.";

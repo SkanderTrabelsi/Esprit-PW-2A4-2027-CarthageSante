@@ -168,7 +168,7 @@ class documentC{
     // Renvoie le chemin a stocker en base, ou false si le deplacement echoue
     public function enregistrerFichier(array $fichier){
         $mime = (new finfo(FILEINFO_MIME_TYPE))->file($fichier['tmp_name']);
-        $dossier = __DIR__ . '/../../uploads/documents/';
+        $dossier = __DIR__ . '/../../Views/assets/uploads/documents/';
 
         // on cree le dossier + un .htaccess qui interdit l'acces direct (donnees de sante)
         if (!is_dir($dossier)) {
@@ -183,12 +183,12 @@ class documentC{
         if (!move_uploaded_file($fichier['tmp_name'], $dossier . $nom)) {
             return false;
         }
-        return 'uploads/documents/' . $nom;
+        return '../../Views/assets/uploads/documents/' . $nom;
     }
 
     // ---------- Supprime un fichier du disque ----------
     public function supprimerFichier($url){
-        $chemin = __DIR__ . '/../../uploads/documents/' . basename($url);   // basename = securite
+        $chemin = __DIR__ . '/../../Views/assets/uploads/documents/' . basename($url);   // basename = securite
         if (is_file($chemin)) {
             unlink($chemin);
         }

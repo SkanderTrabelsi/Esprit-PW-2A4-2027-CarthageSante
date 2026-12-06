@@ -6,7 +6,7 @@ class document{
     private int $id_rendez_vous;                // le rdv auquel appartient le document
     private int $id_utilisateur;                // celui qui depose le fichier (patient ou medecin)
     private string $type_document;              // analyse | radio | photo | compte_rendu | autre
-    private string $url_fichier;                // ex : uploads/documents/doc_ab12cd34.pdf
+    private string $url_fichier;                // ex : Views/assets/uploads/documentsdoc_ab12cd34.pdf
 
     public function __construct(int $id_rendez_vous, int $id_utilisateur, string $type_document, string $url_fichier){
         $this->id_rendez_vous = $id_rendez_vous;
