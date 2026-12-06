@@ -26,6 +26,20 @@ class categorieC{
         }   
     }
 
+    //combien de medicaments utilisent cette categorie
+    public function nbMedicaments($id){
+        $db = config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT COUNT(*) FROM medicaments WHERE id_categorie = :idc");
+            $req->execute([
+                ":idc" => $id
+            ]);
+            return (int) $req->fetchColumn();
+        }catch(Exception $e){
+            die("Erreur: ".$e->getMessage());
+        }
+    }
+
     public function addCategorie($c){
         $db = config::getConnexion();
         try{
@@ -72,6 +86,11 @@ class categorieC{
             $erreurs[] = "La description est obligatoire.";
         }
 
+        //le nom existe deja
+        if($nom !== "" && $this->nomcategorieexiste($nom) !== false){
+            $erreurs[] = "Cette categorie existe deja.";
+        }
+
         // nkoso script w nraj3o tableau err
         if (!empty($erreurs)) {
             return $erreurs;
@@ -87,6 +106,7 @@ class categorieC{
                 ":n" => $nom,
                 ":d" => $des
             ]);
+            return [];
         }catch(Exception $e){
             die("Erreur: ".$e->getMessage());
         } 
@@ -110,6 +130,12 @@ class categorieC{
             $erreurs[] = "La description est obligatoire.";
         }
 
+        //le nom est deja utilise par categorie okhra
+        $existe = $this->nomcategorieexiste($nom);
+        if($nom !== "" && $existe !== false && (int) $existe['id_categorie'] !== (int) $id){
+            $erreurs[] = "Une autre categorie porte deja ce nom.";
+        }
+
         // nkoso script w nraj3o tableau err
         if (!empty($erreurs)) {
             return $erreurs;
@@ -126,19 +152,28 @@ class categorieC{
                 ":n" => $nom,
                 ":d" => $des
             ]);
+            return [];
         }catch (Exception $e) {
             die("Error: " . $e->getMessage());
         }
     }
     
     public function supprimerCat($id){
+        $erreurs = [];
+        $nbm = $this->nbMedicaments($id);
+        if($nbm > 0){
+            $erreurs[] = "Impossible : cette categorie est utilisee par " . $nbm . " medicament(s).";
+            return $erreurs;
+        }
+
         $db = config::getConnexion();
         try {
             $req = $db->prepare("DELETE FROM categories_medicament
             WHERE id_categorie = :idc");
             $req->execute([
-                "idc" => $id
+                ":idc" => $id
             ]);
+            return [];
         }catch (Exception $e) {
             die("Error: " . $e->getMessage());
         }

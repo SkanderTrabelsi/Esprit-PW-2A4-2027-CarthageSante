@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../db.php';
 require_once __DIR__ . '/../../Models/medicament.php';
+require_once __DIR__ . '/reservationC.php';
 
 class medicamentC{
     public function listeMedicament(){ 
@@ -72,7 +73,17 @@ class medicamentC{
             $erreurs[] = "La poso est obligatoire pour que l'ia lutilise.";
         }
 
-        // nkoso script w nraj3o tableau err
+        //la categorie lezem tkoun mawjouda
+        if($cat === "" || !ctype_digit($cat) || (new categorieC())->affCategorie($cat) === false){
+            $erreurs[] = "La categorie est obligatoire et dois exister.";
+        }
+
+        //le nom existe deja ?
+        if($nom !== "" && $this->nommedicamentexiste($nom) !== false){
+            $erreurs[] = "Ce medicament existe deja.";
+        }
+
+        // nkoso script w nraj3o tableau err 
         if (!empty($erreurs)) {
             return $erreurs;
         }
@@ -93,6 +104,7 @@ class medicamentC{
         }catch(Exception $e){
             die("Erreur: ".$e->getMessage());
         } 
+        return [];
     }
 
     public function modifierMed(array $post){
@@ -112,11 +124,17 @@ class medicamentC{
         }
         
         if($des === ""){
-            $erreurs[] = "La categorie est obligatoire.";
+            $erreurs[] = "La description est obligatoire.";
         }
 
         if($poso === ""){ 
             $erreurs[] = "La poso est obligatoire pour que l'ia lutilise.";
+        }
+
+        //le nom mestamel men med ekher deja w mahouch nafsou
+        $existe = $this->nommedicamentexiste($nom);
+        if($nom !== "" && $existe !== false && (int)$existe['id_medicament'] !== (int)$id){
+            $erreurs[] = "Un autre medicament porte deja ce nom.";
         }
 
         // nkoso script w nraj3o tableau err
@@ -140,16 +158,47 @@ class medicamentC{
         }catch (Exception $e) {
             die("Error: " . $e->getMessage());
         }
+        return [];
     }
-    
+
+    //combien de pharmacies ont ce medicament en stock
+    public function nbPharmacies($id){
+        $db = config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT COUNT(*) FROM stocks WHERE id_medicament = :idm");
+            $req->execute([
+                ":idm" => $id
+            ]);
+            return (int) $req->fetchColumn();
+        }catch(Exception $e){
+            die("Erreur: ".$e->getMessage());
+        }
+    }
+
     public function supprimerMed($id){
+        $erreurs = [];
+        $nbp = $this->nbPharmacies($id);
+        $nbr = (new reservationC())->nbReservationsMedicament($id); 
+        if($nbp > 0){
+            $erreurs[] = "Impossible : ce medicament est en stock dans " . $nbp . " pharmacie(s).";
+        }
+        if($nbr > 0){
+            $erreurs[] = "Impossible : ce medicament a " . $nbr . " reservation(s).";
+        }
+
+        //nkoso mankamlouch
+        if (!empty($erreurs)) {
+            return $erreurs;
+        }
+
         $db = config::getConnexion();
         try {
             $req = $db->prepare("DELETE FROM medicaments
             WHERE id_medicament = :idm");
             $req->execute([
-                "idm" => $id
+                ":idm" => $id
             ]);
+            return [];
         }catch (Exception $e) {
             die("Error: " . $e->getMessage());
         }
