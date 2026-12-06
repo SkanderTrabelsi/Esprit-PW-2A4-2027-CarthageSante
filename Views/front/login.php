@@ -7,9 +7,8 @@ require_once '../../Controllers/front/utilisateurC.php';
 $erreurs = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $utilisateurCtrl = new utilisateurC();
-    // Effacer une ancienne inscription Google non terminée
+    //on efface une ancienne inscription google non terminee
     unset($_SESSION['google_inscription']);
-
     // Google renvoie le champ "credential"
     if (isset($_POST['credential'])) {
         // Connexion avec Google
