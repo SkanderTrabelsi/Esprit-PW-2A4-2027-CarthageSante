@@ -89,7 +89,7 @@ class stockC{
         //les champs et suprimer les espace du nom et cat
         $nom = trim($post['nom_medicament'] ?? '');
         $cat = trim($post['categorie'] ?? '');
-        $prix = trim($post['prix'] ?? '');
+        $prix = str_replace(",", ".", trim($post['prix'] ?? ''));
         $qut = trim($post['quantite'] ?? '');
         $des = trim($post['description'] ?? '');
         $descat = trim($post['description_categorie'] ?? '');
@@ -97,9 +97,15 @@ class stockC{
         //controle saisie 
         if($nom === ""){
             $erreurs[] = "Le nom est obligatoire.";
-        }if(!is_numeric($prix) || $prix <= 0){
+        }else if(mb_strlen($nom) > 150){
+            $erreurs[] = "Le nom ne doit pas depaser les 150 caractere.";
+        }
+        
+        if(!is_numeric($prix) || $prix <= 0){
             $erreurs[] = "Le prix dois etre superieur a 0.";
-        }if(!ctype_digit($qut)){
+        }
+        
+        if(!ctype_digit($qut)){
             $erreurs[] = "La quantite est obligatoire est supperieur a 0.";
         }
 
@@ -220,8 +226,8 @@ class stockC{
     public function modifierStock($id_pharmacie, array $post, array $files){
         $erreurs = [];
         //les champs
-        $id_s = $_POST['id_stock'];
-        $prix = trim($post['prix'] ?? '');
+        $id_s = $post['id_stock'] ?? 0;
+        $prix = str_replace(",", ".", trim($post['prix'] ?? ''));
         $qut = trim($post['quantite'] ?? '');
         $fichier = $files['image'] ?? null;
 
@@ -240,6 +246,10 @@ class stockC{
 
         //nekhdou el photo eli mahtouta tawa
         $stockActuel = $this->affStock($id_s,$id_pharmacie);
+        if($stockActuel === false){
+            $erreurs[] = "Ce médicament n'est pas dans votre stock.";
+            return $erreurs;
+        }
         $photo = $stockActuel['image'];
         $ext = '';
         $photoEnvoyee = ($fichier !== null && $fichier['error'] !== UPLOAD_ERR_NO_FILE);
@@ -268,12 +278,12 @@ class stockC{
         //nsajlo taswira
         if ($photoEnvoyee) {
             $nomFichier = bin2hex(random_bytes(16)) . '.' . $ext;
-            $dossier = __DIR__ . '/../../Views/assets/uploads/medicament/';
+            $dossier = __DIR__ . '/../../Views/assets/uploads/medicaments/';
             if (!move_uploaded_file($fichier['tmp_name'], $dossier . $nomFichier)) {
                 $erreurs[] = "Impossible d'enregistrer la photo.";
                 return $erreurs;
             }
-            $photo = 'assets/uploads/medicament/' . $nomFichier;
+            $photo = 'assets/uploads/medicaments/' . $nomFichier;
         }
 
         //nabathou lel base donne
@@ -291,7 +301,7 @@ class stockC{
             ]);
             //photo jdida tsajlet donc nfas5ou el 9dima
             if ($photoEnvoyee) {
-                $this->supprimerPhoto($photo);
+                $this->supprimerPhoto($stockActuel['image']);
             }
             return [];
         }catch (Exception $e) {
@@ -303,8 +313,8 @@ class stockC{
         $erreurs = [];
         $stock = $this->affStock($id_stock,$id_pharmacie);
         if($stock){
-            $statut = (new reservationC())->statutReservation($id_pharmacie,$stock['id_medicament']);
-            if($statut === 'en_attente' || $statut === 'confirmee'){
+            $nbstatut = (new reservationC())->nbReservationsActives($id_pharmacie,$stock['id_medicament']);
+            if($nbstatut > 0){
                 $erreurs[] = "Des reservation sont deja placer sur ce medicament annuler les avant de le suprimer.";
             }
         }else{

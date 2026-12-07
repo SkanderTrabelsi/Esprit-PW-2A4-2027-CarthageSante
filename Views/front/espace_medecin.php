@@ -75,8 +75,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                               <div class="profile-identity">
                                     <strong class="profile-name"><?php echo($_SESSION['prenom'] . ' ' . $_SESSION['nom']) ?></strong>
                                 </div>
-                                <div class="profile-nav nav nav-pills flex-column" id="profile-nav" role="tablist">
-                                    <!-- RIMESS LEHNE HOT LES MENU MTE3EK -->
+                               <div class="profile-nav nav nav-pills flex-column" id="profile-nav">
+                               <!-- lien vers les rendez-vous des patients (badge = rdv en attente) -->
+                               <a href="rdv_medecin.php" class="nav-link">
+                                     <i class="bi bi-calendar-check" aria-hidden="true"></i> Mes rendez-vous patients
+                                     <?php if ($nbAttente > 0): ?><span class="badge bg-danger rounded-pill ms-1"><?= $nbAttente ?></span><?php endif; ?>
+                                      </a>
                                 </div>
                             </div>
                         </div>

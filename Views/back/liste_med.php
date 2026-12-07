@@ -93,6 +93,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="app-content">
                     <!--begin::Container-->
                     <div class="container-fluid">
+                        <!--msg err et sucs-->
+                            <?php if (!empty($erreurs)): ?>
+                                <div class="alert alert-danger" role="alert">
+                                    <ul class="mb-0">
+                                        <?php foreach ($erreurs as $err): ?>
+                                            <li><?= htmlspecialchars((string) $err, ENT_QUOTES, 'UTF-8') ?></li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                </div>
+                            <?php endif; ?>
+                            <?php if (!empty($succes)): ?>
+                                <div class="alert alert-success" role="alert">
+                                    <?= htmlspecialchars((string) $succes, ENT_QUOTES, 'UTF-8') ?>
+                                </div>
+                            <?php endif; ?>
                         <!--begin::Row-->
                         <div class="row">
                             <div class="col-12">
@@ -175,10 +190,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                                                                     aria-label="Modifier"    
                                                                                     title="Modifier"                                                                
                                                                                     data-id="<?= $m['id_medicament'] ?>"
-                                                                                    data-nom="<?= $m['nom'] ?>" 
+                                                                                    data-nom="<?= htmlspecialchars($m['nom'], ENT_QUOTES, 'UTF-8') ?>" 
                                                                                     data-cat="<?= $m['id_categorie'] ?>"
-                                                                                    data-des="<?= $m['description'] ?>"
-                                                                                    data-poso="<?= $m['posologie'] ?>"
+                                                                                    data-des="<?= htmlspecialchars($m['description'], ENT_QUOTES, 'UTF-8') ?>"
+                                                                                    data-poso="<?= htmlspecialchars($m['posologie'], ENT_QUOTES, 'UTF-8') ?>"
                                                                                     >                                                                      
                                                                                     <i class="bi bi-pencil-square" aria-hidden="true"> </i>
                                                                                 </button>
@@ -188,7 +203,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                                                                     aria-label="Supprimer"    
                                                                                     title="Supprimer"                                                                
                                                                                     data-id="<?= $m['id_medicament'] ?>"
-                                                                                    data-nom="<?= $m['nom'] ?>" 
+                                                                                    data-nom="<?= htmlspecialchars($m['nom'], ENT_QUOTES, 'UTF-8') ?>" 
                                                                                     >                                                                      
                                                                                     <i class="bi bi-trash" aria-hidden="true"> </i>
                                                                                 </button>
@@ -247,7 +262,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             </p>
                             <div class="row gx-4 gy-3">
                                 <div class="col-md-6">
-                                    <label for="nom_medicament" class="form-label">Nom du médicament</label>
+                                    <label for="nom" class="form-label">Nom du médicament</label>
                                     <span></span>
                                     <div class="input-group">
                                         <input type="text" class="form-control" id="nom" name="nom_medicament"
@@ -380,6 +395,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
     <?php require_once './includes/scripts.php'; ?>
     <script src="../assets/js/liste_med et liste_cat.js"></script>
+    <!-- pour ouvrir le modal si ya erreur -->
+    <?php if (!empty($erreursAjout)): ?>
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        new bootstrap.Modal(document.getElementById('modalAjout')).show();
+    });
+    </script>
+    <?php endif; ?>
 </body>
 
 </html>

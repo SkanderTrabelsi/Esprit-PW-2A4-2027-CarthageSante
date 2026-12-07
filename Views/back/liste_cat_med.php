@@ -1,6 +1,6 @@
 <?php
-$pageTitle = "Liste des medicaments";
-$currentPage = "liste_med";
+$pageTitle = "Liste des categorie";
+$currentPage = "liste_cat_med";
 require_once '../../Controllers/front/includes/session.php';
 require_once '../../Controllers/front/medicamentC.php';
 require_once '../../Controllers/front/categorieC.php';
@@ -20,11 +20,11 @@ $erreurs = [];
 $erreursAjout = [];
 $succes = "";
 if (isset($_GET['ajout'])) {
-    $succes = "Le médicament a été ajouté.";
+    $succes = "La categorie a été ajouté.";
 } elseif (isset($_GET['modif'])) {
-    $succes = "Le médicament a été modifié.";
+    $succes = "La categorie a été modifié.";
 } elseif (isset($_GET['suppr'])) {
-    $succes = "Le médicament a été retiré.";
+    $succes = "La categorie a été retiré.";
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $formType = $_POST['form_type'] ?? '';
@@ -90,6 +90,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="app-content">
                     <!--begin::Container-->
                     <div class="container-fluid">
+                        <!--msg err et sucs-->
+                            <?php if (!empty($erreurs)): ?>
+                                <div class="alert alert-danger" role="alert">
+                                    <ul class="mb-0">
+                                        <?php foreach ($erreurs as $err): ?>
+                                            <li><?= htmlspecialchars((string) $err, ENT_QUOTES, 'UTF-8') ?></li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                </div>
+                            <?php endif; ?>
+                            <?php if (!empty($succes)): ?>
+                                <div class="alert alert-success" role="alert">
+                                    <?= htmlspecialchars((string) $succes, ENT_QUOTES, 'UTF-8') ?>
+                                </div>
+                            <?php endif; ?>
                         <!--begin::Row-->
                         <div class="row">
                             <div class="col-12">
@@ -156,8 +171,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                                                                     aria-label="Modifier"    
                                                                                     title="Modifier"                                                                
                                                                                     data-id="<?= $c['id_categorie'] ?>"
-                                                                                    data-nom="<?= $c['nom'] ?>"
-                                                                                    data-des="<?= $c['description'] ?>"
+                                                                                    data-nom="<?= htmlspecialchars($c['nom'], ENT_QUOTES, 'UTF-8') ?>" 
+                                                                                    data-des="<?= htmlspecialchars($c['description'], ENT_QUOTES, 'UTF-8') ?>"                                                                                    
                                                                                     >                                                                      
                                                                                     <i class="bi bi-pencil-square" aria-hidden="true"> </i>
                                                                                 </button>
@@ -167,7 +182,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                                                                     aria-label="Supprimer"    
                                                                                     title="Supprimer"                                                                
                                                                                     data-id="<?= $c['id_categorie'] ?>"
-                                                                                    data-nom="<?= $c['nom'] ?>" 
+                                                                                    data-nom="<?= htmlspecialchars($c['nom'], ENT_QUOTES, 'UTF-8') ?>" 
                                                                                     >                                                                      
                                                                                     <i class="bi bi-trash" aria-hidden="true"> </i>
                                                                                 </button>
