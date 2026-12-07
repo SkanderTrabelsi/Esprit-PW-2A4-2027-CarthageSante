@@ -9,7 +9,7 @@ class PostController
 
     public function __construct()
     {
-        $this->db = config::getConnexion()();
+        $this->db = config::getConnexion();
     }
 
        /**

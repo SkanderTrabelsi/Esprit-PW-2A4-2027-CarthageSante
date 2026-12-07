@@ -46,6 +46,7 @@ $header = __DIR__ . '/includes/header.php';
 if (file_exists($header)) {
     include $header;
 }
+
 if (file_exists(__DIR__ . '/includes/head.php')) {
     include __DIR__ . '/includes/head.php';
 }
