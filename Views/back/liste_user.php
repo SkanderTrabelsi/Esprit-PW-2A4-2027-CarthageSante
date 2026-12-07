@@ -7,7 +7,7 @@ require_once '../../Controllers/back/statC.php';
 
 // admin kahaw ichouf page
 if (($_SESSION['role'] ?? '') !== 'admin') {
-    header('Location: ../front/login.php');
+    header('Location: ../front/login.php'); 
     exit;
 }  
 
