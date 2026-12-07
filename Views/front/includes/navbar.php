@@ -17,13 +17,14 @@ if (!function_exists('navActive')) {
 
             <a href="index.php" class="logo d-flex align-items-center">
                 <h1 class="sitename">Carthage Santé</h1>
-            </a>
+            </a> 
 
             <nav id="navmenu" class="navmenu">
                 <ul>
                     <li><a href="index.php" class="<?php echo navActive('index', $currentPage); ?>">Home</a></li>
                     <li><a href="about.php" class="<?php echo navActive('about', $currentPage); ?>">About</a></li>
                     <li><a href="liste_medecins.php" class="<?php echo navActive('liste_medecins', $currentPage); ?>">Médecins</a></li>
+                    <li><a href="liste_pharmacie.php" class="<?php echo navActive('liste_pharmacie', $currentPage); ?>">Pharmacies</a></li>
                     <li><a href="forum.php" class="<?php echo navActive('forum', $currentPage); ?>">Forum</a></li>
                     <li><a href="contact.php" class="<?php echo navActive('contact', $currentPage); ?>">Contact</a></li>
                     <!-- Liens patient -->
@@ -69,15 +70,31 @@ if (!function_exists('navActive')) {
                                           </a></li>
                                         <li><a href="mes_ordonnances.php" class="<?php echo navActive('mes_ordonnances', $currentPage); ?>"><i class="bi bi-file-earmark-medical me-2"></i>Mes ordonnances</a></li>
                                     <?php endif; ?>
-
-                                    
                                     <?php if ($_SESSION['role'] === 'admin'){ ?>
-
                                         <li><a href="../back/index.php"><i class="bi bi-speedometer2 me-2"></i>Backoffice</a></li>
                                     <?php }if ($_SESSION['role'] === 'medecin'){ ?>
                                         <li><a href="espace_medecin.php"><i class="bi bi-speedometer2 me-2"></i>Espace pro</a></li>
-                                    <?php }if ($_SESSION['role'] === 'pharmacie'){ ?>
-                                        <li><a href="espace_pharmacie.php"><i class="bi bi-speedometer2 me-2"></i>Espace pro</a></li>
+                                    <?php }if ($_SESSION['role'] === 'pharmacie'){
+                                        //nombre en attente (pour le badge)
+                                        require_once __DIR__ . '/../../../Controllers/front/reservationC.php';
+                                        require_once __DIR__ . '/../../../Controllers/front/pharmacieC.php';
+                                        $idp = (new pharmacieC())->affPharmacie((int) $_SESSION['id_utilisateur']);
+                                        $listeReservations = (new reservationC())->listeReservationsPharmacie($idp['id_pharmacie'])->fetchAll();
+                                        $nbAttenteResa = 0;
+                                        foreach ($listeReservations as $res) {
+                                            if ($res['statut'] === 'en_attente') {
+                                                $nbAttenteResa++;
+                                            }
+                                        }
+                                        ?>
+                                        <li>
+                                            <a href="espace_pharmacie.php">
+                                                <i class="bi bi-speedometer2 me-2"></i>Espace pro
+                                                <?php if ($nbAttenteResa > 0): ?>
+                                                    <span class="badge bg-danger rounded-pill ms-1" title="Réservations en attente"><?= $nbAttenteResa ?></span>
+                                                <?php endif; ?>
+                                            </a>
+                                        </li>
                                     <?php } ?>
                                     <li><a href="logout.php" class="nav-logout-link"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a></li>
 

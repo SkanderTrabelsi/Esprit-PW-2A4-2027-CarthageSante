@@ -9,7 +9,7 @@ require_once '../../Controllers/back/statC.php';
 if (($_SESSION['role'] ?? '') !== 'admin') {
     header('Location: ../front/login.php');
     exit;
-} 
+}  
 
 // suppression (modal) 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id_supprimer'])) {

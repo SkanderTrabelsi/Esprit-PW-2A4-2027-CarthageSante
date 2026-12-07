@@ -8,7 +8,7 @@
  *
  * Même style que les contrôleurs front : config::getConnexion().
  */
-require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../db.php';
 
 class StatsForumController
 {

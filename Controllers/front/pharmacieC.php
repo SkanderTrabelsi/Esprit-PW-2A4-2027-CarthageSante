@@ -147,7 +147,7 @@ class pharmacieC{
             $req ->execute([
                 ":id" => $id
             ]);
-            return $req-fetch();
+            return $req->fetch();
         }catch(Exeption $e){
             die("Erreur ".$e->getMesagge());
         }
