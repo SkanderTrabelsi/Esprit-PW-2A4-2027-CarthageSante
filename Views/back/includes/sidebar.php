@@ -43,14 +43,14 @@ if (!function_exists('navActive')) {
       <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false" id="navigation">
         <!--begin: dashboard-->
           <li class="nav-item">
-            <a href="index.php" class="nav-link active">
+            <a href="index.php" class="nav-link <?= navActive('index', $currentPage) ?>">
               <i class="nav-icon bi bi-speedometer"></i>
               <p>
                 Tableau de bord
               </p>
             </a>
           </li>
-        <li class="nav-header">PAGES</li>
+        <li class="nav-header">GESTION CARTHAGE SANTÉ</li>
         <li class="nav-item">
           <a href="alertes.php" class="nav-link <?= navActive('alertes', $currentPage) ?>">
             <i class="nav-icon bi bi-exclamation-triangle"></i><p>Urgences & équipements</p>
@@ -63,11 +63,12 @@ if (!function_exists('navActive')) {
         </li>
         <li class="nav-item">
           <a href="medecins.php" class="nav-link <?= navActive('medecins', $currentPage) ?>">
-            <i class="nav-icon bi bi-person-check"></i><p>Disponibilité des médecins</p>
+            <i class="nav-icon bi bi-person-check"></i><p>Disponibilité médecins</p>
           </a>
         </li>
-<!--begin: users-->
-        <li class="nav-item">
+        <li class="nav-header">PAGES</li>
+        <!--begin: users-->
+        <li class="nav-item <?= in_array($currentPage, ['liste_user', 'add_user', 'demnd_pro']) ? 'menu-open' : '' ?>">
           <a href="#" class="nav-link">
             <i class="nav-icon bi bi-people"></i>
             <p>Utilisateurs
@@ -76,28 +77,92 @@ if (!function_exists('navActive')) {
           </a>
           <ul class="nav nav-treeview">
             <li class="nav-item">
-              <a href="liste_user.php" class="nav-link active">
+              <a href="liste_user.php" class="nav-link <?= navActive('liste_user', $currentPage) ?>">
                 <i class="nav-icon bi bi-circle"></i>
                 <p>Liste des utilisateurs</p>
               </a>
             </li>
             <li class="nav-item">
-              <a href="add_user.php" class="nav-link">
+              <a href="add_user.php" class="nav-link <?= navActive('add_user', $currentPage) ?>">
                 <i class="nav-icon bi bi-circle"></i>
                 <p>Ajouter un Utilisateur</p>
               </a>
             </li>
-            </li>
             <li class="nav-item">
-              <a href="demnd_pro.php" class="nav-link">
+              <a href="demnd_pro.php" class="nav-link <?= navActive('demnd_pro', $currentPage) ?>">
                 <i class="nav-icon bi bi-circle"></i>
                 <p>Demande comptes pro</p>
               </a>
             </li>
           </ul>
         </li>
-      <!--end::Sidebar Menu-->
-    </nav>
+                <!--begin: rendez-vous (groupe : rdv, consultations, documents, ordonnances)-->
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <i class="nav-icon bi bi-calendar-check <?= in_array($currentPage, ['liste_rdv', 'liste_consultations', 'liste_documents', 'liste_ordonnances']) ? 'menu-open' : '' ?>"></i>
+            <p>Medecin
+              <i class="nav-arrow bi bi-chevron-right"></i>
+            </p>
+          </a>
+          <ul class="nav nav-treeview">
+            <li class="nav-item">
+              <a href="liste_rdv.php" class="nav-link <?= navActive('liste_rdv', $currentPage) ?>">
+                <i class="nav-icon bi bi-circle"></i>
+                <p>Liste des rendez-vous</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="liste_consultations.php" class="nav-link <?= navActive('liste_consultations', $currentPage) ?>">
+                <i class="nav-icon bi bi-circle"></i>
+                <p>Liste des consultations</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="liste_documents.php" class="nav-link <?= navActive('liste_documents', $currentPage) ?>">
+                <i class="nav-icon bi bi-circle"></i>
+                <p>Liste des documents</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="liste_ordonnances.php" class="nav-link <?= navActive('liste_ordonnances', $currentPage) ?>">
+                <i class="nav-icon bi bi-circle"></i>
+                <p>Liste des ordonnances</p>
+              </a>
+            </li>
+          </ul>
+        </li>
+      </a>
+    </li>
+        <!--begin: med et cat-->
+          <li class="nav-item <?= in_array($currentPage, ['liste_med', 'liste_cat_med']) ? 'menu-open' : '' ?>">
+            <a href="#" class="nav-link">
+              <i class="bi bi-capsule" aria-hidden="true"></i>
+              <p> Pharmacie
+                <i class="nav-arrow bi bi-chevron-right"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="liste_med.php" class="nav-link <?= navActive('liste_med', $currentPage) ?>">
+                  <i class="nav-icon bi bi-circle"></i>
+                  <p>Liste des medicaments</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="liste_cat_med.php" class="nav-link <?= navActive('liste_cat_med', $currentPage) ?>">
+                  <i class="nav-icon bi bi-circle"></i>
+                  <p>Liste des categories</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+           <li class="nav-item">
+                <a href="stats_forum.php" class="nav-link <?= navActive('stats_forum', $currentPage) ?>">
+                  <i class="nav-icon bi bi-circle"></i>
+                  <p>Stat forum</p>
+                </a>
+              </li>
+      </nav>
   </div>
   <!--end::Sidebar Wrapper-->
 

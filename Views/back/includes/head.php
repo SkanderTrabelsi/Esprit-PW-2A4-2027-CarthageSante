@@ -109,5 +109,4 @@
       integrity="sha256-Zshqz6X+Rs2Rf5sPtiSba+rwLBL1ZTyLBppbYOstR9M="
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" href="../assets/css/module-forms.css" />
-</head>
+  </head>

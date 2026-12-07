@@ -173,7 +173,7 @@ formulaire.addEventListener("submit", function (event) {
             affe(ville,"La ville est obligatoire");
             frmv = false;
         }else {
-            affe(ville, "");
+            affe(ville, ""); 
         }
 
         //formatage et verif haoraire

@@ -3,6 +3,21 @@ $pageTitle = "Accueil";
 $currentPage = "index";
 
 require_once '../../Controllers/front/includes/session.php';
+require_once '../../Controllers/front/medecinC.php';
+
+// section "Find A Doctor" : 6 premiers medecins actifs + specialites pour la recherche
+$ctrlMedecin = new medecinC();
+$medecinsAccueil = array_slice($ctrlMedecin->rechercherMedecins(), 0, 6);
+$specialitesAccueil = $ctrlMedecin->listeSpecialites();
+
+if (!function_exists('h')) {
+  function h($t) {
+    return htmlspecialchars((string) $t, ENT_QUOTES, 'UTF-8');
+  }
+}
+function lienRdvAccueil($idMedecin) {
+  return (($_SESSION['role'] ?? '') === 'patient') ? 'add_rdv.php?id_medecin=' . (int) $idMedecin : 'login.php';
+}
 ?>
 
 <!DOCTYPE html>
@@ -67,7 +82,7 @@ require_once '../../Controllers/front/includes/session.php';
               </div>
 
               <div class="hero-actions" data-aos="fade-right" data-aos-delay="600">
-                <a href="appointment.html" class="btn btn-primary">Book Appointment</a>
+                <a href="liste_medecins.php" class="btn btn-primary">Book Appointment</a>
                 <a href="https://www.youtube.com/watch?v=Y7f98aduVJ8" class="btn btn-outline glightbox">
                   <i class="bi bi-play-circle me-2"></i>
                   Watch Our Story
@@ -267,8 +282,7 @@ require_once '../../Controllers/front/includes/session.php';
 
       <!-- Section Title -->
       <div class="container section-title" data-aos="fade-up">
-        <h2>Find A Doctor</h2>
-        <p>Necessitatibus eius consequatur ex aliquid fuga eum quidem sint consectetur velit</p>
+        <h2>Trouver un médecin</h2>
       </div><!-- End Section Title -->
 
       <div class="container" data-aos="fade-up" data-aos-delay="100">
@@ -276,30 +290,26 @@ require_once '../../Controllers/front/includes/session.php';
         <div class="row justify-content-center mb-5" data-aos="fade-up" data-aos-delay="200">
           <div class="col-lg-8 text-center">
             <div class="search-section">
-              <h3 class="search-title">Find Your Perfect Healthcare Provider</h3>
-              <p class="search-subtitle">Search through our comprehensive directory of experienced medical professionals
-              </p>
-              <form class="search-form" action="#!" method="#">
+              <h3 class="search-title">Trouvez le professionnel de santé qui vous correspond parfaitement</h3>
+              <p class="search-subtitle">Parcourez notre répertoire complet de professionnels de santé expérimentés</p>
+              <form class="search-form" action="liste_medecins.php" method="get">
                 <div class="search-input-group">
                   <div class="input-wrapper">
                     <i class="bi bi-person"></i>
-                    <input type="text" class="form-control" name="doctor_name" placeholder="Enter doctor name">
+                    <input type="text" class="form-control" name="nom" placeholder="Saisissez le nom du médecin">
                   </div>
                   <div class="select-wrapper">
                     <i class="bi bi-heart-pulse"></i>
-                    <select class="form-select" name="specialty">
-                      <option value="">All Specialties</option>
-                      <option value="cardiology">Cardiology</option>
-                      <option value="neurology">Neurology</option>
-                      <option value="orthopedics">Orthopedics</option>
-                      <option value="pediatrics">Pediatrics</option>
-                      <option value="dermatology">Dermatology</option>
-                      <option value="oncology">Oncology</option>
+                    <select class="form-select" name="specialite">
+                      <option value="">Toutes les spécialités</option>
+                      <?php foreach ($specialitesAccueil as $sp) { ?>
+                        <option value="<?= h($sp) ?>"><?= h($sp) ?></option>
+                      <?php } ?>
                     </select>
                   </div>
                   <button type="submit" class="search-btn">
                     <i class="bi bi-search"></i>
-                    Find Doctors
+                    Trouver des médecins
                   </button>
                 </div>
               </form>
@@ -308,203 +318,44 @@ require_once '../../Controllers/front/includes/session.php';
         </div>
 
         <div class="doctors-grid" data-aos="fade-up" data-aos-delay="300">
-          <div class="doctor-profile" data-aos="zoom-in" data-aos-delay="100">
+          <?php if (empty($medecinsAccueil)) { ?>
+            <p class="text-center text-muted">Aucun médecin disponible pour le moment.</p>
+          <?php } ?>
+          <?php foreach ($medecinsAccueil as $k => $m) {
+            $photo = !empty($m['photo_profil_url']) ? $m['photo_profil_url'] : 'assets/uploads/default-avatar.svg';
+            $enLigne = (int) $m['teleconsultation_active'] === 1;
+          ?>
+          <div class="doctor-profile" data-aos="zoom-in" data-aos-delay="<?= 100 * ($k + 1) ?>">
             <div class="profile-header">
               <div class="doctor-avatar">
-                <img src="../assets/img/health/staff-2.webp" alt="Dr. Amanda Foster" class="img-fluid">
-                <div class="status-indicator available"></div>
+                <img src="../<?= h($photo) ?>" alt="Dr. <?= h($m['prenom'] . ' ' . $m['nom']) ?>" loading="lazy">
+                <span class="status-indicator <?= $enLigne ? 'available' : 'busy' ?>"
+                  title="<?= $enLigne ? 'Téléconsultation disponible' : 'Au cabinet uniquement' ?>"></span>
               </div>
               <div class="doctor-details">
-                <h4>Dr. Amanda Foster</h4>
-                <span class="specialty-tag">Cardiology Specialist</span>
+                <h4>Dr. <?= h($m['prenom'] . ' ' . $m['nom']) ?></h4>
+                <span class="specialty-tag"><?= h($m['specialite']) ?></span>
                 <div class="experience-info">
-                  <i class="bi bi-award"></i>
-                  <span>14 years experience</span>
+                  <i class="bi bi-geo-alt me-2"></i>
+                  <span><?= h($m['ville'] ?: 'Ville non précisée') ?></span>
                 </div>
               </div>
             </div>
             <div class="rating-section">
-              <div class="stars">
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-              </div>
-              <span class="rating-score">4.9</span>
-              <span class="review-count">(127 reviews)</span>
+              <i class="bi bi-clock me-2"></i>
+              <span class="review-count"><?= h($m['horaires_travail'] ?: 'Horaires non précisés') ?></span>
             </div>
             <div class="action-buttons">
-              <a href="#!" class="btn-secondary">View Details</a>
-              <a href="#!" class="btn-primary">Book Now</a>
+              <a href="liste_medecins.php?nom=<?= urlencode($m['nom']) ?>" class="btn-secondary text-center text-decoration-none">Voir les détails</a>
+              <a href="<?= h(lienRdvAccueil($m['id_medecin'])) ?>" class="btn-primary text-center text-decoration-none">Prenez rendez-vous dès maintenant</a>
             </div>
           </div><!-- End Doctor Profile -->
-
-          <div class="doctor-profile" data-aos="zoom-in" data-aos-delay="200">
-            <div class="profile-header">
-              <div class="doctor-avatar">
-                <img src="../assets/img/health/staff-6.webp" alt="Dr. Marcus Johnson" class="img-fluid">
-                <div class="status-indicator busy"></div>
-              </div>
-              <div class="doctor-details">
-                <h4>Dr. Marcus Johnson</h4>
-                <span class="specialty-tag">Neurology Expert</span>
-                <div class="experience-info">
-                  <i class="bi bi-award"></i>
-                  <span>16 years experience</span>
-                </div>
-              </div>
-            </div>
-            <div class="rating-section">
-              <div class="stars">
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-half"></i>
-              </div>
-              <span class="rating-score">4.8</span>
-              <span class="review-count">(89 reviews)</span>
-            </div>
-            <div class="action-buttons">
-              <a href="#!" class="btn-secondary">View Details</a>
-              <a href="#!" class="btn-primary">Schedule</a>
-            </div>
-          </div><!-- End Doctor Profile -->
-
-          <div class="doctor-profile" data-aos="zoom-in" data-aos-delay="300">
-            <div class="profile-header">
-              <div class="doctor-avatar">
-                <img src="../assets/img/health/staff-4.webp" alt="Dr. Rachel Williams" class="img-fluid">
-                <div class="status-indicator available"></div>
-              </div>
-              <div class="doctor-details">
-                <h4>Dr. Rachel Williams</h4>
-                <span class="specialty-tag">Pediatrics Care</span>
-                <div class="experience-info">
-                  <i class="bi bi-award"></i>
-                  <span>11 years experience</span>
-                </div>
-              </div>
-            </div>
-            <div class="rating-section">
-              <div class="stars">
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-              </div>
-              <span class="rating-score">5.0</span>
-              <span class="review-count">(203 reviews)</span>
-            </div>
-            <div class="action-buttons">
-              <a href="#!" class="btn-secondary">View Details</a>
-              <a href="#!" class="btn-primary">Book Now</a>
-            </div>
-          </div><!-- End Doctor Profile -->
-
-          <div class="doctor-profile" data-aos="zoom-in" data-aos-delay="400">
-            <div class="profile-header">
-              <div class="doctor-avatar">
-                <img src="../assets/img/health/staff-8.webp" alt="Dr. David Chen" class="img-fluid">
-                <div class="status-indicator offline"></div>
-              </div>
-              <div class="doctor-details">
-                <h4>Dr. David Chen</h4>
-                <span class="specialty-tag">Orthopedic Surgery</span>
-                <div class="experience-info">
-                  <i class="bi bi-award"></i>
-                  <span>22 years experience</span>
-                </div>
-              </div>
-            </div>
-            <div class="rating-section">
-              <div class="stars">
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-half"></i>
-              </div>
-              <span class="rating-score">4.7</span>
-              <span class="review-count">(156 reviews)</span>
-            </div>
-            <div class="action-buttons">
-              <a href="#!" class="btn-secondary">View Details</a>
-              <a href="#!" class="btn-primary">Schedule</a>
-            </div>
-          </div><!-- End Doctor Profile -->
-
-          <div class="doctor-profile" data-aos="zoom-in" data-aos-delay="500">
-            <div class="profile-header">
-              <div class="doctor-avatar">
-                <img src="../assets/img/health/staff-11.webp" alt="Dr. Victoria Torres" class="img-fluid">
-                <div class="status-indicator available"></div>
-              </div>
-              <div class="doctor-details">
-                <h4>Dr. Victoria Torres</h4>
-                <span class="specialty-tag">Dermatology Care</span>
-                <div class="experience-info">
-                  <i class="bi bi-award"></i>
-                  <span>9 years experience</span>
-                </div>
-              </div>
-            </div>
-            <div class="rating-section">
-              <div class="stars">
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star"></i>
-              </div>
-              <span class="rating-score">4.5</span>
-              <span class="review-count">(74 reviews)</span>
-            </div>
-            <div class="action-buttons">
-              <a href="#!" class="btn-secondary">View Details</a>
-              <a href="#!" class="btn-primary">Book Now</a>
-            </div>
-          </div><!-- End Doctor Profile -->
-
-          <div class="doctor-profile" data-aos="zoom-in" data-aos-delay="600">
-            <div class="profile-header">
-              <div class="doctor-avatar">
-                <img src="../assets/img/health/staff-14.webp" alt="Dr. Benjamin Lee" class="img-fluid">
-                <div class="status-indicator available"></div>
-              </div>
-              <div class="doctor-details">
-                <h4>Dr. Benjamin Lee</h4>
-                <span class="specialty-tag">Oncology Treatment</span>
-                <div class="experience-info">
-                  <i class="bi bi-award"></i>
-                  <span>19 years experience</span>
-                </div>
-              </div>
-            </div>
-            <div class="rating-section">
-              <div class="stars">
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-              </div>
-              <span class="rating-score">4.9</span>
-              <span class="review-count">(194 reviews)</span>
-            </div>
-            <div class="action-buttons">
-              <a href="#!" class="btn-secondary">View Details</a>
-              <a href="#!" class="btn-primary">Schedule</a>
-            </div>
-          </div><!-- End Doctor Profile -->
-
+          <?php } ?>
         </div>
 
         <div class="text-center mt-5" data-aos="fade-up" data-aos-delay="700">
-          <a href="doctors.html" class="btn-view-all">
-            View All Doctors
+          <a href="liste_medecins.php" class="btn-view-all">
+            Voir tous les médecins
             <i class="bi bi-arrow-right"></i>
           </a>
         </div>

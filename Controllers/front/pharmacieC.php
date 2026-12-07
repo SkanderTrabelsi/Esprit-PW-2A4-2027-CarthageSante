@@ -136,6 +136,23 @@ class pharmacieC{
         }
     }
 
+    //pour afficher les pharmacie coter utilisateur
+    public function affPharmaciePublic($id){
+        $db=config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT pharmacies.*, utilisateurs.telephone, utilisateurs.photo_profil_url
+                FROM pharmacies
+                INNER JOIN utilisateurs ON pharmacies.id_utilisateur = utilisateurs.id_utilisateur
+                WHERE pharmacies.id_pharmacie = :id AND utilisateurs.statut = 'actif'");
+            $req ->execute([
+                ":id" => $id
+            ]);
+            return $req->fetch();
+        }catch(Exeption $e){
+            die("Erreur ".$e->getMesagge());
+        }
+    }
+
     public function numautorisationexiste($no){
         $db=config::getConnexion();
         try{

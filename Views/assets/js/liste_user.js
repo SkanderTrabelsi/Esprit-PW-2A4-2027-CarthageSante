@@ -3,7 +3,7 @@ const recherche = document.getElementById("user-search");
 const filtreRole = document.getElementById("user-role-filter"); 
 
 //les ligne avec utilisateur
-const lignes = document.querySelectorAll("tbody tr[data-role]");
+const lignes = document.querySelectorAll("tbody tr[data-role]"); 
 //pour le modal de supresion
 const modalSuppr = document.getElementById("modal-delete-user");
 const champId = document.getElementById("id-supprimer");
@@ -11,7 +11,7 @@ const champNom = document.getElementById("nom-supprimer");
 
 //filtrage par recherche et filtre
 function filtrer() {
-    const texte = recherche.value.trim().toLowerCase();
+    const texte = recherche.value.trim().toLowerCase(); 
     const roleChoisi = filtreRole.value;
 
 
