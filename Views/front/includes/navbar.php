@@ -1,190 +1,102 @@
 <?php
-/**
- * controllers/front/PostController.php
- * Module Forum (front-office) — gestion des posts.
- *
- * Hypothèse : config.php à la racine du projet expose config::getConnexion()
- * qui retourne un objet PDO. Adaptez le require_once et la méthode db() si
- * votre projet utilise un autre nom de fichier ou de classe.
- */
-require_once __DIR__ . '/../../config.php';
+if (!isset($currentPage)) {
+    $currentPage = '';
+}
 
-class PostController
-{
-    private const TYPES = ['question', 'information'];
-
-    private function db(): PDO
-    {
-        return config::getConnexion();
-    }
-
-    /**
-     * Liste des posts publics, du plus récent au plus ancien.
-     * Chaque ligne contient aussi le nom/prénom de l'auteur, le nombre de réponses,
-     * le nombre de likes / dislikes et la réaction de l'utilisateur connecté.
-     *
-     * @param string|null $type 'question' ou 'information' pour filtrer (null = tous)
-     * @param int|null $id_utilisateur utilisateur connecté (pour ma_reaction), ou null
-     * @return array
-     */
-    public function liste_posts(?string $type = null, ?int $id_utilisateur = null): array
-    {
-        $sql = "SELECT p.id_post, p.id_utilisateur, p.contenu, p.type,
-                       p.date_publication, p.statut,
-                       u.nom, u.prenom,
-                       (SELECT COUNT(*) FROM reponses_post r
-                         WHERE r.id_post = p.id_post) AS nb_reponses,
-                       (SELECT COUNT(*) FROM reactions_post x
-                         WHERE x.id_post = p.id_post AND x.type = 'like') AS nb_likes,
-                       (SELECT COUNT(*) FROM reactions_post x
-                         WHERE x.id_post = p.id_post AND x.type = 'dislike') AS nb_dislikes,
-                       (SELECT x.type FROM reactions_post x
-                         WHERE x.id_post = p.id_post AND x.id_utilisateur = :me) AS ma_reaction
-                FROM posts p
-                JOIN utilisateurs u ON u.id_utilisateur = p.id_utilisateur
-                WHERE p.statut = 'public'";
-        $params = ['me' => $id_utilisateur];
-
-        if ($type !== null && in_array($type, self::TYPES, true)) {
-            $sql .= " AND p.type = :type";
-            $params['type'] = $type;
-        }
-        $sql .= " ORDER BY p.date_publication DESC";
-
-        try {
-            $stmt = $this->db()->prepare($sql);
-            $stmt->execute($params);
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
-        } catch (PDOException $e) {
-            error_log('liste_posts : ' . $e->getMessage());
-            return [];
-        }
-    }
-
-    /**
-     * Un seul post (avec auteur, likes, dislikes et réaction de l'utilisateur connecté).
-     * Sert à la page détail et au formulaire de modification.
-     *
-     * @return array|null null si le post n'existe pas
-     */
-    public function get_post(int $id_post, ?int $id_utilisateur = null): ?array
-    {
-        try {
-            $stmt = $this->db()->prepare(
-                "SELECT p.id_post, p.id_utilisateur, p.contenu, p.type,
-                        p.date_publication, p.statut,
-                        u.nom, u.prenom,
-                        (SELECT COUNT(*) FROM reactions_post x
-                          WHERE x.id_post = p.id_post AND x.type = 'like') AS nb_likes,
-                        (SELECT COUNT(*) FROM reactions_post x
-                          WHERE x.id_post = p.id_post AND x.type = 'dislike') AS nb_dislikes,
-                        (SELECT x.type FROM reactions_post x
-                          WHERE x.id_post = p.id_post AND x.id_utilisateur = :me) AS ma_reaction
-                 FROM posts p
-                 JOIN utilisateurs u ON u.id_utilisateur = p.id_utilisateur
-                 WHERE p.id_post = :id_post"
-            );
-            $stmt->execute(['id_post' => $id_post, 'me' => $id_utilisateur]);
-            $row = $stmt->fetch(PDO::FETCH_ASSOC);
-            return $row ?: null;
-        } catch (PDOException $e) {
-            error_log('get_post : ' . $e->getMessage());
-            return null;
-        }
-    }
-
-    /**
-     * Ajoute un post (statut 'public' par défaut, date remplie par MySQL).
-     *
-     * @return int|false id du nouveau post, ou false en cas d'erreur
-     */
-    public function addpost(int $id_utilisateur, string $contenu, string $type)
-    {
-        $contenu = trim($contenu);
-        if ($contenu === '' || !in_array($type, self::TYPES, true)) {
-            return false;
-        }
-
-        try {
-            $pdo  = $this->db();
-            $stmt = $pdo->prepare(
-                "INSERT INTO posts (id_utilisateur, contenu, type)
-                 VALUES (:id_utilisateur, :contenu, :type)"
-            );
-            $stmt->execute([
-                'id_utilisateur' => $id_utilisateur,
-                'contenu'        => $contenu,
-                'type'           => $type,
-            ]);
-            return (int) $pdo->lastInsertId();
-        } catch (PDOException $e) {
-            error_log('addpost : ' . $e->getMessage());
-            return false;
-        }
-    }
-
-    /**
-     * Supprime un post. Seul son auteur peut le faire.
-     * Les réponses et les réactions associées sont supprimées par ON DELETE CASCADE.
-     */
-    public function removepost(int $id_post, int $id_utilisateur): bool
-    {
-        try {
-            $stmt = $this->db()->prepare(
-                "DELETE FROM posts
-                 WHERE id_post = :id_post AND id_utilisateur = :id_utilisateur"
-            );
-            $stmt->execute([
-                'id_post'        => $id_post,
-                'id_utilisateur' => $id_utilisateur,
-            ]);
-            return $stmt->rowCount() > 0;
-        } catch (PDOException $e) {
-            error_log('removepost : ' . $e->getMessage());
-            return false;
-        }
-    }
-
-    /**
-     * Modifie le contenu et le type d'un post. Seul son auteur peut le faire.
-     */
-    public function modifypost(int $id_post, int $id_utilisateur, string $contenu, string $type): bool
-    {
-        $contenu = trim($contenu);
-        if ($contenu === '' || !in_array($type, self::TYPES, true)) {
-            return false;
-        }
-
-        try {
-            $pdo = $this->db();
-
-            // Vérifie que le post existe et appartient bien à l'utilisateur
-            $check = $pdo->prepare(
-                "SELECT 1 FROM posts
-                 WHERE id_post = :id_post AND id_utilisateur = :id_utilisateur"
-            );
-            $check->execute([
-                'id_post'        => $id_post,
-                'id_utilisateur' => $id_utilisateur,
-            ]);
-            if (!$check->fetchColumn()) {
-                return false;
-            }
-
-            $stmt = $pdo->prepare(
-                "UPDATE posts
-                 SET contenu = :contenu, type = :type
-                 WHERE id_post = :id_post AND id_utilisateur = :id_utilisateur"
-            );
-            return $stmt->execute([
-                'contenu'        => $contenu,
-                'type'           => $type,
-                'id_post'        => $id_post,
-                'id_utilisateur' => $id_utilisateur,
-            ]);
-        } catch (PDOException $e) {
-            error_log('modifypost : ' . $e->getMessage());
-            return false;
-        }
+if (!function_exists('navActive')) {
+    function navActive($page, $currentPage) {
+        return $page === $currentPage ? 'active' : '';
     }
 }
+?>
+<header id="header" class="header fixed-top">
+
+    <div class="branding d-flex align-items-center">
+
+        <div class="container position-relative d-flex align-items-center justify-content-between">
+
+            <a href="index.php" class="logo d-flex align-items-center">
+                <h1 class="sitename">Carthage Santé</h1>
+            </a>
+
+            <nav id="navmenu" class="navmenu">
+                <ul>
+                    <li><a href="index.php" class="<?php echo navActive('index', $currentPage); ?>">Home</a></li>
+                    <li><a href="about.php" class="<?php echo navActive('about', $currentPage); ?>">About</a></li>
+                    <li><a href="liste_medecins.php" class="<?php echo navActive('liste_medecins', $currentPage); ?>">Médecins</a></li>
+                    <li><a href="contact.php" class="<?php echo navActive('contact', $currentPage); ?>">Contact</a></li>
+                    <!-- Liens patient -->
+                                       <?php
+                    // nombre affiche dans le badge a cote du nom :
+                    // medecin = rdv en attente, patient = rdv confirmes a venir
+                    $nbAttente = 0;
+                    if (!empty($_SESSION['id_utilisateur']) && in_array(($_SESSION['role'] ?? ''), ['medecin', 'patient'])) {
+                        require_once __DIR__ . '/../../../Controllers/front/rendez_vousC.php';
+                        $ctrlBadge = new rendez_vousC();
+                        if ($_SESSION['role'] === 'medecin') {
+                            $nbAttente = $ctrlBadge->nombreEnAttenteMedecin($ctrlBadge->idMedecinParUtilisateur((int) $_SESSION['id_utilisateur']));
+                        } else {
+                            $nbAttente = $ctrlBadge->nombreAVenirPatient((int) $_SESSION['id_utilisateur']);
+                        }
+                    }
+                    ?>
+
+                    <!-- drop down user -->
+                        <?php if (! empty($_SESSION['id_utilisateur'])): ?>
+                            <li class="dropdown nav-user-dropdown">
+                                <a href="#" class="nav-user-trigger <?php echo navActive('profile', $currentPage); ?>">
+                                    <span class="nav-user-badge">
+                                        <img src="../<?php echo($_SESSION['photo']) ?>" alt="<?php echo($_SESSION['nom']) ?>" class="nav-user-avatar">
+                                        <span class="nav-user-name"><?php echo($_SESSION['prenom'] .' '. $_SESSION['nom']) ?></span>
+                                        <?php if ($nbAttente > 0): ?><span class="badge bg-danger rounded-pill ms-2" title="<?= $_SESSION['role'] === 'medecin' ? 'Rendez-vous en attente' : 'Rendez-vous à venir' ?>"><?= $nbAttente ?></span><?php endif; ?>
+                                    </span>
+                                    <i class="bi bi-chevron-down toggle-dropdown"></i>
+                                </a>
+                                <ul class="nav-user-menu">
+                                    <li class="nav-user-header">
+                                        <img src="../<?php echo($_SESSION['photo']) ?>" alt="<?php echo($_SESSION['nom']) ?>" class="nav-user-avatar-lg">
+                                        <div>
+                                            <strong><?php echo($_SESSION['prenom'] .' '. $_SESSION['nom']) ?></strong>
+                                            <small>Membre depuis le <?php echo( date('d/m/Y', strtotime($_SESSION['date_creation']))) ?></small>
+                                        </div>
+                                    </li>
+                                    <li><a href="profile.php?id=<?php echo($_SESSION['id_utilisateur']) ?>" class="<?php echo navActive('profile', $currentPage); ?>"><i class="bi bi-person me-2"></i>Profil</a></li>
+                                    <!-- liens patient : dans le menu deroulant -->
+                                    <?php if ($_SESSION['role'] === 'patient'): ?>
+                                        <li><a href="liste_rdv.php" class="<?php echo navActive('liste_rdv', $currentPage); ?>"><i class="bi bi-calendar-check me-2"></i>Mes rendez-vous
+                                         <?php if ($nbAttente > 0): ?><span class="badge bg-danger rounded-pill ms-1" title="Rendez-vous à venir"><?= $nbAttente ?></span><?php endif; ?>
+                                          </a></li>
+                                        <li><a href="mes_ordonnances.php" class="<?php echo navActive('mes_ordonnances', $currentPage); ?>"><i class="bi bi-file-earmark-medical me-2"></i>Mes ordonnances</a></li>
+                                    <?php endif; ?>
+
+                                    
+                                    <?php if ($_SESSION['role'] === 'admin'){ ?>
+
+                                        <li><a href="../back/index.php"><i class="bi bi-speedometer2 me-2"></i>Backoffice</a></li>
+                                    <?php }if ($_SESSION['role'] === 'medecin'){ ?>
+                                        <li><a href="espace_medecin.php"><i class="bi bi-speedometer2 me-2"></i>Espace pro</a></li>
+                                    <?php }if ($_SESSION['role'] === 'pharmacie'){ ?>
+                                        <li><a href="espace_pharmacie.php"><i class="bi bi-speedometer2 me-2"></i>Espace pro</a></li>
+                                    <?php } ?>
+                                    <li><a href="logout.php" class="nav-logout-link"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a></li>
+
+
+                                </ul>
+                            </li>
+                        <?php else: ?>
+                            <li>
+                                <a href="login.php" class="nav-login-pill <?php echo navActive('login', $currentPage); ?>">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i>Connexion
+                                </a>
+                            </li>
+                        <?php endif; ?>
+                    <!-- wfe drop down -->
+                </ul>
+                <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+            </nav>
+
+        </div>
+
+    </div>
+
+</header>
