@@ -118,10 +118,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <div class="profile-nav nav nav-pills flex-column" id="profile-nav" role="tablist">
                                     <a href="#stock" class="nav-link active" data-bs-toggle="pill" role="tab"
                                         aria-selected="true">
-                                        <i class="bi bi-person" aria-hidden="true"></i> Stock medicament
+                                        <i class="bi bi-box-seam" aria-hidden="true"></i> Stock medicament
                                     </a>
                                     <a href="#reservation" class="nav-link" data-bs-toggle="pill" role="tab">
-                                        <i class="bi bi-shield-lock" aria-hidden="true"></i> Reservation medicament
+                                        <i class="bi bi-calendar-check" aria-hidden="true"></i> Reservation medicament
                                     </a>
                                 </div>
                             </div>
