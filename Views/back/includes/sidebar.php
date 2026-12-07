@@ -173,14 +173,14 @@ function navActive($page, $currentPage) {
               </li>
             </ul>
           </li>
-
           <!--begin: forum-->
           <li class="nav-item">
             <a href="stats_forum.php" class="nav-link <?= navActive('stats_forum', $currentPage) ?>">
-              <i class="nav-icon bi bi-circle"></i>
+              <i class="nav-icon bi bi-bar-chart-line"></i>
               <p>Stat forum</p>
             </a>
           </li>
+
       </nav>
   </div>
   <!--end::Sidebar Wrapper-->
