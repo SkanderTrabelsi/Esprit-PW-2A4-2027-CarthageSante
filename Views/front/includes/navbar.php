@@ -24,8 +24,9 @@ if (!function_exists('navActive')) {
                     <li><a href="index.php" class="<?php echo navActive('index', $currentPage); ?>">Home</a></li>
                     <li><a href="about.php" class="<?php echo navActive('about', $currentPage); ?>">About</a></li>
                     <li><a href="liste_medecins.php" class="<?php echo navActive('liste_medecins', $currentPage); ?>">Médecins</a></li>
+                    <li><a href="forum.php" class="<?php echo navActive('forum', $currentPage); ?>">Forum</a></li>
                     <li><a href="contact.php" class="<?php echo navActive('contact', $currentPage); ?>">Contact</a></li>
-                                                                        <!-- Liens patient -->
+                    <!-- Liens patient -->
                                        <?php
                     // nombre affiche dans le badge a cote du nom :
                     // medecin = rdv en attente, patient = rdv confirmes a venir
@@ -61,7 +62,7 @@ if (!function_exists('navActive')) {
                                         </div>
                                     </li>
                                     <li><a href="profile.php?id=<?php echo($_SESSION['id_utilisateur']) ?>" class="<?php echo navActive('profile', $currentPage); ?>"><i class="bi bi-person me-2"></i>Profil</a></li>
-                                                                        <!-- liens patient : dans le menu deroulant -->
+                                    <!-- liens patient : dans le menu deroulant -->
                                     <?php if ($_SESSION['role'] === 'patient'): ?>
                                         <li><a href="liste_rdv.php" class="<?php echo navActive('liste_rdv', $currentPage); ?>"><i class="bi bi-calendar-check me-2"></i>Mes rendez-vous
                                          <?php if ($nbAttente > 0): ?><span class="badge bg-danger rounded-pill ms-1" title="Rendez-vous à venir"><?= $nbAttente ?></span><?php endif; ?>

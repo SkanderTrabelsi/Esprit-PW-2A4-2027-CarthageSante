@@ -106,7 +106,7 @@ class stockC{
         }
         
         if(!ctype_digit($qut)){
-            $erreurs[] = "La quantite est obligatoire est supperieur a 0.";
+            $erreurs[] = "La quantite est obligatoire et supperieur a 0.";
         }
 
         //photo de profil

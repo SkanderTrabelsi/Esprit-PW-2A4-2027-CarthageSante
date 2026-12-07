@@ -282,8 +282,7 @@ function lienRdvAccueil($idMedecin) {
 
       <!-- Section Title -->
       <div class="container section-title" data-aos="fade-up">
-        <h2>Find A Doctor</h2>
-        <p>Necessitatibus eius consequatur ex aliquid fuga eum quidem sint consectetur velit</p>
+        <h2>Trouver un médecin</h2>
       </div><!-- End Section Title -->
 
       <div class="container" data-aos="fade-up" data-aos-delay="100">
@@ -291,19 +290,18 @@ function lienRdvAccueil($idMedecin) {
         <div class="row justify-content-center mb-5" data-aos="fade-up" data-aos-delay="200">
           <div class="col-lg-8 text-center">
             <div class="search-section">
-              <h3 class="search-title">Find Your Perfect Healthcare Provider</h3>
-              <p class="search-subtitle">Search through our comprehensive directory of experienced medical professionals
-              </p>
+              <h3 class="search-title">Trouvez le professionnel de santé qui vous correspond parfaitement</h3>
+              <p class="search-subtitle">Parcourez notre répertoire complet de professionnels de santé expérimentés</p>
               <form class="search-form" action="liste_medecins.php" method="get">
                 <div class="search-input-group">
                   <div class="input-wrapper">
                     <i class="bi bi-person"></i>
-                    <input type="text" class="form-control" name="nom" placeholder="Enter doctor name">
+                    <input type="text" class="form-control" name="nom" placeholder="Saisissez le nom du médecin">
                   </div>
                   <div class="select-wrapper">
                     <i class="bi bi-heart-pulse"></i>
                     <select class="form-select" name="specialite">
-                      <option value="">All Specialties</option>
+                      <option value="">Toutes les spécialités</option>
                       <?php foreach ($specialitesAccueil as $sp) { ?>
                         <option value="<?= h($sp) ?>"><?= h($sp) ?></option>
                       <?php } ?>
@@ -311,7 +309,7 @@ function lienRdvAccueil($idMedecin) {
                   </div>
                   <button type="submit" class="search-btn">
                     <i class="bi bi-search"></i>
-                    Find Doctors
+                    Trouver des médecins
                   </button>
                 </div>
               </form>
@@ -348,8 +346,8 @@ function lienRdvAccueil($idMedecin) {
               <span class="review-count"><?= h($m['horaires_travail'] ?: 'Horaires non précisés') ?></span>
             </div>
             <div class="action-buttons">
-              <a href="liste_medecins.php?nom=<?= urlencode($m['nom']) ?>" class="btn-secondary text-center text-decoration-none">View Details</a>
-              <a href="<?= h(lienRdvAccueil($m['id_medecin'])) ?>" class="btn-primary text-center text-decoration-none">Book Now</a>
+              <a href="liste_medecins.php?nom=<?= urlencode($m['nom']) ?>" class="btn-secondary text-center text-decoration-none">Voir les détails</a>
+              <a href="<?= h(lienRdvAccueil($m['id_medecin'])) ?>" class="btn-primary text-center text-decoration-none">Prenez rendez-vous dès maintenant</a>
             </div>
           </div><!-- End Doctor Profile -->
           <?php } ?>
@@ -357,7 +355,7 @@ function lienRdvAccueil($idMedecin) {
 
         <div class="text-center mt-5" data-aos="fade-up" data-aos-delay="700">
           <a href="liste_medecins.php" class="btn-view-all">
-            View All Doctors
+            Voir tous les médecins
             <i class="bi bi-arrow-right"></i>
           </a>
         </div>
