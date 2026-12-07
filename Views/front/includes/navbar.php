@@ -24,6 +24,7 @@ if (!function_exists('navActive')) {
                     <li><a href="index.php" class="<?php echo navActive('index', $currentPage); ?>">Home</a></li>
                     <li><a href="about.php" class="<?php echo navActive('about', $currentPage); ?>">About</a></li>
                     <li><a href="liste_medecins.php" class="<?php echo navActive('liste_medecins', $currentPage); ?>">Médecins</a></li>
+                    <li><a href="forum.php" class="<?php echo navActive('forum', $currentPage); ?>">Forum</a></li>
                     <li><a href="contact.php" class="<?php echo navActive('contact', $currentPage); ?>">Contact</a></li>
                     <!-- Liens patient -->
                                        <?php
