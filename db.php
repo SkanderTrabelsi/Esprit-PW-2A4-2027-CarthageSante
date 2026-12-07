@@ -2,6 +2,17 @@
 class config
 {
     private static $pdo = null;
+    private static $env = null;
+
+    // lit une cle du .env (ex : config::env('APP_URL'))
+    public static function env(string $key, $default = ''){
+        if (self::$env === null) {
+            $lu = @parse_ini_file(__DIR__ . '/.env');
+            self::$env = ($lu === false) ? [] : $lu;
+        }
+        return self::$env[$key] ?? $default;
+    }
+
     public static function getConnexion(){
         if (!isset(self::$pdo)) {
             $env = @parse_ini_file(__DIR__ . '/.env');
