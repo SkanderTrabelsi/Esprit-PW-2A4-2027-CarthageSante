@@ -44,7 +44,7 @@ function lienRdv($idMedecin) {
                     <div class="row d-flex justify-content-center text-center">
                         <div class="col-lg-8">
                             <h1 class="heading-title">Nos médecins</h1>
-                        </div>
+                        </div> 
                     </div>
                 </div>
             </div>

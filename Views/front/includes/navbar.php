@@ -22,11 +22,12 @@ if (!function_exists('navActive')) {
             <nav id="navmenu" class="navmenu">
                 <ul>
                     <li><a href="index.php" class="<?php echo navActive('index', $currentPage); ?>">Home</a></li>
-                    <li><a href="about.php" class="<?php echo navActive('about', $currentPage); ?>">About</a></li>
                     <li><a href="liste_medecins.php" class="<?php echo navActive('liste_medecins', $currentPage); ?>">Médecins</a></li>
                     <li><a href="liste_pharmacie.php" class="<?php echo navActive('liste_pharmacie', $currentPage); ?>">Pharmacies</a></li>
+                    <li><a href="don_sang.php" class="<?php echo navActive('don_sang', $currentPage); ?>">Don de sang</a></li>
                     <li><a href="forum.php" class="<?php echo navActive('forum', $currentPage); ?>">Forum</a></li>
                     <li><a href="contact.php" class="<?php echo navActive('contact', $currentPage); ?>">Contact</a></li>
+                    <li><a href="about.php" class="<?php echo navActive('about', $currentPage); ?>">About</a></li>
                     <!-- Liens patient -->
                                        <?php
                     // nombre affiche dans le badge a cote du nom :

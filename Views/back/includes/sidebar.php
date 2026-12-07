@@ -3,10 +3,8 @@ if (!isset($currentPage)) {
     $currentPage = '';
 }
 
-if (!function_exists('navActive')) {
-    function navActive($page, $currentPage) {
-        return $page === $currentPage ? 'active' : '';
-    }
+function navActive($page, $currentPage) {
+    return $page === $currentPage ? 'active' : '';
 }
 ?>
 
@@ -156,12 +154,49 @@ if (!function_exists('navActive')) {
               </li>
             </ul>
           </li>
-           <li class="nav-item">
-                <a href="stats_forum.php" class="nav-link <?= navActive('stats_forum', $currentPage) ?>">
+          <!--begin: don de sang-->
+          <li class="nav-item <?= in_array($currentPage, ['liste_campagnes', 'liste_inscriptions_don', 'historique_don', 'verif_qr']) ? 'menu-open' : '' ?>">
+            <a href="#" class="nav-link">
+              <i class="nav-icon bi bi-droplet"></i>
+              <p>Don de sang
+                <i class="nav-arrow bi bi-chevron-right"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="liste_campagnes.php" class="nav-link <?= navActive('liste_campagnes', $currentPage) ?>">
                   <i class="nav-icon bi bi-circle"></i>
-                  <p>Stat forum</p>
+                  <p>Campagnes</p>
                 </a>
               </li>
+              <li class="nav-item">
+                <a href="liste_inscriptions_don.php" class="nav-link <?= navActive('liste_inscriptions_don', $currentPage) ?>">
+                  <i class="nav-icon bi bi-circle"></i>
+                  <p>Inscriptions</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="historique_don.php" class="nav-link <?= navActive('historique_don', $currentPage) ?>">
+                  <i class="nav-icon bi bi-circle"></i>
+                  <p>Historique et statistiques</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="verif_qr.php" class="nav-link <?= navActive('verif_qr', $currentPage) ?>">
+                  <i class="nav-icon bi bi-circle"></i>
+                  <p>Vérifier un QR code</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <!--begin: forum-->
+          <li class="nav-item">
+            <a href="stats_forum.php" class="nav-link <?= navActive('stats_forum', $currentPage) ?>">
+              <i class="nav-icon bi bi-circle"></i>
+              <p>Stat forum</p>
+            </a>
+          </li>
       </nav>
   </div>
   <!--end::Sidebar Wrapper-->
