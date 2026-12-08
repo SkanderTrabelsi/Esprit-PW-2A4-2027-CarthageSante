@@ -1,10 +1,7 @@
 <?php
-/**
- * Connexion PDO commune au projet Carthage Santé.
- * Les paramètres du fichier .env sont prioritaires ; sinon XAMPP local est utilisé.
- */
 class config
 {
+   
     private static $pdo = null;
 
     public static function getConnexion(){
@@ -28,7 +25,6 @@ class config
                 die('Erreur de connexion : ' . $e->getMessage());
             }
         }
-
         return self::$pdo;
     }
 
@@ -43,3 +39,4 @@ class config
         }
     }
 }
+?>
