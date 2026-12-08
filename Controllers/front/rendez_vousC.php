@@ -182,14 +182,14 @@ class rendez_vousC{
         if (!isset($permis[$rdv['statut']]) || !in_array($nouveauStatut, $permis[$rdv['statut']], true)) {
             return false;
         }
-                // un rdv manque (date passee) ne peut plus etre confirme
+        // un rdv manque (date passee) ne peut plus etre confirme
+        if ($nouveauStatut === 'confirme' && $this->estExpire($rdv)) {
+            return false;
+        }
+        // anti double reservation : on ne confirme pas 2 rdv qui se chevauchent (45 min)
         if ($nouveauStatut === 'confirme' && $this->chevauchementConfirme($id_medecin, $rdv['date_rendez_vous'], $id)) {
             // EMAIL 2 : creneau deja confirme pour un autre patient -> le patient doit modifier l'horaire
             (new rdvMailC())->creneauDejaPris($id);
-            return false;
-        }
-                // anti double reservation : on ne confirme pas 2 rdv qui se chevauchent (45 min)
-        if ($nouveauStatut === 'confirme' && $this->chevauchementConfirme($id_medecin, $rdv['date_rendez_vous'], $id)) {
             return false;
         }
         $db = config::getConnexion();

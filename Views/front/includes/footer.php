@@ -14,15 +14,18 @@
           <div class="contact-info mt-5">
             <div class="contact-item">
               <i class="bi bi-geo-alt"></i>
-              <span>1, Pôle Technologique, 2 Rue André Ampère، Ariana 2083</span>
+              <a href="https://maps.app.goo.gl/3Zmyni3jHtMHfEay9"
+                 target="_blank" rel="noopener noreferrer">
+                1, Pôle Technologique, 2 Rue André Ampère، Ariana 2083
+              </a>
             </div>
             <div class="contact-item">
               <i class="bi bi-telephone"></i>
-              <span>+216 20 042 692</span>
+              <a href="tel:+21620042692">+216 20 042 692</a>
             </div>
             <div class="contact-item">
               <i class="bi bi-envelope"></i>
-              <span>carthage.sante@gmail.com</span>
+              <a href="mailto:santecarthage@gmail.com" target="_blank" rel="noopener noreferrer">santecarthage@gmail.com</a>
             </div>
           </div>
         </div>
@@ -36,7 +39,7 @@
               <div class="nav-column">
                 <h6>Services</h6>
                 <nav class="footer-nav">
-                  <a href="#!">Medecin</a>
+                  <a href="liste_medecins.php">Medecin</a>
                   <a href="#!">Pharmacies</a>
                 </nav>
               </div>
@@ -46,8 +49,8 @@
               <div class="nav-column">
                 <h6>Connect</h6>
                 <nav class="footer-nav">
-                  <a href="#!">Créer un compte</a>
-                  <a href="#!">Se connecter</a>
+                  <a href="register.php">Créer un compte</a>
+                  <a href="login.php">Se connecter</a>
                   <a href="#!">Rejoindre la newsletter</a>
                 </nav>
               </div>
@@ -76,7 +79,7 @@
         <div class="col-lg-6">
           <div class="legal-links">
             <a href="#!">Privacy Policy</a>
-            <a href="#!">Terms of Service</a>
+            <a href="terms.php">Conditions d’utilisation</a>
             <a href="#!">Cookie Policy</a>
           </div>
         </div>

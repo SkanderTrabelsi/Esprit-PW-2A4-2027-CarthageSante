@@ -2,10 +2,14 @@
 require_once __DIR__ . '/../../db.php';
 
 class pharmacieC{
-    public function listePharmacie(){
+    public function listePharmacies(){
         $db = config::getConnexion();
         try{
-            $liste = $db->query("SELECT * FROM pharmacies");
+            $liste = $db->query("SELECT pharmacies.*, utilisateurs.telephone, utilisateurs.photo_profil_url
+                FROM pharmacies
+                INNER JOIN utilisateurs ON pharmacies.id_utilisateur = utilisateurs.id_utilisateur
+                WHERE utilisateurs.statut = 'actif'
+                ORDER BY pharmacies.nom_officine");
             return $liste;
         }catch(Exception $e){
             die("Erreur: ".$e->getMessage());
@@ -131,6 +135,23 @@ class pharmacieC{
                 ":id" => $id
             ]);
             return $req-> fetch();
+        }catch(Exception $e){
+            die("Erreur ".$e->getMessage());
+        }
+    }
+
+    //pour afficher les pharmacie coter utilisateur
+    public function affPharmaciePublic($id){
+        $db=config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT pharmacies.*, utilisateurs.telephone, utilisateurs.photo_profil_url
+                FROM pharmacies
+                INNER JOIN utilisateurs ON pharmacies.id_utilisateur = utilisateurs.id_utilisateur
+                WHERE pharmacies.id_pharmacie = :id AND utilisateurs.statut = 'actif'");
+            $req ->execute([
+                ":id" => $id
+            ]);
+            return $req->fetch();
         }catch(Exception $e){
             die("Erreur ".$e->getMessage());
         }

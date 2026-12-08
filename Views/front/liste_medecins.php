@@ -37,15 +37,14 @@ function lienRdv($idMedecin) {
     <?php require_once './includes/navbar.php'; ?>
 
     <main class="main">
-
         <!-- Titre de la page -->
-        <div class="page-title">
+        <div class="page-title page-title-compact">
             <div class="heading">
                 <div class="container">
                     <div class="row d-flex justify-content-center text-center">
                         <div class="col-lg-8">
                             <h1 class="heading-title">Nos médecins</h1>
-                        </div>
+                        </div> 
                     </div>
                 </div>
             </div>
@@ -69,20 +68,20 @@ function lienRdv($idMedecin) {
                         <div class="search-input-group">
                             <div class="input-wrapper">
                                 <i class="bi bi-person"></i>
-                                <input type="text" name="nom" class="form-control" placeholder="Enter doctor name"
+                                <input type="text" name="nom" class="form-control" placeholder="Saisissez le nom du médecin"
                                     value="<?= h($nom) ?>" autocomplete="off">
                             </div>
                             <div class="select-wrapper">
                                 <i class="bi bi-heart-pulse"></i>
                                 <select name="specialite" class="form-select">
-                                    <option value="">All Specialties</option>
+                                    <option value="">Toutes les spécialités</option>
                                     <?php foreach ($specialites as $sp) { ?>
                                         <option value="<?= h($sp) ?>" <?= $sp === $specialite ? 'selected' : '' ?>><?= h($sp) ?></option>
                                     <?php } ?>
                                 </select>
                             </div>
                             <button type="submit" class="search-btn">
-                                <i class="bi bi-search"></i> Find Doctors
+                                <i class="bi bi-search"></i> Trouver des médecins
                             </button>
                         </div>
                     </form>
@@ -128,8 +127,8 @@ function lienRdv($idMedecin) {
 
                                 <div class="action-buttons">
                                     <button type="button" class="btn-secondary" data-bs-toggle="modal"
-                                        data-bs-target="#modalMedecin<?= (int) $m['id_medecin'] ?>">View Details</button>
-                                    <a href="<?= h(lienRdv($m['id_medecin'])) ?>" class="btn-primary text-center text-decoration-none">Book Now</a>
+                                        data-bs-target="#modalMedecin<?= (int) $m['id_medecin'] ?>">Voir les détails</button>
+                                    <a href="<?= h(lienRdv($m['id_medecin'])) ?>" class="btn-primary text-center text-decoration-none">Prenez rendez-vous dès maintenant</a>
                                 </div>
                             </div>
 

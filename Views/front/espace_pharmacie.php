@@ -5,6 +5,7 @@ require_once '../../Controllers/front/includes/session.php';
 require_once '../../Controllers/front/utilisateurC.php';
 require_once '../../Controllers/front/pharmacieC.php';
 require_once '../../Controllers/front/stockC.php';
+require_once '../../Controllers/front/reservationC.php';
 
 // compte conecter kahaw ichouf page 
 if (empty($_SESSION['id_utilisateur']) || $_SESSION['role'] !== 'pharmacie') {
@@ -27,6 +28,25 @@ $liste = $stockCtrl->listeStock($pro['id_pharmacie'])->fetchAll();
 $listeMedicaments = (new medicamentC())->listeMedicament()->fetchAll();
 $listeCategories = (new categorieC())->listeCategorie()->fetchAll();
 
+//liste des reservation de cette pharmacie
+$reservationCtrl = new reservationC();
+$listeReservations = $reservationCtrl->listeReservationsPharmacie($pro['id_pharmacie'])->fetchAll();
+//nombre en attente (pour le badge)
+$nbAttenteResa = 0;
+foreach ($listeReservations as $res) {
+    if ($res['statut'] === 'en_attente') {
+        $nbAttenteResa++;
+    }
+}
+//texte et couleur du badge de chaque statut
+$libStatut = [
+    'en_attente' => ['En attente', 'text-bg-warning'],
+    'confirmee' => ['Confirmée', 'text-bg-primary'],
+    'refusee' => ['Refusée', 'text-bg-danger'],
+    'retiree' => ['Retirée', 'text-bg-success'],
+    'annulee' => ['Annulée', 'text-bg-secondary']
+];
+
 $erreurs = [];
 $erreursAjout = [];
 $succes = "";
@@ -36,6 +56,8 @@ if (isset($_GET['ajout'])) {
     $succes = "Le médicament a été modifié.";
 } elseif (isset($_GET['suppr'])) {
     $succes = "Le médicament a été retiré de votre stock.";
+} elseif (isset($_GET['resa'])) {
+    $succes = "La réservation a été mise à jour.";
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $formType = $_POST['form_type'] ?? '';
@@ -60,6 +82,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $erreurs = $stockCtrl->supprimerStock($pro['id_pharmacie'], $_POST['id_stock'] ?? 0);
             if (empty($erreurs)) {
                 header('Location: espace_pharmacie.php?suppr=ok');
+                exit;
+            }
+        }
+    //idha ken reservation (confirmer, refuser, retiree)
+        elseif ($formType === 'reservation_reponse') {
+            $erreurs = $reservationCtrl->repondreReservation($pro['id_pharmacie'], $_POST['id_reservation'] ?? 0, $_POST['action'] ?? '');
+            if (empty($erreurs)) {
+                header('Location: espace_pharmacie.php?resa=ok');
                 exit;
             }
         }
@@ -118,10 +148,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <div class="profile-nav nav nav-pills flex-column" id="profile-nav" role="tablist">
                                     <a href="#stock" class="nav-link active" data-bs-toggle="pill" role="tab"
                                         aria-selected="true">
-                                        <i class="bi bi-person" aria-hidden="true"></i> Stock medicament
+                                        <i class="bi bi-box-seam" aria-hidden="true"></i> Stock medicament
                                     </a>
                                     <a href="#reservation" class="nav-link" data-bs-toggle="pill" role="tab">
-                                        <i class="bi bi-shield-lock" aria-hidden="true"></i> Reservation medicament
+                                        <i class="bi bi-calendar-check" aria-hidden="true"></i> Reservation medicament
+                                        <?php if ($nbAttenteResa > 0): ?>
+                                            <span class="badge bg-danger rounded-pill ms-1"><?= $nbAttenteResa ?></span>
+                                        <?php endif; ?>
                                     </a>
                                 </div>
                             </div>
@@ -227,24 +260,68 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                             </div>
                                     </div>
                                 </div>
-                            <!-- reservation -->
-                                <div class="tab-pane fade" id="reservation" role="tabpanel">
-                                    <div class="contact-form-card">
-                                        <h2>Les reservation des clients</h2>
-                                        <form action="" method="post" enctype="multipart/form-data">
-                                            <input type="hidden" name="form_type" value="reservation">
-                                            <div class="row gx-4">
-                                                     
-
-                                                <div class="col-12">
-                                                    <button type="submit" class="btn btn-submit w-auto px-5">
-                                                        Enregistrer les modifications
-                                                    </button>
-                                                </div>
+                                <!-- reservation -->
+                                    <div class="tab-pane fade" id="reservation" role="tabpanel">
+                                        <div class="contact-form-card">
+                                            <h2>Les reservation des clients</h2>
+                                            <p>Quand vous confirmez une réservation, la quantité est retirée de votre stock.</p>
+                                            <div class="table-responsive">
+                                                <table class="table align-middle">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Date</th>
+                                                            <th>Client</th>
+                                                            <th>Médicament</th>
+                                                            <th>Qté</th>
+                                                            <th>Total</th>
+                                                            <th>Statut</th>
+                                                            <th class="text-end">Actions</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <?php foreach ($listeReservations as $res): ?>
+                                                            <tr>
+                                                                <td><?= date('d/m/Y H:i', strtotime($res['date_creation'])) ?></td>
+                                                                <td>
+                                                                    <?= htmlspecialchars($res['prenom_patient'] . ' ' . $res['nom_patient'], ENT_QUOTES, 'UTF-8') ?><br>
+                                                                    <small class="text-body-secondary"><?= htmlspecialchars($res['telephone'] ?? '', ENT_QUOTES, 'UTF-8') ?></small>
+                                                                </td>
+                                                                <td><?= htmlspecialchars($res['medicament'], ENT_QUOTES, 'UTF-8') ?></td>
+                                                                <td><?= (int) $res['quantite'] ?></td>
+                                                                <td><?= number_format($res['quantite'] * $res['prix_unitaire'], 3, ',', ' ') ?> DT</td>
+                                                                <td>
+                                                                    <span class="badge <?= $libStatut[$res['statut']][1] ?>"><?= $libStatut[$res['statut']][0] ?></span>
+                                                                </td>
+                                                                <td class="text-end">
+                                                                    <?php if ($res['statut'] === 'en_attente'): ?>
+                                                                        <form action="" method="post" class="d-inline">
+                                                                            <input type="hidden" name="form_type" value="reservation_reponse">
+                                                                            <input type="hidden" name="id_reservation" value="<?= (int) $res['id_reservation'] ?>">
+                                                                            <button type="submit" name="action" value="confirmer" class="btn btn-sm btn-success">Confirmer</button>
+                                                                            <button type="submit" name="action" value="refuser" class="btn btn-sm btn-outline-danger">Refuser</button>
+                                                                        </form>
+                                                                    <?php elseif ($res['statut'] === 'confirmee'): ?>
+                                                                        <form action="" method="post" class="d-inline">
+                                                                            <input type="hidden" name="form_type" value="reservation_reponse">
+                                                                            <input type="hidden" name="id_reservation" value="<?= (int) $res['id_reservation'] ?>">
+                                                                            <button type="submit" name="action" value="retiree" class="btn btn-sm btn-success">Marquer retirée</button>
+                                                                        </form>
+                                                                    <?php else: ?>
+                                                                        <span class="text-body-secondary">—</span>
+                                                                    <?php endif; ?>
+                                                                </td>
+                                                            </tr>
+                                                        <?php endforeach; ?>
+                                                        <?php if (empty($listeReservations)): ?>
+                                                            <tr>
+                                                                <td colspan="7" class="text-center">Aucune réservation pour le moment.</td>
+                                                            </tr>
+                                                        <?php endif; ?>
+                                                    </tbody>
+                                                </table>
                                             </div>
-                                        </form>
+                                        </div>
                                     </div>
-                                </div>
                             </div>
                         </div>
                     <!-- fin Contenu -->
@@ -479,6 +556,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <script>
         document.addEventListener("DOMContentLoaded", function () {
             new bootstrap.Modal(document.getElementById('modalAjout')).show();
+        });
+        </script>
+        <?php endif; ?>
+    <!-- pour longlet resrvtion -->
+        <?php if (isset($_GET['resa']) || ($_POST['form_type'] ?? '') === 'reservation_reponse'): ?>
+        <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            bootstrap.Tab.getOrCreateInstance(document.querySelector('a[href="#reservation"]')).show();
         });
         </script>
         <?php endif; ?>

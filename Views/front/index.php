@@ -4,11 +4,26 @@ $currentPage = "index";
 
 require_once '../../Controllers/front/includes/session.php';
 require_once '../../Controllers/front/medecinC.php';
+require_once '../../Controllers/front/pharmacieC.php';
+require_once '../../Controllers/front/categorieC.php';
 
 // section "Find A Doctor" : 6 premiers medecins actifs + specialites pour la recherche
 $ctrlMedecin = new medecinC();
 $medecinsAccueil = array_slice($ctrlMedecin->rechercherMedecins(), 0, 6);
 $specialitesAccueil = $ctrlMedecin->listeSpecialites();
+// section trouver une pharmacie
+$toutesPharmacies = (new pharmacieC())->listePharmacies()->fetchAll();
+$gardes = [];
+$autres = [];
+foreach ($toutesPharmacies as $p) {
+  if ((int) $p['est_de_garde'] === 1) {
+    $gardes[] = $p;
+  } else {
+    $autres[] = $p;
+  }
+}
+$pharmaciesAccueil = array_slice(array_merge($gardes, $autres), 0, 6);
+$categoriesAccueil = (new categorieC())->listeCategorie()->fetchAll();
 
 if (!function_exists('h')) {
   function h($t) {
@@ -282,8 +297,7 @@ function lienRdvAccueil($idMedecin) {
 
       <!-- Section Title -->
       <div class="container section-title" data-aos="fade-up">
-        <h2>Find A Doctor</h2>
-        <p>Necessitatibus eius consequatur ex aliquid fuga eum quidem sint consectetur velit</p>
+        <h2>Trouver un médecin</h2>
       </div><!-- End Section Title -->
 
       <div class="container" data-aos="fade-up" data-aos-delay="100">
@@ -291,19 +305,18 @@ function lienRdvAccueil($idMedecin) {
         <div class="row justify-content-center mb-5" data-aos="fade-up" data-aos-delay="200">
           <div class="col-lg-8 text-center">
             <div class="search-section">
-              <h3 class="search-title">Find Your Perfect Healthcare Provider</h3>
-              <p class="search-subtitle">Search through our comprehensive directory of experienced medical professionals
-              </p>
+              <h3 class="search-title">Trouvez le professionnel de santé qui vous correspond parfaitement</h3>
+              <p class="search-subtitle">Parcourez notre répertoire complet de professionnels de santé expérimentés</p>
               <form class="search-form" action="liste_medecins.php" method="get">
                 <div class="search-input-group">
                   <div class="input-wrapper">
                     <i class="bi bi-person"></i>
-                    <input type="text" class="form-control" name="nom" placeholder="Enter doctor name">
+                    <input type="text" class="form-control" name="nom" placeholder="Saisissez le nom du médecin">
                   </div>
                   <div class="select-wrapper">
                     <i class="bi bi-heart-pulse"></i>
                     <select class="form-select" name="specialite">
-                      <option value="">All Specialties</option>
+                      <option value="">Toutes les spécialités</option>
                       <?php foreach ($specialitesAccueil as $sp) { ?>
                         <option value="<?= h($sp) ?>"><?= h($sp) ?></option>
                       <?php } ?>
@@ -311,7 +324,7 @@ function lienRdvAccueil($idMedecin) {
                   </div>
                   <button type="submit" class="search-btn">
                     <i class="bi bi-search"></i>
-                    Find Doctors
+                    Trouver des médecins
                   </button>
                 </div>
               </form>
@@ -348,8 +361,8 @@ function lienRdvAccueil($idMedecin) {
               <span class="review-count"><?= h($m['horaires_travail'] ?: 'Horaires non précisés') ?></span>
             </div>
             <div class="action-buttons">
-              <a href="liste_medecins.php?nom=<?= urlencode($m['nom']) ?>" class="btn-secondary text-center text-decoration-none">View Details</a>
-              <a href="<?= h(lienRdvAccueil($m['id_medecin'])) ?>" class="btn-primary text-center text-decoration-none">Book Now</a>
+              <a href="liste_medecins.php?nom=<?= urlencode($m['nom']) ?>" class="btn-secondary text-center text-decoration-none">Voir les détails</a>
+              <a href="<?= h(lienRdvAccueil($m['id_medecin'])) ?>" class="btn-primary text-center text-decoration-none">Prenez rendez-vous dès maintenant</a>
             </div>
           </div><!-- End Doctor Profile -->
           <?php } ?>
@@ -357,7 +370,7 @@ function lienRdvAccueil($idMedecin) {
 
         <div class="text-center mt-5" data-aos="fade-up" data-aos-delay="700">
           <a href="liste_medecins.php" class="btn-view-all">
-            View All Doctors
+            Voir tous les médecins
             <i class="bi bi-arrow-right"></i>
           </a>
         </div>
@@ -365,6 +378,93 @@ function lienRdvAccueil($idMedecin) {
       </div>
 
     </section><!-- /Find A Doctor Section -->
+
+    <!-- Find A Pharmacy Section -->
+    <section id="find-a-pharmacy" class="find-a-doctor section">
+
+      <div class="container section-title" data-aos="fade-up">
+        <h2>Trouver un médicament ou une pharmacie</h2>
+      </div>
+
+      <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+        <div class="row justify-content-center mb-5" data-aos="fade-up" data-aos-delay="200">
+          <div class="col-lg-8 text-center">
+            <div class="search-section">
+              <h3 class="search-title">Cherchez un médicament et comparez les prix dans les pharmacies</h3>
+              <p class="search-subtitle">Voyez en un coup d'œil quelle pharmacie l'a en stock</p>
+              <form class="search-form" action="recherche_medicament.php" method="get">
+                <div class="search-input-group">
+                  <div class="input-wrapper">
+                    <i class="bi bi-capsule"></i>
+                    <input type="text" class="form-control" name="nom" placeholder="Nom du médicament">
+                  </div>
+                  <div class="select-wrapper">
+                    <i class="bi bi-tags"></i>
+                    <select class="form-select" name="categorie">
+                      <option value="0">Toutes les catégories</option>
+                      <?php foreach ($categoriesAccueil as $c) { ?>
+                        <option value="<?= (int) $c['id_categorie'] ?>"><?= h($c['nom']) ?></option>
+                      <?php } ?>
+                    </select>
+                  </div>
+                  <button type="submit" class="search-btn">
+                    <i class="bi bi-search"></i>
+                    Trouver un médicament
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="doctors-grid" data-aos="fade-up" data-aos-delay="300">
+          <?php if (empty($pharmaciesAccueil)) { ?>
+            <p class="text-center text-muted">Aucune pharmacie disponible pour le moment.</p>
+          <?php } ?>
+          <?php foreach ($pharmaciesAccueil as $k => $p) {
+            $photo = !empty($p['photo_profil_url']) ? $p['photo_profil_url'] : 'assets/uploads/default-avatar.svg';
+            $estNuit = $p['type_ouverture'] === 'nuit';
+            $deGarde = (int) $p['est_de_garde'] === 1;
+            $statutLabel = $deGarde ? 'De garde' : ($estNuit ? 'Pharmacie de nuit' : 'Pharmacie de jour');
+          ?>
+          <div class="doctor-profile" data-aos="zoom-in" data-aos-delay="<?= 100 * ($k + 1) ?>">
+            <div class="profile-header">
+              <div class="doctor-avatar">
+                <img src="../<?= h($photo) ?>" alt="<?= h($p['nom_officine']) ?>" loading="lazy">
+                <span class="status-indicator <?= ($deGarde || $estNuit) ? 'available' : 'busy' ?>"
+                  title="<?= h($statutLabel) ?>"></span>
+              </div>
+              <div class="doctor-details">
+                <h4><?= h($p['nom_officine']) ?></h4>
+                <span class="specialty-tag"><?= h($statutLabel) ?></span>
+                <div class="experience-info">
+                  <i class="bi bi-geo-alt me-2"></i>
+                  <span><?= h($p['ville'] ?: 'Ville non précisée') ?></span>
+                </div>
+              </div>
+            </div>
+            <div class="rating-section">
+              <i class="bi bi-clock me-2"></i>
+              <span class="review-count"><?= h($p['horaires_ouverture'] ?: 'Horaires non précisés') ?></span>
+            </div>
+            <div class="action-buttons">
+              <a href="pharmacie.php?id=<?= (int) $p['id_pharmacie'] ?>" class="btn-primary text-center text-decoration-none">Voir le catalogue</a>
+            </div>
+          </div><!-- End Pharmacy Profile -->
+          <?php } ?>
+        </div>
+
+        <div class="text-center mt-5" data-aos="fade-up" data-aos-delay="700">
+          <a href="liste_pharmacie.php" class="btn-view-all">
+            Voir toutes les pharmacies
+            <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+
+      </div>
+
+    </section><!-- /Find A Pharmacy Section -->
 
     <!-- Call To Action Section -->
     <section id="call-to-action" class="call-to-action section light-background">
