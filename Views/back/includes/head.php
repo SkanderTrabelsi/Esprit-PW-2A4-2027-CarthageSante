@@ -101,6 +101,7 @@
     <!--begin::Required Plugin(AdminLTE)-->
     <link rel="stylesheet" href="../assets/css/admin.css" />
     <!--end::Required Plugin(AdminLTE)-->
+    <link rel="stylesheet" href="../assets/css/admin-layout-fix.css" />
 
     <!-- jsvectormap -->
     <link

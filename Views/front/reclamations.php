@@ -9,7 +9,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  if(!hash_equals($_SESSION['csrf_token'],(string)($_POST['csrf']??'')))$err="Session expirée. Rechargez la page.";
  else {$d=['sujet'=>trim($_POST['sujet']??''),'categorie'=>$_POST['categorie']??'autre','description'=>trim($_POST['description']??'')];
  if($d['sujet']===''||mb_strlen($d['sujet'])>150||$d['description']===''||mb_strlen($d['description'])>5000||!in_array($d['categorie'],['service','technique','medecin','pharmacie','autre'],true))$err="Veuillez remplir correctement les champs.";
- else {try{$service->creer((int)$_SESSION['id_utilisateur'],$d);$ok="Votre réclamation a été envoyée à l'administration.";}catch(Throwable $e){$err="Impossible d'enregistrer la réclamation.";}}}
+ else {try{$service->creer((int)$_SESSION['id_utilisateur'],$d);$ok="Votre réclamation a été envoyée à l'administration.";}catch(Throwable $e){error_log("Erreur dépôt réclamation : ".$e->getMessage());$err="Impossible d'enregistrer la réclamation. Vérifiez que les tables du module Réclamations sont importées dans carthage_sante.";}}}
 }
 $liste=$service->mesReclamations((int)$_SESSION['id_utilisateur']);$reponses=$service->reponsesPourUtilisateur((int)$_SESSION['id_utilisateur']);
 $statuts=['nouvelle'=>'Nouvelle','en_cours'=>'En cours','resolue'=>'Résolue','rejetee'=>'Rejetée'];

@@ -26,9 +26,11 @@ class ReponseController
 
     public function pourReclamation(int $id): array
         {
-            $sql = "SELECT rp.*, u.nom, u.prenom
+            $sql = "SELECT rp.*,
+                           COALESCE(u.nom, '') AS nom,
+                           COALESCE(u.prenom, 'Administration') AS prenom
                     FROM reponses rp
-                    JOIN utilisateurs u ON u.id_utilisateur = rp.id_utilisateur
+                    LEFT JOIN utilisateurs u ON u.id_utilisateur = rp.id_utilisateur
                     WHERE rp.id_reclamation = :id
                     ORDER BY rp.date_reponse ASC";
     
