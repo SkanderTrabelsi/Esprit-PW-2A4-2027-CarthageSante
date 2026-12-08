@@ -4,9 +4,7 @@ require_once __DIR__ . '/../../Models/reservation.php';
 
 class reservationC{
 
-    // ================== compteurs ==================
-
-    //reservations en cours de ce medicament dans cette pharmacie
+    //reservations en cours de ce medicament fel pharmacie hzshi
     public function nbReservationsActives($id_pharmacie,$id_medicament){
         $db=config::getConnexion();
         try{
@@ -38,7 +36,7 @@ class reservationC{
         }
     }
 
-    //reservations en cours du meme patient pour ce medicament dans cette pharmacie
+    //ken patien andou reserv deja fel dwe hedha fel pharmacie hedi
     public function nbReservationsPatient($id_patient,$id_pharmacie,$id_medicament){
         $db=config::getConnexion();
         try{
@@ -58,9 +56,7 @@ class reservationC{
         }
     }
 
-    // ================== lectures ==================
-
-    //les reservations recues par une pharmacie (avec le client et le medicament)
+    //les reservations recues par l pharmacie
     public function listeReservationsPharmacie($id_pharmacie){
         $db=config::getConnexion();
         try{
@@ -81,7 +77,7 @@ class reservationC{
         }
     }
 
-    //les reservations d'un patient (avec la pharmacie et le medicament)
+    //les reservations d'un patient 
     public function listeReservationsPatient($id_patient){
         $db=config::getConnexion();
         try{
@@ -114,7 +110,7 @@ class reservationC{
         }
     }
 
-    //quantite et prix du medicament dans cette pharmacie (seulement si le compte de la pharmacie est actif)
+    //quantite et prix du medicament dans cette pharmacie 
     public function stockDispo($id_pharmacie,$id_medicament){
         $db=config::getConnexion();
         try{
@@ -134,7 +130,7 @@ class reservationC{
         }
     }
 
-    //est ce que ce compte est un patient actif
+    //est ce que el compte est actif
     public function patientactif($id){
         $db=config::getConnexion();
         try{
@@ -148,8 +144,6 @@ class reservationC{
             die("Erreur ".$e->getMessage());
         }
     }
-
-    // ================== ajout ==================
 
     public function addReservation($r){
         $db=config::getConnexion();
@@ -170,8 +164,6 @@ class reservationC{
             die("Erreur ".$e->getMessage());
         }
     }
-
-    // ================== fonctions mta les pages ==================
 
     //un patient place une reservation
     public function placerReservation($id_patient,$id_pharmacie,$id_medicament,array $post): array{
@@ -215,10 +207,12 @@ class reservationC{
         //el prix ykhouh mel stock (mouch mel formulaire)
         $r = new reservation((int) $id_patient,(int) $id_pharmacie,(int) $id_medicament,(int) $qut,(string) $stock['prix']);
         $this->addReservation($r);
+        //nabathou el email mta nouv reserv
+        $this->notifierNouvelleReservation($id_patient, $id_pharmacie, $id_medicament, (int) $qut, (string) $stock['prix']);
         return [];
     }
 
-    //la pharmacie repond a une reservation : confirmer / refuser / retiree
+    //la pharmacie tbadel statue mta reservation 
     public function repondreReservation($id_pharmacie,$id_reservation,$action): array{
         $erreurs = [];
         $r = $this->affReservation((int) $id_reservation);
@@ -248,8 +242,6 @@ class reservationC{
         }
         return $this->changerStatut($r, 'annulee');
     }
-
-    // ================== fonction privee ==================
 
     //changement de statut avec les regles et le stock ($r = la ligne de la reservation)
     private function changerStatut($r,$nouveau): array{
@@ -292,6 +284,7 @@ class reservationC{
                     ":idp" => $r['id_pharmacie'],
                     ":idm" => $r['id_medicament']
                 ]);
+                $this->verifierAlerteStockReservation($r['id_pharmacie'], $r['id_medicament']);
                 if($req->rowCount() === 0){
                     $db->rollBack();
                     $erreurs[] = "Stock insuffisant pour confirmer cette reservation.";
@@ -319,6 +312,73 @@ class reservationC{
             $erreurs[] = "Une erreur est survenue, reessayez.";
             return $erreurs;
         }
+    }
+
+    //fonction lel notif nouv reservation wala stock nkos bad confirmation
+
+    private function notifierNouvelleReservation($id_patient, $id_pharmacie, $id_medicament, $quantite, $prixUnitaire){
+        $db = config::getConnexion();
+        $req = $db->prepare("SELECT u_ph.email AS email_pharmacie, p.nom_officine,
+                m.nom AS medicament,
+                u_pat.nom AS nom_patient, u_pat.prenom AS prenom_patient, u_pat.telephone
+            FROM pharmacies p
+            INNER JOIN utilisateurs u_ph ON p.id_utilisateur = u_ph.id_utilisateur
+            INNER JOIN medicaments m ON m.id_medicament = :idm
+            INNER JOIN utilisateurs u_pat ON u_pat.id_utilisateur = :ipat
+            WHERE p.id_pharmacie = :idp
+            LIMIT 1");
+        $req->execute([
+            ":idp"  => (int) $id_pharmacie,
+            ":idm"  => (int) $id_medicament,
+            ":ipat" => (int) $id_patient
+        ]);
+        $d = $req->fetch();
+        if (!$d || empty($d['email_pharmacie'])) {
+            return;
+        }
+
+        $total = (float) $quantite * (float) $prixUnitaire;
+        $sujet = "Nouvelle réservation : " . $d['medicament'] . " – " . $d['nom_officine'];
+        $contenu = '<p>Bonjour <strong>' . htmlspecialchars($d['nom_officine'], ENT_QUOTES, 'UTF-8') . '</strong>,</p>'
+            . '<p>Une nouvelle demande de réservation vient d\'être enregistrée sur <strong>Carthage Santé</strong> :</p>'
+            . '<ul>'
+            . '<li><strong>Médicament :</strong> ' . htmlspecialchars($d['medicament'], ENT_QUOTES, 'UTF-8') . '</li>'
+            . '<li><strong>Quantité :</strong> ' . (int) $quantite . '</li>'
+            . '<li><strong>Prix unitaire :</strong> ' . number_format((float) $prixUnitaire, 3, ',', ' ') . ' DT</li>'
+            . '<li><strong>Total estimé :</strong> ' . number_format($total, 3, ',', ' ') . ' DT</li>'
+            . '<li><strong>Patient :</strong> ' . htmlspecialchars($d['prenom_patient'] . ' ' . $d['nom_patient'], ENT_QUOTES, 'UTF-8')
+            . (!empty($d['telephone']) ? ' (' . htmlspecialchars($d['telephone'], ENT_QUOTES, 'UTF-8') . ')' : '') . '</li>'
+            . '</ul>';
+
+        require_once __DIR__ . '/mailC.php';
+        (new mailC())->envoyer($d['email_pharmacie'], $sujet, $contenu);
+    }
+
+    private function verifierAlerteStockReservation($id_pharmacie, $id_medicament){
+        $db = config::getConnexion();
+        $req = $db->prepare("SELECT s.quantite, u.email, p.nom_officine, m.nom AS medicament
+            FROM stocks s
+            INNER JOIN pharmacies p ON s.id_pharmacie = p.id_pharmacie
+            INNER JOIN utilisateurs u ON p.id_utilisateur = u.id_utilisateur
+            INNER JOIN medicaments m ON s.id_medicament = m.id_medicament
+            WHERE s.id_pharmacie = :idp AND s.id_medicament = :idm
+            LIMIT 1");
+        $req->execute([
+            ":idp" => (int) $id_pharmacie,
+            ":idm" => (int) $id_medicament
+        ]);
+        $row = $req->fetch();
+        if (!$row || empty($row['email']) || (int) $row['quantite'] > 5) {
+            return;
+        }
+
+        $sujet = "Alerte stock faible : " . $row['medicament'] . " (" . (int) $row['quantite'] . " restant(s))";
+        $contenu = '<p>Bonjour <strong>' . htmlspecialchars($row['nom_officine'], ENT_QUOTES, 'UTF-8') . '</strong>,</p>'
+            . '<p>Après confirmation d\'une réservation, le stock de <strong>' . htmlspecialchars($row['medicament'], ENT_QUOTES, 'UTF-8') . '</strong> '
+            . 'est désormais de <strong>' . (int) $row['quantite'] . ' unité(s)</strong> (seuil inférieur ou égal à 5).</p>';
+
+        require_once __DIR__ . '/mailC.php';
+        (new mailC())->envoyer($row['email'], $sujet, $contenu);
     }
 }
 

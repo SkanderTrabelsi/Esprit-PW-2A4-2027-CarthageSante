@@ -21,9 +21,9 @@ if (!function_exists('navActive')) {
 
             <nav id="navmenu" class="navmenu">
                 <ul>
-                    <li><a href="index.php" class="<?php echo navActive('index', $currentPage); ?>">Home</a></li>
                     <li><a href="liste_medecins.php" class="<?php echo navActive('liste_medecins', $currentPage); ?>">Médecins</a></li>
                     <li><a href="liste_pharmacie.php" class="<?php echo navActive('liste_pharmacie', $currentPage); ?>">Pharmacies</a></li>
+                    <li><a href="recherche_medicament.php" class="<?php echo navActive('recherche_medicament', $currentPage); ?>">Médicaments</a></li>
                     <li><a href="don_sang.php" class="<?php echo navActive('don_sang', $currentPage); ?>">Don de sang</a></li>
                     <li><a href="forum.php" class="<?php echo navActive('forum', $currentPage); ?>">Forum</a></li>
                     <li><a href="contact.php" class="<?php echo navActive('contact', $currentPage); ?>">Contact</a></li>
@@ -70,6 +70,7 @@ if (!function_exists('navActive')) {
                                          <?php if ($nbAttente > 0): ?><span class="badge bg-danger rounded-pill ms-1" title="Rendez-vous à venir"><?= $nbAttente ?></span><?php endif; ?>
                                           </a></li>
                                         <li><a href="mes_ordonnances.php" class="<?php echo navActive('mes_ordonnances', $currentPage); ?>"><i class="bi bi-file-earmark-medical me-2"></i>Mes ordonnances</a></li>
+                                        <li><a href="mes_reservations.php" class="<?php echo navActive('mes_reservations', $currentPage); ?>"><i class="bi bi-capsule me-2"></i>Mes réservations</a></li>
                                     <?php endif; ?>
                                     <?php if ($_SESSION['role'] === 'admin'){ ?>
                                         <li><a href="../back/index.php"><i class="bi bi-speedometer2 me-2"></i>Backoffice</a></li>

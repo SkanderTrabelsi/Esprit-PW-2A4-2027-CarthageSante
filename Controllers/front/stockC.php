@@ -30,6 +30,37 @@ class stockC{
         }
     }
 
+    //pour la recherche mta dwe lel patien
+    public function rechercheMedicament($nom, $id_categorie, $garde){
+        $db=config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT m.id_medicament, m.nom AS medicament, m.description, c.nom AS categorie,
+                stocks.prix, stocks.quantite, stocks.image,
+                p.id_pharmacie, p.nom_officine, p.ville, p.adresse, p.type_ouverture, p.est_de_garde
+                FROM stocks
+                INNER JOIN medicaments m ON stocks.id_medicament = m.id_medicament
+                INNER JOIN categories_medicament c ON m.id_categorie = c.id_categorie
+                INNER JOIN pharmacies p ON stocks.id_pharmacie = p.id_pharmacie
+                INNER JOIN utilisateurs u ON p.id_utilisateur = u.id_utilisateur
+                WHERE u.statut = 'actif'
+                AND stocks.quantite > 0
+                AND m.nom LIKE :nom
+                AND (:cat1 = 0 OR m.id_categorie = :cat2)
+                AND (:g1 = 0 OR p.est_de_garde = 1)
+                ORDER BY m.nom, stocks.prix"
+            );
+            $req->execute([
+                ":nom" => '%' . $nom . '%',
+                ":cat1" => (int) $id_categorie,
+                ":cat2" => (int) $id_categorie,
+                ":g1" => (int) $garde
+            ]);
+            return $req;
+        }catch(Exception $e){
+            die("Erreur ".$e->getMessage());
+        }
+    }
+
     public function affStock($id_stock, $id_pharmacie){
         $db=config::getConnexion();
         try{
@@ -299,6 +330,8 @@ class stockC{
                 ":ids" => $id_s,
                 "idp" => $id_pharmacie
             ]);
+            //nverifiw stock
+            $this->verifierEtNotifierStockFaible($id_pharmacie, $stockActuel['id_medicament'], $qut);
             //photo jdida tsajlet donc nfas5ou el 9dima
             if ($photoEnvoyee) {
                 $this->supprimerPhoto($stockActuel['image']);
@@ -349,6 +382,38 @@ class stockC{
         if (is_file($fichier)) {
             unlink($fichier);
         }
+    }
+
+    //pour envoi email si stock akal men 5 
+    private function verifierEtNotifierStockFaible($id_pharmacie, $id_medicament, $quantiteActuelle){
+        if ((int) $quantiteActuelle > 5) {
+            return;
+        }
+
+        $db = config::getConnexion();
+        $req = $db->prepare("SELECT u.email, u.prenom, u.nom, p.nom_officine, m.nom AS medicament
+            FROM pharmacies p
+            INNER JOIN utilisateurs u ON p.id_utilisateur = u.id_utilisateur
+            INNER JOIN medicaments m ON m.id_medicament = :idm
+            WHERE p.id_pharmacie = :idp
+            ");
+        $req->execute([
+            ":idp" => (int) $id_pharmacie,
+            ":idm" => (int) $id_medicament
+        ]);
+        $info = $req->fetch();
+        if (!$info || empty($info['email'])) {
+            return;
+        }
+
+        $sujet = "Alerte stock faible : " . $info['medicament'] . " (" . (int) $quantiteActuelle . " restant(s))";
+        $contenu = '<p>Bonjour ' . htmlspecialchars($info['nom_officine'], ENT_QUOTES, 'UTF-8') . ',</p>'
+            . '<p>Le stock du médicament <strong>' . htmlspecialchars($info['medicament'], ENT_QUOTES, 'UTF-8') . '</strong> '
+            . 'a atteint un niveau critique : <strong>' . (int) $quantiteActuelle . ' unité(s)</strong> restante(s) (seuil inférieur ou égal à 5).</p>'
+            . '<p>Pensez à réapprovisionner votre stock depuis votre espace pharmacie sur <strong>Carthage Santé</strong>.</p>';
+
+        require_once __DIR__ . '/mailC.php';
+        (new mailC())->envoyer($info['email'], $sujet, $contenu);
     }
 }
 ?> 

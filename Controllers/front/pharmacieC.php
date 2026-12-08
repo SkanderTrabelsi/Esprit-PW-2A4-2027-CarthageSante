@@ -8,7 +8,8 @@ class pharmacieC{
             $liste = $db->query("SELECT pharmacies.*, utilisateurs.telephone, utilisateurs.photo_profil_url
                 FROM pharmacies
                 INNER JOIN utilisateurs ON pharmacies.id_utilisateur = utilisateurs.id_utilisateur
-                WHERE utilisateurs.statut = 'actif'");
+                WHERE utilisateurs.statut = 'actif'
+                ORDER BY pharmacies.nom_officine");
             return $liste;
         }catch(Exception $e){
             die("Erreur: ".$e->getMessage());

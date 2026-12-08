@@ -16,6 +16,14 @@ if ($ph === false) {
 
 //catalogue de la pharmacie
 $liste = (new stockC())->listeStock($id)->fetchAll();
+//crea mta3 liste de categorie lel filtre
+$categoriesCatalogue = [];
+foreach ($liste as $item) {
+    if (!in_array($item['categorie'], $categoriesCatalogue)) {
+        $categoriesCatalogue[] = $item['categorie'];
+    }
+}
+sort($categoriesCatalogue);
 
 //seul un patient connecte peut reserver
 $estPatient = (!empty($_SESSION['id_utilisateur']) && ($_SESSION['role'] ?? '') === 'patient');
@@ -135,6 +143,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <!-- catalogue -->
                     <h2 class="h4 mb-3">Médicaments disponibles</h2>
+                    <!-- recherche dans le catalogue -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <input type="search" id="recherche-med" class="form-control"
+                                placeholder="Rechercher un médicament ou une catégorie" autocomplete="off">
+                        </div>
+                        <div class="col-md-4">
+                            <select id="filtre-categorie" class="form-select">
+                                <option value="all">Toutes les catégories</option>
+                                <?php foreach ($categoriesCatalogue as $cat): ?>
+                                    <option value="<?= htmlspecialchars($cat, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($cat, ENT_QUOTES, 'UTF-8') ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
                     <div class="row g-4">
                         <?php foreach ($liste as $item): ?>
                             <?php
@@ -150,7 +173,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     $etat = 'En stock';
                                 }
                             ?>
-                            <div class="col-sm-6 col-lg-4">
+                            <div class="col-sm-6 col-lg-4 carte-medicament"
+                                data-nom="<?= htmlspecialchars($item['nom'], ENT_QUOTES, 'UTF-8') ?>"
+                                data-cat="<?= htmlspecialchars($item['categorie'], ENT_QUOTES, 'UTF-8') ?>">
                                 <div class="card medicament-card card-statique h-100">
                                     <img src="../<?= htmlspecialchars($item['image'], ENT_QUOTES, 'UTF-8') ?>"
                                         class="card-img-top medicament-img"
@@ -196,6 +221,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <p class="text-center mb-0">Cette pharmacie n'a pas encore publié de médicaments.</p>
                             </div>
                         <?php endif; ?>
+                        <div id="aucun-resultat" class="col-12 d-none">
+                            <p class="text-center mb-0">Aucun médicament ne correspond à votre recherche.</p>
+                        </div>
                     </div>
             </div>
         </section>
@@ -203,5 +231,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <?php require_once './includes/footer.php'; ?>
     <?php require_once './includes/scripts.php'; ?>
+    <script src="../assets/js/pharmacie.js"></script>
 </body>
 </html>     
