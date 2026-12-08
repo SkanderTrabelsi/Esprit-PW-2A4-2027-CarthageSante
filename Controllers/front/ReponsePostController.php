@@ -7,7 +7,7 @@
  * qui retourne un objet PDO. Adaptez le require_once et la méthode db() si
  * votre projet utilise un autre nom de fichier ou de classe.
  */
-require_once __DIR__ . '/../../config.php';
+require_once __DIR__ . '/../../db.php';
 
 class ReponsePostController
 {

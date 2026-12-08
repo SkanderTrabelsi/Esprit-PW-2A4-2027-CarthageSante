@@ -8,6 +8,34 @@ if (!function_exists('navActive')) {
         return $page === $currentPage ? 'active' : '';
     }
 }
+
+$isLoggedIn = !empty($_SESSION['id_utilisateur']);
+$role = $_SESSION['role'] ?? '';
+$nbAttente = 0;
+
+if ($isLoggedIn && in_array($role, ['medecin', 'patient'], true)) {
+    require_once __DIR__ . '/../../../Controllers/front/rendez_vousC.php';
+    $ctrlBadge = new rendez_vousC();
+    $userId = (int) $_SESSION['id_utilisateur'];
+
+    if ($role === 'medecin') {
+        $idMedecin = $ctrlBadge->idMedecinParUtilisateur($userId);
+        if (!empty($idMedecin)) {
+            $nbAttente = (int) $ctrlBadge->nombreEnAttenteMedecin((int) $idMedecin);
+        }
+    } else {
+        $nbAttente = (int) $ctrlBadge->nombreAVenirPatient($userId);
+    }
+}
+
+$prenom = htmlspecialchars((string) ($_SESSION['prenom'] ?? ''), ENT_QUOTES, 'UTF-8');
+$nom = htmlspecialchars((string) ($_SESSION['nom'] ?? ''), ENT_QUOTES, 'UTF-8');
+$nomComplet = trim($prenom . ' ' . $nom);
+$photoRaw = trim((string) ($_SESSION['photo'] ?? ''));
+$photoSrc = $photoRaw !== '' ? '../' . ltrim($photoRaw, '/') : '../assets/img/default-avatar.png';
+$photoSafe = htmlspecialchars($photoSrc, ENT_QUOTES, 'UTF-8');
+$dateCreationRaw = $_SESSION['date_creation'] ?? '';
+$dateCreationSafe = !empty($dateCreationRaw) ? htmlspecialchars(date('d/m/Y', strtotime((string) $dateCreationRaw)), ENT_QUOTES, 'UTF-8') : '';
 ?>
 <header id="header" class="header fixed-top">
 
