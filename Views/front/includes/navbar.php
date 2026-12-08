@@ -92,6 +92,28 @@ $dateCreationSafe = !empty($dateCreationRaw) ? htmlspecialchars(date('d/m/Y', st
                                         </div>
                                     </li>
                                     <li><a href="profile.php?id=<?php echo($_SESSION['id_utilisateur']) ?>" class="<?php echo navActive('profile', $currentPage); ?>"><i class="bi bi-person me-2"></i>Profil</a></li>
+                                    <?php if (in_array($_SESSION['role'] ?? '', ['patient', 'admin'], true)): ?>
+                                        <li><a href="alertes.php"><i class="bi bi-exclamation-triangle me-2"></i>Alertes d'urgence</a></li>
+                                        <li><a href="equipements.php"><i class="bi bi-box-seam me-2"></i>Mes équipements</a></li>
+                                        <li><a href="reclamations.php"><i class="bi bi-chat-square-text me-2"></i>Réclamations</a></li>
+                                    <?php endif; ?>
+                                    <?php if (($_SESSION['role'] ?? '') === 'medecin'): ?>
+                                        <li><a href="espace_medecin.php#urgences-affectees"><i class="bi bi-clipboard2-pulse me-2"></i>Urgences affectées</a></li>
+                                    <?php endif; ?>
+                                    <?php
+                                    $nbNotifications = 0;
+                                    if (!empty($_SESSION['id_utilisateur'])) {
+                                        require_once __DIR__ . '/../../../Controllers/front/notifications/NotificationController.php';
+                                        try {
+                                            $nbNotifications = (new NotificationController())->nombreNonLues((int) $_SESSION['id_utilisateur']);
+                                        } catch (Throwable $e) {
+                                            $nbNotifications = 0;
+                                        }
+                                    }
+                                    ?>
+                                    <li><a href="notifications.php"><i class="bi bi-bell me-2"></i>Notifications
+                                        <?php if ($nbNotifications > 0): ?><span class="badge bg-danger rounded-pill ms-1"><?= $nbNotifications ?></span><?php endif; ?>
+                                    </a></li>
                                     <!-- liens patient : dans le menu deroulant -->
                                     <?php if ($_SESSION['role'] === 'patient'): ?>
                                         <li><a href="liste_rdv.php" class="<?php echo navActive('liste_rdv', $currentPage); ?>"><i class="bi bi-calendar-check me-2"></i>Mes rendez-vous

@@ -44,6 +44,24 @@ INSERT INTO `admin` (`id_admin`, `id_utilisateur`, `niveau_acces`) VALUES
 -- --------------------------------------------------------
 
 --
+-- Structure de la table `alertes_urgence`
+--
+
+CREATE TABLE `alertes_urgence` (
+  `id_alerte` int(11) NOT NULL,
+  `id_utilisateur` int(11) NOT NULL,
+  `titre` varchar(150) NOT NULL,
+  `type_urgence` enum('don_sang','medicale','materiel','autre') NOT NULL,
+  `description` text NOT NULL,
+  `localisation` varchar(255) NOT NULL,
+  `niveau_priorite` enum('faible','moyenne','elevee','critique') NOT NULL DEFAULT 'moyenne',
+  `statut` enum('en_attente','en_cours','traitee','annulee') NOT NULL DEFAULT 'en_attente',
+  `date_creation` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Structure de la table `categories_medicament`
 --
 
@@ -159,6 +177,38 @@ INSERT INTO `dossier` (`id_dossier`, `id_utilisateur`, `date_creation`, `anteced
 -- --------------------------------------------------------
 
 --
+-- Structure de la table `equipements_urgence`
+--
+
+CREATE TABLE `equipements_urgence` (
+  `id_equipement` int(11) NOT NULL,
+  `id_alerte` int(11) NOT NULL,
+  `type_besoin` enum('sang','materiel_medical','medicament','autre') NOT NULL,
+  `nom_equipement` varchar(150) NOT NULL,
+  `groupe_sanguin` enum('A+','A-','B+','B-','AB+','AB-','O+','O-') DEFAULT NULL,
+  `quantite` int(11) NOT NULL DEFAULT 1,
+  `description` text NOT NULL,
+  `statut` enum('disponible','recherche','satisfait') NOT NULL DEFAULT 'recherche',
+  `date_creation` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `historique_urgences`
+--
+
+CREATE TABLE `historique_urgences` (
+  `id_historique` int(11) NOT NULL,
+  `id_alerte` int(11) NOT NULL,
+  `statut` varchar(30) NOT NULL,
+  `message` text NOT NULL,
+  `date_changement` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Structure de la table `maladie`
 --
 
@@ -195,7 +245,8 @@ CREATE TABLE `medecins` (
   `latitude` decimal(10,8) DEFAULT NULL,
   `longitude` decimal(11,8) DEFAULT NULL,
   `horaires_travail` varchar(255) DEFAULT NULL,
-  `teleconsultation_active` tinyint(1) DEFAULT 0
+  `teleconsultation_active` tinyint(1) DEFAULT 0,
+  `disponible` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -448,6 +499,14 @@ ALTER TABLE `admin`
   ADD UNIQUE KEY `id_utilisateur` (`id_utilisateur`);
 
 --
+-- Index pour la table `alertes_urgence`
+--
+ALTER TABLE `alertes_urgence`
+  ADD PRIMARY KEY (`id_alerte`),
+  ADD KEY `idx_alerte_utilisateur` (`id_utilisateur`),
+  ADD KEY `idx_alerte_statut_priorite` (`statut`,`niveau_priorite`);
+
+--
 -- Index pour la table `categories_medicament`
 --
 ALTER TABLE `categories_medicament`
@@ -483,6 +542,20 @@ ALTER TABLE `documents`
 ALTER TABLE `dossier`
   ADD PRIMARY KEY (`id_dossier`),
   ADD UNIQUE KEY `unique_dossier_utilisateur` (`id_utilisateur`);
+
+--
+-- Index pour la table `equipements_urgence`
+--
+ALTER TABLE `equipements_urgence`
+  ADD PRIMARY KEY (`id_equipement`),
+  ADD KEY `idx_equipement_alerte` (`id_alerte`);
+
+--
+-- Index pour la table `historique_urgences`
+--
+ALTER TABLE `historique_urgences`
+  ADD PRIMARY KEY (`id_historique`),
+  ADD KEY `idx_historique_urgence` (`id_alerte`);
 
 --
 -- Index pour la table `maladie`
@@ -574,6 +647,12 @@ ALTER TABLE `admin`
   MODIFY `id_admin` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
+-- AUTO_INCREMENT pour la table `alertes_urgence`
+--
+ALTER TABLE `alertes_urgence`
+  MODIFY `id_alerte` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT pour la table `categories_medicament`
 --
 ALTER TABLE `categories_medicament`
@@ -602,6 +681,18 @@ ALTER TABLE `documents`
 --
 ALTER TABLE `dossier`
   MODIFY `id_dossier` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT pour la table `equipements_urgence`
+--
+ALTER TABLE `equipements_urgence`
+  MODIFY `id_equipement` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT pour la table `historique_urgences`
+--
+ALTER TABLE `historique_urgences`
+  MODIFY `id_historique` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT pour la table `maladie`
@@ -674,6 +765,12 @@ ALTER TABLE `admin`
   ADD CONSTRAINT `fk_admin_user` FOREIGN KEY (`id_utilisateur`) REFERENCES `utilisateurs` (`id_utilisateur`) ON DELETE CASCADE;
 
 --
+-- Contraintes pour la table `alertes_urgence`
+--
+ALTER TABLE `alertes_urgence`
+  ADD CONSTRAINT `fk_alerte_utilisateur_migration` FOREIGN KEY (`id_utilisateur`) REFERENCES `utilisateurs` (`id_utilisateur`) ON DELETE CASCADE;
+
+--
 -- Contraintes pour la table `conversations`
 --
 ALTER TABLE `conversations`
@@ -685,6 +782,18 @@ ALTER TABLE `conversations`
 --
 ALTER TABLE `dossier`
   ADD CONSTRAINT `fk_dossier_utilisateur` FOREIGN KEY (`id_utilisateur`) REFERENCES `utilisateurs` (`id_utilisateur`) ON DELETE CASCADE;
+
+--
+-- Contraintes pour la table `equipements_urgence`
+--
+ALTER TABLE `equipements_urgence`
+  ADD CONSTRAINT `fk_equipement_alerte_migration` FOREIGN KEY (`id_alerte`) REFERENCES `alertes_urgence` (`id_alerte`) ON DELETE CASCADE;
+
+--
+-- Contraintes pour la table `historique_urgences`
+--
+ALTER TABLE `historique_urgences`
+  ADD CONSTRAINT `fk_historique_urgence_alerte_migration` FOREIGN KEY (`id_alerte`) REFERENCES `alertes_urgence` (`id_alerte`) ON DELETE CASCADE;
 
 --
 -- Contraintes pour la table `maladie`

@@ -48,6 +48,22 @@ function navActive($page, $currentPage) {
               </p>
             </a>
           </li>
+        <li class="nav-header">GESTION CARTHAGE SANTÉ</li>
+        <li class="nav-item">
+          <a href="alertes.php" class="nav-link <?= navActive('alertes', $currentPage) ?>">
+            <i class="nav-icon bi bi-exclamation-triangle"></i><p>Urgences & équipements</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="reclamations.php" class="nav-link <?= navActive('reclamations', $currentPage) ?>">
+            <i class="nav-icon bi bi-chat-left-text"></i><p>Réclamations & réponses</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="medecins.php" class="nav-link <?= navActive('medecins', $currentPage) ?>">
+            <i class="nav-icon bi bi-person-check"></i><p>Disponibilité médecins</p>
+          </a>
+        </li>
         <li class="nav-header">PAGES</li>
         <!--begin: users-->
         <li class="nav-item <?= in_array($currentPage, ['liste_user', 'add_user', 'demnd_pro']) ? 'menu-open' : '' ?>">
