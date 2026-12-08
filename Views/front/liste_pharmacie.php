@@ -114,7 +114,9 @@ $toutes = $pc->listePharmacies()->fetchAll();
                                         <h4><?= h($nomPharmacie) ?></h4>
                                         <div class="experience-info">
                                             <i class="bi bi-geo-alt me-2"></i>
-                                            <span><?= h($adresseComplete !== '' ? $adresseComplete : 'Ville non précisée') ?></span>
+                                            <a href="https://www.google.com/maps?q=<?= urlencode($p['latitude'] . ',' . $p['longitude']) ?>"
+                                            target="_blank" rel="noopener noreferrer"><?= h($adresseComplete !== '' ? $adresseComplete : 'Ville non précisée') ?></a>
+                                            
                                         </div>
                                     </div>
                                 </div>
@@ -125,12 +127,9 @@ $toutes = $pc->listePharmacies()->fetchAll();
                                 </div>
 
                                 <div class="action-buttons">
-                                    <i class="bi bi-geo-alt" aria-hidden="true"></i>
-                                    <?= h($adresseComplete !== '' ? $adresseComplete : 'Adresse non précisée') ?>
-                                    <?php if (!empty($p['latitude']) && !empty($p['longitude'])): ?>
-                                        - <a href="https://www.google.com/maps?q=<?= urlencode($p['latitude'] . ',' . $p['longitude']) ?>"
-                                            target="_blank" rel="noopener noreferrer">Voir sur la carte</a>
-                                    <?php endif; ?>
+                                    <a href="pharmacie.php?id=<?= (int) $p['id_pharmacie'] ?>" class="btn btn-primary w-100">
+                                        <i class="bi bi-capsule me-1"></i>Voir le catalogue
+                                    </a>
                                 </div>
                             </div>
                         <?php } ?>
