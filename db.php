@@ -1,61 +1,42 @@
 <?php
 class config
 {
+   
     private static $pdo = null;
-    private static $env = null;
 
-    /** Charge .env uniquement s'il existe réellement. */
-    private static function chargerEnv()
-    {
-        if (self::$env !== null) {
-            return self::$env;
-        }
+    public static function getConnexion(){
+        if (!isset(self::$pdo)) {
+            $env = @parse_ini_file(__DIR__ . '/.env');
 
-        self::$env = [];
-        $fichierEnv = __DIR__ . DIRECTORY_SEPARATOR . '.env';
-
-        if (is_file($fichierEnv) && is_readable($fichierEnv)) {
-            $valeurs = @parse_ini_file($fichierEnv, false, INI_SCANNER_RAW);
-            if (is_array($valeurs)) {
-                self::$env = $valeurs;
-            }
-        }
-
-        return self::$env;
-    }
-
-    public static function getConnexion()
-    {
-        if (self::$pdo === null) {
-            $env = self::chargerEnv();
-            $host = $env['DB_HOST'] ?? 'localhost';
-            $dbname = $env['DB_NAME'] ?? 'carthage_sante';
-            $username = $env['DB_USER'] ?? 'root';
-            $password = $env['DB_PASS'] ?? '';
+            $host = $env['DB_HOST'];
+            $dbname = $env['DB_NAME'];
+            $username = $env['DB_USER'];
+            $password = $env['DB_PASS'];
 
             try {
-                self::$pdo = new PDO(
-                    "mysql:host={$host};dbname={$dbname};charset=utf8mb4",
-                    $username,
-                    $password,
+                self::$pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $username, $password,
                     [
                         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                        PDO::ATTR_EMULATE_PREPARES => false
+                        PDO::ATTR_EMULATE_PREPARES => false //force la preparation des req
                     ]
                 );
-            } catch (PDOException $e) {
+            } catch (Exception $e) {
                 die('Erreur de connexion : ' . $e->getMessage());
             }
         }
-
         return self::$pdo;
     }
 
-    public static function env($cle)
-    {
-        $env = self::chargerEnv();
-        return $env[$cle] ?? '';
+    // ne5tho el valeur du GOOGLE_CLIENT_ID
+    public static function env($cle){
+        $env = @parse_ini_file(__DIR__ . '/.env');
+        // si la cle existe on renvoie sa valeur, sinon texte vide
+        if (isset($env[$cle])) {
+            return $env[$cle];
+        } else {
+            return '';
+        }
     }
 }
 ?>
