@@ -1,0 +1,23 @@
+# Éditeurs
+.vscode/
+.idea/
+
+# Système
+.DS_Store
+Thumbs.db
+
+# Dépendances et journaux
+node_modules/
+*.log
+
+# Fichiers locaux
+.env
+
+#photo utilisateur et medicament et document patien
+Views/assets/uploads/profils/*
+Views/assets/uploads/medicaments/*
+Views/assets/uploads/documents/*
+#nkhaliw les dossier vide
+!Views/assets/uploads/profils/.gitkeep
+!Views/assets/uploads/medicaments/.gitkeep
+!Views/assets/uploads/documents/.gitkeep
