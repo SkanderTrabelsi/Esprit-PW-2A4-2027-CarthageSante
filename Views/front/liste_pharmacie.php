@@ -46,7 +46,7 @@ $toutes = $pc->listePharmacies()->fetchAll();
             </nav>
         </div>
 
-        <!-- Find A Doctor Section -->
+        <!-- Find A pharmacie Section -->
         <section id="liste_pharmacies" class="find-a-doctor section">
             <div class="container">
 

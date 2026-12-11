@@ -303,14 +303,14 @@ if ($dossier) {
 
         <div class="mb-3">
             <label class="form-label">Poids (kg)</label>
-            <input type="number" step="0.01" name="poids"
+            <input type="text" step="0.01" name="poids"
                    class="form-control"
                    value="<?= htmlspecialchars((string)($dossier['poids'] ?? '')) ?>">
         </div>
 
         <div class="mb-3">
             <label class="form-label">Taille (cm)</label>
-            <input type="number" step="0.01" name="taille"
+            <input type="text" step="0.01" name="taille"
                    class="form-control"
                    value="<?= htmlspecialchars((string)($dossier['taille'] ?? '')) ?>">
         </div>
@@ -324,14 +324,14 @@ if ($dossier) {
 
         <div class="mb-3">
             <label class="form-label">Glycémie</label>
-            <input type="number" step="0.01" name="glycelie"
+            <input type="text" step="0.01" name="glycelie"
                    class="form-control"
                    value="<?= htmlspecialchars((string)($dossier['glycelie'] ?? '')) ?>">
         </div>
 
         <div class="mb-3">
             <label class="form-label">Fréquence cardiaque</label>
-            <input type="number" step="1" name="frequence_cardiaque"
+            <input type="text" step="1" name="frequence_cardiaque"
                    class="form-control"
                    value="<?= htmlspecialchars((string)($dossier['frequence_cardiaque'] ?? '')) ?>">
         </div>
