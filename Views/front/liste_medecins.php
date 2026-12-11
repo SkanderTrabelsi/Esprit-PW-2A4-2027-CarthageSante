@@ -6,13 +6,8 @@ require_once '../../Controllers/front/medecinC.php';
 
 $ctrl = new medecinC();
 
-// 1) criteres de recherche (formulaire GET : nom + specialite)
-$nom = trim($_GET['nom'] ?? '');
-$specialite = trim($_GET['specialite'] ?? '');
-
-// 2) READ : medecins actifs (filtres appliques cote SQL) + specialites pour la liste deroulante
-$medecins = $ctrl->rechercherMedecins($nom, $specialite);
-$specialites = $ctrl->listeSpecialites();
+// READ : tous les medecins actifs
+$medecins = $ctrl->rechercherMedecins();
 
 // 3) fonctions d'affichage
 function h($t) {
@@ -62,31 +57,8 @@ function lienRdv($idMedecin) {
         <section id="find-a-doctor" class="find-a-doctor section">
             <div class="container">
 
-                <!-- Barre de recherche -->
-                <div class="search-section">
-                    <form class="search-form" method="get" action="liste_medecins.php">
-                        <div class="search-input-group">
-                            <div class="input-wrapper">
-                                <i class="bi bi-person"></i>
-                                <input type="text" name="nom" class="form-control" placeholder="Saisissez le nom du médecin"
-                                    value="<?= h($nom) ?>" autocomplete="off">
-                            </div>
-                            <div class="select-wrapper">
-                                <i class="bi bi-heart-pulse"></i>
-                                <select name="specialite" class="form-select">
-                                    <option value="">Toutes les spécialités</option>
-                                    <?php foreach ($specialites as $sp) { ?>
-                                        <option value="<?= h($sp) ?>" <?= $sp === $specialite ? 'selected' : '' ?>><?= h($sp) ?></option>
-                                    <?php } ?>
-                                </select>
-                            </div>
-                            <button type="submit" class="search-btn">
-                                <i class="bi bi-search"></i> Trouver des médecins
-                            </button>
-                        </div>
-                    </form>
-                </div>
-
+               
+                
                 <!-- Legende de la pastille de statut -->
                 <div class="d-flex justify-content-center gap-4 mt-4 small text-muted">
                     <span><span class="d-inline-block rounded-circle me-1" style="width:10px;height:10px;background:#10b981"></span>Téléconsultation disponible</span>
