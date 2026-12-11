@@ -315,7 +315,6 @@ class reservationC{
     }
 
     //fonction lel notif nouv reservation wala stock nkos bad confirmation
-
     private function notifierNouvelleReservation($id_patient, $id_pharmacie, $id_medicament, $quantite, $prixUnitaire){
         $db = config::getConnexion();
         $req = $db->prepare("SELECT u_ph.email AS email_pharmacie, p.nom_officine,
