@@ -94,10 +94,10 @@ function navActive($page, $currentPage) {
             </li>
           </ul>
         </li>
-                <!--begin: rendez-vous (groupe : rdv, consultations, documents, ordonnances)-->
-        <li class="nav-item">
+                        <!--begin: Medecin (rendez-vous, consultations, documents, ordonnances + metiers admin) -->
+        <li class="nav-item <?= in_array($currentPage, ['liste_rdv', 'liste_consultations', 'liste_documents', 'liste_ordonnances', 'stats_rdv', 'historique_rdv', 'patients_bloques', 'anomalies_rdv']) ? 'menu-open' : '' ?>">
           <a href="#" class="nav-link">
-            <i class="nav-icon bi bi-calendar-check <?= in_array($currentPage, ['liste_rdv', 'liste_consultations', 'liste_documents', 'liste_ordonnances']) ? 'menu-open' : '' ?>"></i>
+            <i class="nav-icon bi bi-calendar-check"></i>
             <p>Medecin
               <i class="nav-arrow bi bi-chevron-right"></i>
             </p>
@@ -127,10 +127,32 @@ function navActive($page, $currentPage) {
                 <p>Liste des ordonnances</p>
               </a>
             </li>
+            <li class="nav-item">
+              <a href="stats_rdv.php" class="nav-link <?= navActive('stats_rdv', $currentPage) ?>">
+                <i class="nav-icon bi bi-bar-chart"></i>
+                <p>Statistiques</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="historique_rdv.php" class="nav-link <?= navActive('historique_rdv', $currentPage) ?>">
+                <i class="nav-icon bi bi-clock-history"></i>
+                <p>Historique des rdv</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="patients_bloques.php" class="nav-link <?= navActive('patients_bloques', $currentPage) ?>">
+                <i class="nav-icon bi bi-person-slash"></i>
+                <p>Patients bloqués</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="anomalies_rdv.php" class="nav-link <?= navActive('anomalies_rdv', $currentPage) ?>">
+                <i class="nav-icon bi bi-exclamation-triangle"></i>
+                <p>Anomalies</p>
+              </a>
+            </li>
           </ul>
         </li>
-      </a>
-    </li>
         <!--begin: med et cat-->
           <li class="nav-item <?= in_array($currentPage, ['liste_med', 'liste_cat_med']) ? 'menu-open' : '' ?>">
             <a href="#" class="nav-link">

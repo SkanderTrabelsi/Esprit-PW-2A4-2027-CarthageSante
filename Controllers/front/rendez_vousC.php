@@ -6,7 +6,8 @@ require_once __DIR__ . '/rdvMailC.php';   // emails du module rendez-vous
 // ============ CONTROLLER : tout le SQL de rendez_vous est ici ============
 class rendez_vousC{
 
-    
+    // METIER 11 : nombre de rdv manques a partir duquel le patient est bloque
+    const SEUIL_BLOCAGE = 3;
 
     // ---------- READ : les rdv d'un seul patient (Front Office) ----------
     public function listeRdvPatient($id_patient){
@@ -77,6 +78,13 @@ class rendez_vousC{
                 ":duree" => $r->duree_symptomes,
                 ":u" => $r->niveau_urgence
             ]);
+                        // METIER 13 : on note la creation dans le journal
+            $this->journaliser([
+                'id_rendez_vous' => (int) $db->lastInsertId(),
+                'id_patient' => $r->id_patient,
+                'id_medecin' => $r->id_medecin,
+                'date_rendez_vous' => $r->date_rendez_vous
+            ], null, 'creation');
         }catch(Exception $e){
             die("Error: ".$e->getMessage());
         }
@@ -105,11 +113,15 @@ class rendez_vousC{
     }
 
     // ---------- "DELETE" cote patient : on annule (on garde l'historique) ----------
-    public function annulerRdv($id){
+        public function annulerRdv($id){
+        $rdv = $this->affRdv($id);   // METIER 13 : on garde l'ancien statut pour le journal
         $db = config::getConnexion();
         try{
             $req = $db->prepare("UPDATE rendez_vous SET statut = 'annule' WHERE id_rendez_vous = :id");
             $req->execute([":id" => $id]);
+            if ($rdv) {
+                $this->journaliser($rdv, $rdv['statut'], 'annule');   // METIER 13
+            }
         }catch(Exception $e){
             die("Error: ".$e->getMessage());
         }
@@ -182,7 +194,7 @@ class rendez_vousC{
         if (!isset($permis[$rdv['statut']]) || !in_array($nouveauStatut, $permis[$rdv['statut']], true)) {
             return false;
         }
-        // un rdv manque (date passee) ne peut plus etre confirme
+                // un rdv manque (date passee) ne peut plus etre confirme
         if ($nouveauStatut === 'confirme' && $this->estExpire($rdv)) {
             return false;
         }
@@ -196,6 +208,7 @@ class rendez_vousC{
         try{
             $req = $db->prepare("UPDATE rendez_vous SET statut = :s WHERE id_rendez_vous = :id");
             $req->execute([":s" => $nouveauStatut, ":id" => $id]);
+            $this->journaliser($rdv, $rdv['statut'], $nouveauStatut);   // METIER 13
 
             // EMAILS selon ce que le medecin vient de faire
             $mails = new rdvMailC();
@@ -228,14 +241,24 @@ class rendez_vousC{
         
 
         // ---------- METIER 6 + 10 : nettoyage automatique des rdv ----------
-    public function terminerAuto(){
+        public function terminerAuto(){
         $db = config::getConnexion();
         try{
             // 6) confirmes dont la date est passee depuis 15 min -> "termine"
             $limite = date('Y-m-d H:i:s', time() - 15 * 60);
-            $req = $db->prepare("UPDATE rendez_vous SET statut = 'termine'
+            $sel = $db->prepare("SELECT * FROM rendez_vous
                                  WHERE statut = 'confirme' AND date_rendez_vous < :limite");
-            $req->execute([":limite" => $limite]);
+            $sel->execute([":limite" => $limite]);
+            $aTerminer = $sel->fetchAll();
+
+            if (!empty($aTerminer)) {
+                $req = $db->prepare("UPDATE rendez_vous SET statut = 'termine'
+                                     WHERE statut = 'confirme' AND date_rendez_vous < :limite");
+                $req->execute([":limite" => $limite]);
+                foreach ($aTerminer as $r) {
+                    $this->journaliser($r, 'confirme', 'termine', 'systeme');   // METIER 13
+                }
+            }
         }catch(Exception $e){
             die("Error: ".$e->getMessage());
         }
@@ -244,11 +267,19 @@ class rendez_vousC{
         // (on garde ceux qui ont deja un document ou une consultation, pour ne rien laisser d'orphelin)
         try{
             $limite7 = date('Y-m-d H:i:s', time() - 7 * 24 * 3600);
-            $req = $db->prepare("DELETE FROM rendez_vous
+            $sel = $db->prepare("SELECT * FROM rendez_vous
                                  WHERE statut = 'en_attente' AND date_rendez_vous < :limite
                                  AND NOT EXISTS (SELECT 1 FROM documents d WHERE d.id_rendez_vous = rendez_vous.id_rendez_vous)
                                  AND NOT EXISTS (SELECT 1 FROM consultations_en_ligne c WHERE c.id_rendez_vous = rendez_vous.id_rendez_vous)");
-            $req->execute([":limite" => $limite7]);
+            $sel->execute([":limite" => $limite7]);
+            $manques = $sel->fetchAll();
+
+            $del = $db->prepare("DELETE FROM rendez_vous WHERE id_rendez_vous = :id");
+            foreach ($manques as $r) {
+                // METIER 11 + 13 : on note le rdv "manque" dans le journal AVANT de le supprimer
+                $this->journaliser($r, 'en_attente', 'manque', 'systeme');
+                $del->execute([":id" => $r['id_rendez_vous']]);
+            }
         }catch(Exception $e){
             // si la suppression echoue, ce n'est pas grave : on reessaiera au prochain chargement
         }
@@ -570,15 +601,18 @@ class rendez_vousC{
             trim($post['niveau_urgence'])
         );
     }
-        // ---------- UPDATE (admin) : l'admin change le statut d'un rdv ----------
-    public function changerStatutAdmin($id, $statut){
+            public function changerStatutAdmin($id, $statut){
         if (!in_array($statut, ['en_attente', 'confirme', 'annule', 'termine'], true)) {
             return false;
         }
+        $rdv = $this->affRdv($id);   // METIER 13 : ancien statut pour le journal
         $db = config::getConnexion();
         try{
             $req = $db->prepare("UPDATE rendez_vous SET statut = :s WHERE id_rendez_vous = :id");
             $req->execute([":s" => $statut, ":id" => $id]);
+            if ($rdv && $rdv['statut'] !== $statut) {
+                $this->journaliser($rdv, $rdv['statut'], $statut, 'admin');   // METIER 13
+            }
             return true;
         }catch(Exception $e){
             die("Error: ".$e->getMessage());
@@ -611,5 +645,142 @@ public function patientAutorise($idRdv, $idMedecin) {
         die("Erreur: " . $e->getMessage());
     }
 }
+
+
+    // ================= METIER 13 : journal des changements =================
+
+    // Ajoute une ligne dans rdv_historique. $rdv = ligne de rendez_vous (tableau)
+    // $ancien = ancien statut (null a la creation), $nouveau = nouveau statut ou evenement (creation, manque, deblocage)
+    public function journaliser(array $rdv, $ancien, string $nouveau, $acteur = null){
+        // qui fait l'action : le role connecte (patient / medecin / admin), sinon le systeme
+        if ($acteur === null) {
+            $acteur = $_SESSION['role'] ?? 'systeme';
+        }
+        $db = config::getConnexion();
+        try{
+            $req = $db->prepare("INSERT INTO rdv_historique
+                (id_rendez_vous, id_patient, id_medecin, date_rdv, ancien_statut, nouveau_statut, acteur, date_action)
+                VALUES (:r, :p, :m, :d, :a, :n, :ac, :da)");
+            $req->execute([
+                ":r" => (int) $rdv['id_rendez_vous'],
+                ":p" => (int) $rdv['id_patient'],
+                ":m" => (int) $rdv['id_medecin'],
+                ":d" => $rdv['date_rendez_vous'] ?? null,
+                ":a" => $ancien,
+                ":n" => $nouveau,
+                ":ac" => $acteur,
+                ":da" => date('Y-m-d H:i:s')
+            ]);
+        }catch(Exception $e){
+            // le journal ne doit jamais empecher l'action principale
+        }
+    }
+
+    // READ (admin) : le journal, tout ou seulement un rdv ($idRdv > 0), du plus recent au plus ancien
+    public function historiqueRdv($idRdv = 0){
+        $db = config::getConnexion();
+        try{
+            $where = '';
+            $p = [];
+            if ((int) $idRdv > 0) {
+                $where = 'WHERE h.id_rendez_vous = :id';
+                $p[':id'] = (int) $idRdv;
+            }
+            $req = $db->prepare("SELECT h.*,
+                                        up.nom AS patient_nom, up.prenom AS patient_prenom,
+                                        um.nom AS medecin_nom, um.prenom AS medecin_prenom
+                                 FROM rdv_historique h
+                                 LEFT JOIN utilisateurs up ON h.id_patient = up.id_utilisateur
+                                 LEFT JOIN medecins m ON h.id_medecin = m.id_medecin
+                                 LEFT JOIN utilisateurs um ON m.id_utilisateur = um.id_utilisateur
+                                 $where
+                                 ORDER BY h.date_action DESC, h.id_historique DESC
+                                 LIMIT 200");
+            $req->execute($p);
+            return $req->fetchAll();
+        }catch(Exception $e){
+            die("Erreur: ".$e->getMessage());
+        }
+    }
+
+    // ================= METIER 11 : blocage apres 3 rdv manques =================
+
+    // Nombre de rdv manques d'un patient depuis son dernier deblocage
+    // = rdv deja supprimes (notes "manque" dans le journal) + rdv en attente dont la date est passee
+    public function nbManquesPatient($idPatient){
+        $db = config::getConnexion();
+        try{
+            // date du dernier deblocage par l'admin (les manques avant ne comptent plus)
+            $req = $db->prepare("SELECT MAX(date_action) FROM rdv_historique
+                                 WHERE id_patient = :p AND nouveau_statut = 'deblocage'");
+            $req->execute([":p" => $idPatient]);
+            $depuis = $req->fetchColumn() ?: '1970-01-01 00:00:00';
+
+            // manques deja supprimes (journal)
+            $req = $db->prepare("SELECT COUNT(*) FROM rdv_historique
+                                 WHERE id_patient = :p AND nouveau_statut = 'manque' AND date_rdv > :d");
+            $req->execute([":p" => $idPatient, ":d" => $depuis]);
+            $nbJournal = (int) $req->fetchColumn();
+
+            // manques encore dans la table (en attente et date passee)
+            $req = $db->prepare("SELECT COUNT(*) FROM rendez_vous
+                                 WHERE id_patient = :p AND statut = 'en_attente'
+                                 AND date_rendez_vous < :maintenant AND date_rendez_vous > :d");
+            $req->execute([":p" => $idPatient, ":maintenant" => date('Y-m-d H:i:s'), ":d" => $depuis]);
+            $nbTable = (int) $req->fetchColumn();
+
+            return $nbJournal + $nbTable;
+        }catch(Exception $e){
+            return 0;   // en cas de probleme on ne bloque personne
+        }
+    }
+
+    // Le patient est-il bloque ? (3 rdv manques ou plus)
+    public function patientBloque($idPatient): bool{
+        return $this->nbManquesPatient($idPatient) >= self::SEUIL_BLOCAGE;
+    }
+
+    // READ (admin) : les patients qui ont au moins 1 rdv manque, avec leur compteur
+    public function patientsSurveilles(): array{
+        $db = config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT id_patient FROM rdv_historique WHERE nouveau_statut = 'manque'
+                                 UNION
+                                 SELECT id_patient FROM rendez_vous
+                                 WHERE statut = 'en_attente' AND date_rendez_vous < :maintenant");
+            $req->execute([":maintenant" => date('Y-m-d H:i:s')]);
+            $ids = $req->fetchAll(PDO::FETCH_COLUMN);
+
+            $liste = [];
+            $u = $db->prepare("SELECT id_utilisateur, nom, prenom, email FROM utilisateurs WHERE id_utilisateur = :id");
+            foreach ($ids as $id) {
+                $nb = $this->nbManquesPatient((int) $id);
+                $u->execute([":id" => $id]);
+                $patient = $u->fetch();
+                if ($nb > 0 && $patient) {
+                    $patient['nb_manques'] = $nb;
+                    $patient['bloque'] = $nb >= self::SEUIL_BLOCAGE;
+                    $liste[] = $patient;
+                }
+            }
+            // les plus a risque d'abord
+            usort($liste, fn($a, $b) => $b['nb_manques'] <=> $a['nb_manques']);
+            return $liste;
+        }catch(Exception $e){
+            die("Erreur: ".$e->getMessage());
+        }
+    }
+
+    // UPDATE (admin) : debloque un patient (on note "deblocage" dans le journal : les manques d'avant ne comptent plus)
+   public function debloquerPatient($idPatient){
+    $this->journaliser([
+        'id_rendez_vous' => 0,
+        'id_patient' => (int) $idPatient,
+        'id_medecin' => 0,
+        'date_rendez_vous' => null
+    ], null, 'deblocage', 'admin');
 }
+
+} 
+?>
 ?>
