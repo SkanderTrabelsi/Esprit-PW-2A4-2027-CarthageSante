@@ -55,7 +55,7 @@ $dateCreationSafe = !empty($dateCreationRaw) ? htmlspecialchars(date('d/m/Y', st
                     <li><a href="don_sang.php" class="<?php echo navActive('don_sang', $currentPage); ?>">Don de sang</a></li>
                     <li><a href="forum.php" class="<?php echo navActive('forum', $currentPage); ?>">Forum</a></li>
                     <li><a href="contact.php" class="<?php echo navActive('contact', $currentPage); ?>">Contact</a></li>
-                    <li><a href="about.php" class="<?php echo navActive('about', $currentPage); ?>">About</a></li>
+                    <li><a href="about.php" class="<?php echo navActive('about', $currentPage); ?>">À propos</a></li>
                     <!-- Liens patient -->
                                        <?php
                     // nombre affiche dans le badge a cote du nom :
