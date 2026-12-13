@@ -25,6 +25,17 @@ if (!$rdv || (int) $rdv['id_patient'] !== (int) $_SESSION['id_utilisateur'] || $
 $medecins = $ctrl->listeMedecins();   // pour le <select>
 $erreurs = [];
 
+// le medecin de ce rdv est-il encore dans la liste des medecins actifs ?
+$medecinDispo = false;
+foreach ($medecins as $m) {
+    if ((int) $m['id_medecin'] === (int) $rdv['id_medecin']) {
+        $medecinDispo = true;
+    }
+}
+if (!$medecinDispo) {
+    $erreurs[] = "Le médecin de ce rendez-vous n'est plus disponible : choisissez un autre médecin.";
+}
+
 // 4) valeurs a pre-remplir = celles de la base
 $valeurs = [
     'id_medecin' => $rdv['id_medecin'],

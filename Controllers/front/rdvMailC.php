@@ -109,7 +109,17 @@ class rdvMailC{
         $lignes = array_merge(['Bonjour ' . $i['patient_prenom'] . ',', "Nous sommes désolés : le médecin a dû annuler votre rendez-vous."], $this->details($i), ['Vous pouvez réserver un nouveau créneau depuis votre espace.']);
         return $this->envoyer($i['patient_email'], 'Rendez-vous annulé par le médecin', 'Rendez-vous annulé', $lignes);
     }
-
+        // 4c) Le patient reporte un rdv confirme -> email au patient et au medecin (qui doit confirmer le nouveau creneau)
+    public function reportParPatient($id): bool{
+        $i = $this->infosRdv($id);
+        if (!$i) { return false; }
+        $details = $this->details($i);
+        $ok1 = $this->envoyer($i['patient_email'], 'Rendez-vous reporté', 'Rendez-vous reporté',
+            array_merge(['Bonjour ' . $i['patient_prenom'] . ',', 'Votre rendez-vous a été reporté. Le médecin doit confirmer le nouveau créneau.'], $details));
+        $ok2 = $this->envoyer($i['medecin_email'], 'Un patient a reporté son rendez-vous', 'Rendez-vous reporté',
+            array_merge(['Bonjour Dr ' . $i['medecin_nom'] . ',', 'Le patient ' . $i['patient_prenom'] . ' ' . $i['patient_nom'] . ' a reporté son rendez-vous. Merci de confirmer le nouveau créneau.'], $details));
+        return $ok1 && $ok2;
+    }
     // 5) Rappel 24 h avant -> email au patient
     public function rappel24h($id): bool{
         $i = $this->infosRdv($id);

@@ -24,7 +24,10 @@ $evenements = [
     'annule' => ['Annulé', 'danger'],
     'termine' => ['Terminé', 'secondary'],
     'manque' => ['Manqué (supprimé)', 'dark'],
-    'deblocage' => ['Patient débloqué', 'info']
+    'deblocage' => ['Patient débloqué', 'info'],
+    'modification' => ['Modification', 'primary'],
+    'report' => ['Report', 'warning']
+];
 ];
 $e = fn($t) => htmlspecialchars((string) $t, ENT_QUOTES, 'UTF-8');
 ?>
@@ -110,6 +113,9 @@ $e = fn($t) => htmlspecialchars((string) $t, ENT_QUOTES, 'UTF-8');
                                                         <?= $e($evenements[$h['ancien_statut']][0]) ?> →
                                                     <?php } ?>
                                                     <span class="badge text-bg-<?= $ev[1] ?>"><?= $e($ev[0]) ?></span>
+                                                    <?php if (!empty($h['details'])) { ?>
+                                                        <div class="small text-muted mt-1"><?= $e($h['details']) ?></div>
+                                                    <?php } ?>
                                                 </td>
                                                 <td><?= $e(ucfirst($h['acteur'])) ?></td>
                                             </tr>
