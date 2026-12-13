@@ -145,6 +145,7 @@ $statuts = [
                                     <tbody>
                                         <?php if (empty($liste)) { ?>
                                             <tr>
+                                                <a href="historique_rdv.php?id=<?= (int) $r['id_rendez_vous'] ?>" class="small">Historique</a>
                                                 <td colspan="6" class="text-center">Aucun rendez-vous à afficher</td>
                                             </tr>
                                         <?php } ?>

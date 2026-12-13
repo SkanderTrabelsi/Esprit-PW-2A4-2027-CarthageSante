@@ -49,6 +49,7 @@ $messages = [
     'modifie' => 'Rendez-vous modifié.',
     'annule' => 'Rendez-vous annulé.',
     'impossible' => 'Action impossible sur ce rendez-vous.',
+    'reporte' => 'Rendez-vous reporté : le médecin doit le confirmer à nouveau.',
     'trop_tard' => 'Annulation impossible : il faut annuler au moins 24 h avant le rendez-vous.',
 ];
 $msg = $messages[$_GET['msg'] ?? ''] ?? '';
@@ -153,6 +154,10 @@ $urgences = [
                                                 <!-- Modifier : seulement si en attente -->
                                                 <?php if ($r['statut'] === 'en_attente' && !$expire) { ?> 
                                                     <a href="update_rdv.php?id=<?= $r['id_rendez_vous'] ?>" class="btn btn-sm btn-carthage-outline">Modifier</a>
+                                                <?php } ?>
+                                                 <!-- Reporter : rdv confirme, a plus de 24 h, jamais reporte (METIER 6) -->
+                                                <?php if ($ctrl->peutReporter($r)) { ?>
+                                                    <a href="report_rdv.php?id=<?= (int) $r['id_rendez_vous'] ?>" class="btn btn-sm btn-carthage-outline">Reporter</a>
                                                 <?php } ?>
 
                                                 <!-- Annuler : seulement si au moins 24 h avant (METIER 5) -->
