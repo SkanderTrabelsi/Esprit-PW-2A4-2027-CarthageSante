@@ -1,6 +1,20 @@
 <head>
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
+<!-- dark mode pour le front -->
+<script>
+    const page = document.documentElement;
+    const theme_sov = localStorage.getItem('theme-front');
+    let theme;
+    if (theme_sov) {
+        theme = theme_sov;
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        theme = "dark";
+    } else {
+        theme = "light";
+    }
+    page.setAttribute('data-bs-theme', theme);
+</script>
 <!-- titre dynamique pour chaque page -->
 <title> <?php echo isset($pageTitle)? $pageTitle : 'Carthage Sante'; ?> </title>
 <meta name="description" content="">
@@ -26,6 +40,7 @@
 <!-- Main CSS File -->
 <link href="../assets/css/main.css" rel="stylesheet">
 <link href="../assets/css/main.css?v=2" rel="stylesheet">
+<link href="../assets/css/dark-mode.css" rel="stylesheet">
 <link href="../assets/css/module-forms.css" rel="stylesheet">
 <link href="../assets/css/modules-urgence.css" rel="stylesheet">
 </head>
