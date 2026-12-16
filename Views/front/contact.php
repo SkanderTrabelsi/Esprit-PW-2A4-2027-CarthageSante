@@ -3,63 +3,31 @@ $pageTitle = "Contact";
 $currentPage = "contact";
 
 require_once '../../Controllers/front/includes/session.php';
-require_once '../../Controllers/front/mailC.php';
+require_once '../../Controllers/front/ticketC.php';
 
-// ---------- echappement HTML ----------
-if (!function_exists('h')) {
-    function h($t) {
-        return htmlspecialchars((string) $t, ENT_QUOTES, 'UTF-8');
-    }
+$erreurs = [];
+$envoye = isset($_GET['envoye']);
+$connecte = !empty($_SESSION['id_utilisateur']);
+if($connecte){
+    $user = (new utilisateurC())->affUtilisateur($_SESSION['id_utilisateur']);
 }
 
-// ---------- valeurs du formulaire et erreurs ----------
-$nom = '';
-$email = '';
-$sujet = '';
-$message = '';
-$erreurs = [];
-$echecEnvoi = false;
-$envoye = isset($_GET['envoye']); // message de succes apres redirection
-
-// ---------- traitement du formulaire (POST) ----------
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nom = trim($_POST['nom'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $sujet = trim($_POST['sujet'] ?? '');
-    $message = trim($_POST['message'] ?? '');
-
-    // controle de saisie PHP (meme regles que le JavaScript)
-    if (mb_strlen($nom) < 3 || mb_strlen($nom) > 60) {
-        $erreurs['nom'] = "Le nom doit contenir entre 3 et 60 caractères.";
-    }
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $erreurs['email'] = "Adresse email invalide.";
-    }
-    if (mb_strlen($sujet) < 3 || mb_strlen($sujet) > 100) {
-        $erreurs['sujet'] = "Le sujet doit contenir entre 3 et 100 caractères.";
-    }
-    if (mb_strlen($message) < 10 || mb_strlen($message) > 1000) {
-        $erreurs['message'] = "Le message doit contenir entre 10 et 1000 caractères.";
-    }
-
-    // si tout est correct : envoi d'un email a l'equipe (mailC existant)
-    if (empty($erreurs)) {
-        $env = @parse_ini_file(__DIR__ . '/../../.env');
-        $destinataire = $env['MAIL_USER'] ?? '';
-
-        $contenu = '<h3>Nouveau message depuis le formulaire de contact</h3>'
-            . '<p><strong>Nom :</strong> ' . h($nom) . '</p>'
-            . '<p><strong>Email :</strong> ' . h($email) . '</p>'
-            . '<p><strong>Sujet :</strong> ' . h($sujet) . '</p>'
-            . '<p><strong>Message :</strong><br>' . nl2br(h($message)) . '</p>';
-
-        if ($destinataire !== '' && (new mailC())->envoyer($destinataire, '[Contact] ' . $sujet, $contenu)) {
-            header('Location: contact.php?envoye=1'); // Post-Redirect-Get
+if ($_SERVER['REQUEST_METHOD'] === 'POST'){
+    $erreurs = (new ticketC())->nouvelleDemande($_POST);
+    if(empty($erreurs)){
+        if(isset($_SESSION['ticket_token'])){
+            $token = $_SESSION['ticket_token'];
+            unset($_SESSION['ticket_token']);
+            header("Location: suivi.php?token=" . $token);
+            exit;
+        }else{
+            header("Location: contact.php?envoye=1");
             exit;
         }
-        $echecEnvoi = true;
     }
 }
+
+
 ?>
 
 <!DOCTYPE html>
@@ -74,29 +42,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <main class="main">
 
         <!-- ===== Titre de la page ===== -->
-        <div class="page-title">
-            <div class="heading">
-                <div class="container">
-                    <div class="row d-flex justify-content-center text-center">
-                        <div class="col-lg-8">
-                            <h1 class="heading-title">Contactez-nous</h1>
-                            <p class="mb-0">
-                                Une question sur un rendez-vous, une consultation en ligne ou votre compte ?
-                                Écrivez-nous, l'équipe CarthageSanté vous répond rapidement.
-                            </p>
+            <div class="page-title">
+                <div class="heading">
+                    <div class="container">
+                        <div class="row d-flex justify-content-center text-center">
+                            <div class="col-lg-8">
+                                <h1 class="heading-title">Contactez-nous</h1>
+                                <p class="mb-0">
+                                    Une question sur un rendez-vous, une consultation en ligne ou votre compte ?
+                                    Écrivez-nous, l'équipe CarthageSanté vous répond rapidement.
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </div>
+                <nav class="breadcrumbs">
+                    <div class="container">
+                        <ol>
+                            <li><a href="index.php">Accueil</a></li>
+                            <li class="current">Contact</li>
+                        </ol>
+                    </div>
+                </nav>
             </div>
-            <nav class="breadcrumbs">
-                <div class="container">
-                    <ol>
-                        <li><a href="index.php">Accueil</a></li>
-                        <li class="current">Contact</li>
-                    </ol>
-                </div>
-            </nav>
-        </div><!-- Fin titre -->
+        <!-- Fin titre -->
 
         <!-- ===== Coordonnees + formulaire ===== -->
         <section id="contact" class="contact section">
@@ -139,46 +108,72 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="contact-form-card" data-aos="fade-up" data-aos-delay="200">
                             <h2>Envoyez-nous un message</h2>
                             <p class="mb-4">Remplissez le formulaire : nous vous répondrons par email.</p>
-
                             <!-- message de succes / d'echec -->
-                            <?php if ($envoye) { ?>
-                                <div class="alert alert-success">Votre message a bien été envoyé. Merci !</div>
-                            <?php } ?>
-                            <?php if ($echecEnvoi) { ?>
-                                <div class="alert alert-danger">L'envoi a échoué. Réessayez plus tard ou écrivez-nous directement par email.</div>
-                            <?php } ?>
-
-                            <!-- novalidate : la validation est faite par notre JavaScript puis par PHP -->
-                            <form action="contact.php" method="post" id="formContact" novalidate>
-                                <div class="row g-4">
-                                    <div class="col-md-6">
-                                        <input type="text" class="form-control" name="nom" id="nom"
-                                            placeholder="Votre nom" value="<?= h($nom) ?>">
-                                        <small class="text-danger" id="err_nom"><?= h($erreurs['nom'] ?? '') ?></small>
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <input type="email" class="form-control" name="email" id="email"
-                                            placeholder="Votre email" value="<?= h($email) ?>">
-                                        <small class="text-danger" id="err_email"><?= h($erreurs['email'] ?? '') ?></small>
-                                    </div>
-
-                                    <div class="col-12">
-                                        <input type="text" class="form-control" name="sujet" id="sujet"
-                                            placeholder="Sujet" value="<?= h($sujet) ?>">
-                                        <small class="text-danger" id="err_sujet"><?= h($erreurs['sujet'] ?? '') ?></small>
-                                    </div>
-
-                                    <div class="col-12">
-                                        <textarea class="form-control" name="message" id="message"
-                                            placeholder="Votre message" rows="6"><?= h($message) ?></textarea>
-                                        <small class="text-danger" id="err_message"><?= h($erreurs['message'] ?? '') ?></small>
-                                    </div>
-
-                                    <div class="col-12">
-                                        <button type="submit" class="btn btn-submit">Envoyer le message</button>
-                                    </div>
+                            <?php if ($envoye): ?>
+                                <div class="alert alert-success">Votre demande a bien été envoyée. Merci !</div>
+                            <?php endif; ?>
+                            <?php if (!empty($erreurs)): ?>
+                                <div class="alert alert-danger" role="alert">
+                                    <ul class="mb-0">
+                                        <?php foreach ($erreurs as $err): ?>
+                                            <li><?= htmlspecialchars($err, ENT_QUOTES, 'UTF-8') ?></li>
+                                        <?php endforeach; ?>
+                                    </ul>
                                 </div>
+                            <?php endif; ?>
+
+                            <?php if ($connecte): ?>
+                                <div class="alert alert-info">
+                                    <i class="bi bi-person-check"></i>
+                                    Connecté en tant que <strong><?= htmlspecialchars($user['prenom'] . ' ' . $user['nom'], ENT_QUOTES, 'UTF-8') ?></strong>
+                                    (<?= htmlspecialchars($user['role'], ENT_QUOTES, 'UTF-8') ?>) : vos coordonnées sont jointes automatiquement.
+                                </div>
+                            <?php else: ?>
+                                <p class="small mb-3">
+                                    Vous avez un compte ? <a href="login.php">Connectez-vous</a> pour suivre vos demandes depuis votre profil.
+                                    Sinon, vous recevrez par e-mail un lien pour suivre la réponse de l'équipe.
+                                </p>
+                            <?php endif; ?>
+
+                            <form action="" method="post" id="formu">
+                                <?php if (!$connecte): ?>
+                                    <label class="visually-hidden" for="contactNom">Nom</label>
+                                    <span class="err"></span>
+                                    <div class="input-group mb-3">
+                                        <input id="contactNom" name="nom" type="text" class="form-control" placeholder="Votre nom"
+                                            value="<?= htmlspecialchars($_POST['nom'] ?? '', ENT_QUOTES, 'UTF-8') ?>" />
+                                    </div>
+
+                                    <label class="visually-hidden" for="contactEmail">Email</label>
+                                    <span class="err"></span>
+                                    <div class="input-group mb-3">
+                                        <input id="contactEmail" name="email" type="text" class="form-control" placeholder="Votre email"
+                                            value="<?= htmlspecialchars($_POST['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>" />
+                                    </div>
+
+                                    <label class="visually-hidden" for="contactTelephone">Telephone</label>
+                                    <span class="err"></span>
+                                    <div class="input-group mb-3">
+                                        <input id="contactTelephone" name="telephone" type="text" class="form-control" placeholder="Votre téléphone (facultatif)"
+                                            value="<?= htmlspecialchars($_POST['telephone'] ?? '', ENT_QUOTES, 'UTF-8') ?>" />
+                                    </div>
+                                <?php endif; ?>
+
+                                <label class="visually-hidden" for="contactSujet">Sujet</label>
+                                <span class="err"></span>
+                                <div class="input-group mb-3">
+                                    <input id="contactSujet" name="sujet" type="text" class="form-control" placeholder="Sujet"
+                                        value="<?= htmlspecialchars($_POST['sujet'] ?? '', ENT_QUOTES, 'UTF-8') ?>" />
+                                </div>
+
+                                <label class="visually-hidden" for="contactMessage">Message</label>
+                                <span class="err"></span>
+                                <div class="input-group mb-3">
+                                    <textarea id="contactMessage" name="message" class="form-control" rows="6"
+                                        placeholder="Votre message ou réclamation"><?= htmlspecialchars($_POST['message'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-submit">Envoyer ma demande</button>
                             </form>
                         </div>
                     </div>
@@ -193,60 +188,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     width="100%" height="500" style="border:0;" allowfullscreen="" loading="lazy"
                     referrerpolicy="no-referrer-when-downgrade"></iframe>
             </div>
-
         </section><!-- /Contact -->
-
     </main>
-
     <?php require_once './includes/footer.php'; ?>
     <?php require_once './includes/scripts.php'; ?>
-
-    <!-- ===== Controle de saisie JavaScript (memes regles que PHP) ===== -->
-    <script>
-        (function () {
-            var form = document.getElementById('formContact');
-            var dejaEssaye = false; // les erreurs se mettent a jour en direct apres le 1er essai
-
-            // affiche (ou efface) le message d'erreur d'un champ
-            function afficherErreur(id, texte) {
-                document.getElementById('err_' + id).textContent = texte;
-            }
-
-            // verifie tous les champs, retourne true si tout est correct
-            function verifier() {
-                var ok = true;
-                var nom = document.getElementById('nom').value.trim();
-                var email = document.getElementById('email').value.trim();
-                var sujet = document.getElementById('sujet').value.trim();
-                var message = document.getElementById('message').value.trim();
-
-                if (nom.length < 3 || nom.length > 60) { afficherErreur('nom', 'Le nom doit contenir entre 3 et 60 caractères.'); ok = false; }
-                else { afficherErreur('nom', ''); }
-
-                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { afficherErreur('email', 'Adresse email invalide.'); ok = false; }
-                else { afficherErreur('email', ''); }
-
-                if (sujet.length < 3 || sujet.length > 100) { afficherErreur('sujet', 'Le sujet doit contenir entre 3 et 100 caractères.'); ok = false; }
-                else { afficherErreur('sujet', ''); }
-
-                if (message.length < 10 || message.length > 1000) { afficherErreur('message', 'Le message doit contenir entre 10 et 1000 caractères.'); ok = false; }
-                else { afficherErreur('message', ''); }
-
-                return ok;
-            }
-
-            // a l'envoi : on bloque si une erreur existe
-            form.addEventListener('submit', function (e) {
-                dejaEssaye = true;
-                if (!verifier()) { e.preventDefault(); }
-            });
-            // apres le 1er essai : verification a chaque frappe
-            form.addEventListener('input', function () {
-                if (dejaEssaye) { verifier(); }
-            });
-        })();
-    </script>
-
+    <script src="../assets/js/contact-ticket.js"></script>
 </body>
 
 </html>

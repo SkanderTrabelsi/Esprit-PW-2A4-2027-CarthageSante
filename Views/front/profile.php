@@ -299,15 +299,15 @@ if (($_POST['form_type'] ?? '') === 'supprimer_maladie') {
                         $succes = "Informations professionnelles mises à jour.";
                     }
                 }
-            //ken compte pharmacie
-                if($_SESSION['role'] === 'pharmacie'){
-                    $erreurs = $pharmacieCtrl->updatePharmacie($pro['id_pharmacie'], $_POST);
-                    if (empty($erreurs)) {
-                        $pro = $pharmacieCtrl->affPharmacie($_SESSION['id_utilisateur']); // met les infos à jour
-                        $succes = "Informations professionnelles mises à jour.";
-                    }
-                }
+    //ken compte pharmacie
+        if($_SESSION['role'] === 'pharmacie'){
+            $erreurs = $pharmacieCtrl->updatePharmacie($pro['id_pharmacie'], $_POST);
+            if (empty($erreurs)) {
+                $pro = $pharmacieCtrl->affPharmacie($_SESSION['id_utilisateur']); // met les infos à jour
+                $succes = "Informations professionnelles mises à jour.";
+            }
         }
+    }
     //idha mise a jour mot de passe 
         elseif ($_POST['form_type'] === 'securite'){
             $erreurs = $utilisateurCtrl->updateMotDePasse($_SESSION['id_utilisateur'], $_POST);
@@ -328,6 +328,15 @@ if (($_POST['form_type'] ?? '') === 'supprimer_maladie') {
                 }
             }
         }
+    //idha regeneration des codes de secours
+        elseif ($_POST['form_type'] === 'codes_secours') {
+            if (!empty($user['a2f_actif'])) {
+                $_SESSION['codes_secours_affiches'] = (new a2fC())->genererCodesSecours($_SESSION['id_utilisateur']);
+                $succes = "Nouveaux codes générés. Les anciens ne fonctionnent plus.";
+            } else {
+                $erreurs[] = "Activez d'abord la double authentification.";
+            }
+        }
     //idha supresion compte
         elseif ($_POST['form_type'] === 'supprimer_compte') {
             (new utilisateurC())->removeUtilisateur($_SESSION['id_utilisateur']);
@@ -335,6 +344,11 @@ if (($_POST['form_type'] ?? '') === 'supprimer_maladie') {
             exit;
         }
 }
+//codes de secours a afficher (une seule fois)
+$codesSecours = $_SESSION['codes_secours_affiches'] ?? [];
+//nfaskhouhom mel session
+unset($_SESSION['codes_secours_affiches']);
+$nbCodesSecours = (new a2fC())->nombreCodesSecours($_SESSION['id_utilisateur']);
 ?>
 
 <!DOCTYPE html>
@@ -1119,6 +1133,38 @@ if (($_POST['form_type'] ?? '') === 'supprimer_maladie') {
                                                 </button>
                                             </form>
                                         </div>
+                                        <?php if (!empty($user['a2f_actif'])): ?>
+                                            <!-- Codes de secours -->
+                                            <div class="contact-form-card mt-4">
+                                                <h2>Codes de secours</h2>
+                                                <?php if (!empty($codesSecours)): ?>
+                                                    <div class="alert alert-warning" role="alert">
+                                                        Notez ces codes dans un endroit sûr. Ils ne seront <strong>plus affichés</strong>
+                                                        et chacun ne peut être utilisé qu'une seule fois.
+                                                    </div>
+                                                    <div class="row g-2 mb-3">
+                                                        <?php foreach ($codesSecours as $c): ?>
+                                                            <div class="col-6 col-md-3">
+                                                                <code class="d-block text-center border rounded-2 py-2 fs-6 user-select-all"><?= htmlspecialchars($c, ENT_QUOTES, 'UTF-8') ?></code>
+                                                            </div>
+                                                        <?php endforeach; ?>
+                                                    </div>
+                                                <?php else: ?>
+                                                    <p>Utilisez un code de secours si vous n'avez plus accès à votre application ou à votre email.</p>
+                                                    <p>
+                                                        Il vous reste <strong><?= (int) $nbCodesSecours ?></strong> code(s) de secours.
+                                                        <?php if ($nbCodesSecours <= 2): ?>
+                                                            <span class="text-danger">Pensez à en générer de nouveaux.</span>
+                                                        <?php endif; ?>
+                                                    </p>
+                                                <?php endif; ?>
+                                                <form action="" method="post">
+                                                    <input type="hidden" name="form_type" value="codes_secours">
+                                                    <small class="text-secondary d-block mb-3">Générer de nouveaux codes remplace les anciens.</small>
+                                                    <button type="submit" class="btn btn-submit w-auto px-5">Générer de nouveaux codes</button>
+                                                </form>
+                                            </div>
+                                        <?php endif; ?>
                                 </div>
                             <!-- Zone de danger -->
                                 <div class="tab-pane fade" id="zone-danger" role="tabpanel">
@@ -1190,7 +1236,7 @@ if (($_POST['form_type'] ?? '') === 'supprimer_maladie') {
         }
     });
     </script>
-    <?php if (in_array($_POST['form_type'] ?? '', ['2fa', 'securite'], true)){ ?>
+    <?php if (in_array($_POST['form_type'] ?? '', ['2fa', 'securite', 'codes_secours'], true)){ ?>
     <script>
     document.addEventListener("DOMContentLoaded", function () {
         const lien = document.querySelector('a[href="#securite"]');
