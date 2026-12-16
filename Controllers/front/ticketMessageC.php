@@ -47,9 +47,10 @@ class ticketMessageC{
                     [":id" => $msg->id_ticket]
                 );
             }else{
+                //ken admin deja assing yokod mekenech eli jeweb iwali assaing
                 $this->executer("UPDATE tickets_contact
                     SET date_activite = NOW(), non_lu_client = 1, non_lu_admin = 0,
-                    id_admin_assigne = COALESCE(id_admin_assigne, :ida), --ken admin deja assing yokod mekenech eli jeweb iwali assaing
+                    id_admin_assigne = COALESCE(id_admin_assigne, :ida), 
                     statut = IF(statut = 'nouvelle', 'en_cours', statut)
                     WHERE id_ticket = :id",
                     [":id" => $msg->id_ticket, ":ida" => $msg->id_admin]
