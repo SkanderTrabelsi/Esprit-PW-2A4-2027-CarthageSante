@@ -182,9 +182,9 @@ $urgences = [
                                                 <?php } ?>
                                                 <!-- Messagerie : seulement si le rdv est confirmé ou terminé -->
                                                 <?php if (in_array($r['statut'], ['confirme', 'termine'], true)) { ?>
-                                                    <a href="messagerie.php?id_medecin=<?= (int)$r['id_medecin'] ?>"
-                                                    class="btn btn-sm btn-outline-primary">
-                                                        Messagerie
+                                                   <a href="messagerie.php?id_medecin=<?= (int)$r['id_medecin'] ?>"
+                                                   class="btn btn-sm btn-carthage-outline text-nowrap">
+                                                    <i class="bi bi-chat-dots"></i> Messagerie
                                                     </a>
                                                 <?php } ?>
                                                 <!-- Consultation en ligne : lien du medecin, visible si le rdv est confirme -->

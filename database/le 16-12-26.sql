@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : 127.0.0.1
--- Généré le : ven. 11 déc. 2026 à 23:06
+-- Généré le : mer. 16 déc. 2026 à 14:50
 -- Version du serveur : 10.4.32-MariaDB
 -- Version de PHP : 8.2.12
 
@@ -39,7 +39,8 @@ CREATE TABLE `admin` (
 
 INSERT INTO `admin` (`id_admin`, `id_utilisateur`, `niveau_acces`) VALUES
 (1, 1, 'super'),
-(2, 2, 'moderateur');
+(2, 2, 'moderateur'),
+(3, 62, 'super');
 
 -- --------------------------------------------------------
 
@@ -181,7 +182,8 @@ INSERT INTO `conversations` (`id_conversation`, `id_patient`, `id_medecin`, `dat
 (2, 5, 3, '2026-12-06 17:35:02'),
 (3, 5, 2, '2026-12-06 23:47:44'),
 (4, 28, 32, '2026-12-07 00:56:13'),
-(5, 32, 2, '2026-12-08 12:07:31');
+(5, 32, 2, '2026-12-08 12:07:31'),
+(6, 28, 33, '2026-12-16 12:16:06');
 
 -- --------------------------------------------------------
 
@@ -396,6 +398,25 @@ INSERT INTO `medecins` (`id_medecin`, `id_utilisateur`, `specialite`, `num_ordre
 (1, 4, 'Gencolog', '02135488415', 'nahj el madalina', 'Tunis', 20.12000000, 100.23546000, 'Lun-Mer', 0, 1),
 (2, 8, 'generaliste', '0125445', 'Ariana, Ennaser', 'Ariana', 80.12345600, 100.23546000, 'Lun-Ven', 1, 1),
 (3, 9, 'Ortho', '010203040506070809', 'dele3', 'sokra', 80.16500000, 100.25000000, 'Lun-Dim', 0, 1),
+(5, 13, 'Cardiologie', 'TN-ORD-2026-0002', 'Rue de Marseille, Bab Souika', 'Tunis', 36.81900000, 10.16580000, 'Lun-Sam 09:00-18:00', 0, 1),
+(6, 14, 'Dermatologie', 'TN-ORD-2026-0003', 'Avenue Habib Bourguiba, La Marsa', 'La Marsa', 36.87820000, 10.32470000, 'Lun-Ven 09:00-17:00', 1, 1),
+(7, 15, 'Pédiatrie', 'TN-ORD-2026-0004', 'Rue Ennasr, Ariana Ville', 'Ariana', 36.86650000, 10.16470000, 'Lun-Sam 08:00-16:00', 1, 1),
+(8, 16, 'Gynécologie-obstétrique', 'TN-ORD-2026-0005', 'Avenue de la République, Ben Arous', 'Ben Arous', 36.75310000, 10.21890000, 'Lun-Ven 09:00-18:00', 0, 1),
+(9, 17, 'Ophtalmologie', 'TN-ORD-2026-0006', 'Rue Ibn Khaldoun, Manouba', 'Manouba', 36.81010000, 10.08630000, 'Lun-Jeu 08:30-16:30', 0, 1),
+(10, 18, 'ORL', 'TN-ORD-2026-0007', 'Boulevard du 14 Janvier, Sousse', 'Sousse', 35.82560000, 10.60840000, 'Lun-Ven 08:00-17:00', 1, 1),
+(11, 19, 'Orthopédie-traumatologie', 'TN-ORD-2026-0008', 'Route de Tunis, Sfax', 'Sfax', 34.74060000, 10.76030000, 'Lun-Sam 09:00-17:00', 0, 1),
+(12, 20, 'Neurologie', 'TN-ORD-2026-0009', 'Avenue de la Corniche, Monastir', 'Monastir', 35.76430000, 10.81130000, 'Lun-Ven 09:00-16:00', 1, 1),
+(13, 21, 'Psychiatrie', 'TN-ORD-2026-0010', 'Rue d\'Alger, Lafayette', 'Tunis', 36.83320000, 10.15200000, 'Lun-Ven 10:00-18:00', 1, 1),
+(14, 22, 'Endocrinologie-diabétologie', 'TN-ORD-2026-0011', 'Avenue Habib Thameur, Nabeul', 'Nabeul', 36.45130000, 10.73570000, 'Lun-Ven 08:30-17:00', 1, 1),
+(15, 23, 'Gastro-entérologie', 'TN-ORD-2026-0012', 'Rue de Palestine, Bizerte', 'Bizerte', 37.27440000, 9.87390000, 'Lun-Ven 09:00-17:00', 0, 1),
+(21, 29, 'Radiologie', 'TN-ORD-2026-0018', 'Avenue de Carthage, Tunis', 'Tunis', 36.80080000, 10.18000000, 'Lun-Ven 08:00-16:00', 0, 1),
+(22, 30, 'Pédiatrie', 'TN-ORD-2026-0019', 'Avenue Taieb Mehiri, Mahdia', 'Mahdia', 35.50470000, 11.06220000, 'Lun-Ven 08:30-16:30', 1, 1),
+(23, 31, 'Cardiologie', 'TN-ORD-2026-0020', 'Avenue Habib Bourguiba, Gafsa', 'Gafsa', 34.42500000, 8.78420000, 'Lun-Ven 09:00-17:00', 0, 1),
+(24, 32, 'Dermatologie', 'TN-ORD-2026-0021', 'Rue Habib Bourguiba, Houmt Souk', 'Djerba - Houmt Souk', 33.87600000, 10.85750000, 'Lun-Sam 09:00-17:00', 1, 1),
+(25, 33, 'Médecine générale', 'TN-ORD-2026-0022', 'Avenue de l\'Environnement, Béja', 'Béja', 36.72560000, 9.18170000, 'Lun-Ven 08:00-16:00', 0, 1),
+(26, 34, 'Gynécologie-obstétrique', 'TN-ORD-2026-0023', 'Rue Hedi Chaker, Sousse', 'Sousse', 35.83500000, 10.59000000, 'Lun-Ven 09:00-18:00', 0, 1),
+(27, 35, 'Orthopédie-traumatologie', 'TN-ORD-2026-0024', 'Avenue Mohamed V, Tunis', 'Tunis', 36.79480000, 10.16650000, 'Lun-Ven 08:00-17:00', 0, 1),
+(28, 61, 'Generaliste', '99876543', '2025', 'Tunis', 36.09800000, 10.98700000, 'lun_ven,8 h_18h', 1, 1),
 (30, 24, 'Médecine générale', 'TN-ORD-2026-0001', 'Avenue Habib Bourguiba, Centre Ville', 'Tunis', 36.80650000, 10.18150000, 'Lun-Ven 08:00-17:00', 1, 1),
 (31, 25, 'Néphrologie', 'TN-ORD-2026-0016', 'Avenue Léopold Sédar Senghor, Sousse', 'Sousse', 35.82880000, 10.64050000, 'Lun-Ven 08:00-16:00', 0, 1),
 (32, 26, 'Médecine générale', 'TN-ORD-2026-0017', 'Avenue des Nations Unies, Hammamet', 'Hammamet', 36.40000000, 10.61670000, 'Lun-Sam 08:00-18:00', 1, 1),
@@ -503,6 +524,20 @@ INSERT INTO `notifications` (`id_notification`, `id_utilisateur`, `type_notifica
 (0, 24, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : eeeeeeeeeeeeeeee', 'alertes', 0, '2026-12-08 14:39:12'),
 (0, 25, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : eeeeeeeeeeeeeeee', 'alertes', 0, '2026-12-08 14:39:12'),
 (0, 26, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : eeeeeeeeeeeeeeee', 'alertes', 0, '2026-12-08 14:39:12'),
+(0, 27, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : eeeeeeeeeeeeeeee', 'alertes', 1, '2026-12-08 14:39:12'),
+(1, 1, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : sqzzq', 'alertes', 0, '2026-12-07 22:43:19'),
+(2, 2, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : sqzzq', 'alertes', 0, '2026-12-07 22:43:19'),
+(3, 8, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : sqzzq', 'alertes', 0, '2026-12-07 22:43:19'),
+(4, 9, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : sqzzq', 'alertes', 0, '2026-12-07 22:43:19'),
+(5, 12, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : sqzzq', 'alertes', 0, '2026-12-07 22:43:19'),
+(6, 13, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : sqzzq', 'alertes', 0, '2026-12-07 22:43:19'),
+(0, 1, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : eeeeeeeeeeeeeeee', 'alertes', 0, '2026-12-08 14:39:12'),
+(0, 2, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : eeeeeeeeeeeeeeee', 'alertes', 0, '2026-12-08 14:39:12'),
+(0, 8, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : eeeeeeeeeeeeeeee', 'alertes', 0, '2026-12-08 14:39:12'),
+(0, 9, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : eeeeeeeeeeeeeeee', 'alertes', 0, '2026-12-08 14:39:12'),
+(0, 24, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : eeeeeeeeeeeeeeee', 'alertes', 0, '2026-12-08 14:39:12'),
+(0, 25, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : eeeeeeeeeeeeeeee', 'alertes', 0, '2026-12-08 14:39:12'),
+(0, 26, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : eeeeeeeeeeeeeeee', 'alertes', 0, '2026-12-08 14:39:12'),
 (0, 27, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : eeeeeeeeeeeeeeee', 'alertes', 0, '2026-12-08 14:39:12');
 
 -- --------------------------------------------------------
@@ -526,7 +561,8 @@ CREATE TABLE `ordonnances` (
 
 INSERT INTO `ordonnances` (`id_ordonnance`, `id_rendez_vous`, `date_emission`, `diagnostic`, `contenu`, `bilan_demande`) VALUES
 (1, 2, '2026-12-01', 'Angine aiguë d\'allure bactérienne avec fièvre modérée (38,5 °C) et odynophagie', 'Amoxicilline 1 g : 1 comprimé matin et soir pendant 6 jours.\r\n\r\nParacétamol 1000 mg : 1 comprimé toutes les 6 heures en cas de douleur ou de fièvre (maximum 4 g par jour).\r\n\r\nCollutoire antiseptique / anesthésique local : 2 pulvérisations au fond de la gorge 3 fois par jour pendant 5 jours.', 'Bilan demandé (facultatif) : Numération Formule Sanguine (NFS) et dosage de la CRP si persistance de la fièvre au-delà de 72 heures.'),
-(2, 20, '2026-12-06', 'L70.3 - Acne tropica', 'Doxycycline 100 mg (comprimés ou gélules) — ex. Doxy® ou Vibramycine®   Posologie : 1 comprimé par jour au milieu du repas du midi avec un grand verre d\'eau (ne pas s\'allonger dans l\'heure qui suit).Durée : 3 mois.Adapalène 0,1 % + Peroxyde de benzoyle 2,5 % (gel topique) — ex. Epiduo®Posologie : 1 application le soir en couche fine sur l\'ensemble des zones atteintes (visage, dos, thorax) sur peau propre et parfaitement sèche.   Durée : 3 mois.   Gel moussant purifiant sans savon — ex. Effaclar Gel® ou Sébium Gel Moussant®   Posologie : Nettoyer les zones atteintes matin et soir à l\'eau tiède, rincer abondamment et sécher en tamponnant.Durée : En continu.   Fluide hydratant matifiant non comédogène avec photoprotection SPF 50+Posologie : Appliquer chaque matin (et renouveler toutes les 2 heures en cas d\'exposition solaire).   Durée : Pendant toute la durée du traitement.   Conseils et mesures associées :Éviter impérativement l\'exposition solaire directe (risque de photosensibilisation lié à la doxycycline et aux topiques).Privilégier des vêtements amples en coton respirant et éviter la macération (douche rapide après la transpiration).Ne pas manipuler ni percer les nodules ou kystes afin de limiter les risques de cicatrices et de surinfection.Contrôle dermatologique prévu à 3 mois pour évaluer la réponse clinique (envisager l\'isotrétinoïne orale en cas de résistance ou de forme nodulo-kystique sévère).', 'Aucun bilan biologique systématique requis en première intention sous doxycycline (bilan hépatique et lipidique + test β-hCG à prévoir uniquement si passage ultérieur à l\'isotrétinoïne).');
+(2, 20, '2026-12-06', 'L70.3 - Acne tropica', 'Doxycycline 100 mg (comprimés ou gélules) — ex. Doxy® ou Vibramycine®   Posologie : 1 comprimé par jour au milieu du repas du midi avec un grand verre d\'eau (ne pas s\'allonger dans l\'heure qui suit).Durée : 3 mois.Adapalène 0,1 % + Peroxyde de benzoyle 2,5 % (gel topique) — ex. Epiduo®Posologie : 1 application le soir en couche fine sur l\'ensemble des zones atteintes (visage, dos, thorax) sur peau propre et parfaitement sèche.   Durée : 3 mois.   Gel moussant purifiant sans savon — ex. Effaclar Gel® ou Sébium Gel Moussant®   Posologie : Nettoyer les zones atteintes matin et soir à l\'eau tiède, rincer abondamment et sécher en tamponnant.Durée : En continu.   Fluide hydratant matifiant non comédogène avec photoprotection SPF 50+Posologie : Appliquer chaque matin (et renouveler toutes les 2 heures en cas d\'exposition solaire).   Durée : Pendant toute la durée du traitement.   Conseils et mesures associées :Éviter impérativement l\'exposition solaire directe (risque de photosensibilisation lié à la doxycycline et aux topiques).Privilégier des vêtements amples en coton respirant et éviter la macération (douche rapide après la transpiration).Ne pas manipuler ni percer les nodules ou kystes afin de limiter les risques de cicatrices et de surinfection.Contrôle dermatologique prévu à 3 mois pour évaluer la réponse clinique (envisager l\'isotrétinoïne orale en cas de résistance ou de forme nodulo-kystique sévère).', 'Aucun bilan biologique systématique requis en première intention sous doxycycline (bilan hépatique et lipidique + test β-hCG à prévoir uniquement si passage ultérieur à l\'isotrétinoïne).'),
+(3, 11, '2026-12-06', 'L70.3 - Acne tropica', 'Doxycycline 100 mg (comprimés ou gélules) — ex. Doxy® ou Vibramycine®   Posologie : 1 comprimé par jour au milieu du repas du midi avec un grand verre d\'eau (ne pas s\'allonger dans l\'heure qui suit).Durée : 3 mois.Adapalène 0,1 % + Peroxyde de benzoyle 2,5 % (gel topique) — ex. Epiduo®Posologie : 1 application le soir en couche fine sur l\'ensemble des zones atteintes (visage, dos, thorax) sur peau propre et parfaitement sèche.   Durée : 3 mois.   Gel moussant purifiant sans savon — ex. Effaclar Gel® ou Sébium Gel Moussant®   Posologie : Nettoyer les zones atteintes matin et soir à l\'eau tiède, rincer abondamment et sécher en tamponnant.Durée : En continu.   Fluide hydratant matifiant non comédogène avec photoprotection SPF 50+Posologie : Appliquer chaque matin (et renouveler toutes les 2 heures en cas d\'exposition solaire).   Durée : Pendant toute la durée du traitement.   Conseils et mesures associées :Éviter impérativement l\'exposition solaire directe (risque de photosensibilisation lié à la doxycycline et aux topiques).Privilégier des vêtements amples en coton respirant et éviter la macération (douche rapide après la transpiration).Ne pas manipuler ni percer les nodules ou kystes afin de limiter les risques de cicatrices et de surinfection.Contrôle dermatologique prévu à 3 mois pour évaluer la réponse clinique (envisager l\'isotrétinoïne orale en cas de résistance ou de forme nodulo-kystique sévère).', 'Aucun bilan biologique systématique requis en première intention sous doxycycline (bilan hépatique et lipidique + test β-hCG à prévoir uniquement si passage ultérieur à l\'isotrétinoïne).');
 
 -- --------------------------------------------------------
 
@@ -589,7 +625,52 @@ INSERT INTO `posts` (`id_post`, `id_utilisateur`, `contenu`, `type`, `date_publi
 (1, 5, 'test de quest', 'question', '2026-12-07 21:01:41', 'public'),
 (2, 28, 'Bonjour à tous, comment fonctionne la prise de rendez-vous sur la plateforme et comment bien préparer son carnet de santé avant une consultation ?', 'question', '2026-12-07 21:05:03', 'public'),
 (3, 28, 'Bonjour, est-il possible de vérifier la disponibilité d\'un médicament ou de trouver une pharmacie de garde à proximité via le site ?', 'question', '2026-12-07 21:05:17', 'public'),
-(4, 28, 'Information utile : la liste des pharmacies de garde et des pharmacies de nuit (ouvertes de 19h30 à 8h30) pour le Grand Tunis et Ariana a été actualisée dans la rubrique Pharmacies. Pensez à appeler l\'officine avant de vous déplacer en soirée.', 'information', '2026-12-07 21:05:54', 'public');
+(4, 28, 'Information utile : la liste des pharmacies de garde et des pharmacies de nuit (ouvertes de 19h30 à 8h30) pour le Grand Tunis et Ariana a été actualisée dans la rubrique Pharmacies. Pensez à appeler l\'officine avant de vous déplacer en soirée.', 'information', '2026-12-07 21:05:54', 'public'),
+(5, 11, 'Bonjour à tous, comment fonctionne la prise de rendez-vous sur la plateforme et comment bien préparer son carnet de santé avant une consultation ?', 'question', '2026-12-07 21:05:03', 'public'),
+(6, 11, 'Bonjour, est-il possible de vérifier la disponibilité d\'un médicament ou de trouver une pharmacie de garde à proximité via le site ?', 'question', '2026-12-07 21:05:17', 'public'),
+(7, 11, 'Information utile : la liste des pharmacies de garde et des pharmacies de nuit (ouvertes de 19h30 à 8h30) pour le Grand Tunis et Ariana a été actualisée dans la rubrique Pharmacies. Pensez à appeler l\'officine avant de vous déplacer en soirée.', 'information', '2026-12-07 21:05:54', 'public'),
+(8, 11, 'Bonjour à tous, comment fonctionne la prise de rendez-vous sur la plateforme et comment bien préparer son carnet de santé avant une consultation ?', 'question', '2026-12-07 21:05:03', 'public'),
+(9, 11, 'Bonjour, est-il possible de vérifier la disponibilité d\'un médicament ou de trouver une pharmacie de garde à proximité via le site ?', 'question', '2026-12-07 21:05:17', 'public'),
+(10, 11, 'Information utile : la liste des pharmacies de garde et des pharmacies de nuit (ouvertes de 19h30 à 8h30) pour le Grand Tunis et Ariana a été actualisée dans la rubrique Pharmacies. Pensez à appeler l\'officine avant de vous déplacer en soirée.', 'information', '2026-12-07 21:05:54', 'public'),
+(11, 11, 'Bonjour à tous, comment fonctionne la prise de rendez-vous sur la plateforme et comment bien préparer son carnet de santé avant une consultation ?', 'question', '2026-12-07 21:05:03', 'public'),
+(12, 11, 'Bonjour, est-il possible de vérifier la disponibilité d\'un médicament ou de trouver une pharmacie de garde à proximité via le site ?', 'question', '2026-12-07 21:05:17', 'public'),
+(13, 11, 'Information utile : la liste des pharmacies de garde et des pharmacies de nuit (ouvertes de 19h30 à 8h30) pour le Grand Tunis et Ariana a été actualisée dans la rubrique Pharmacies. Pensez à appeler l\'officine avant de vous déplacer en soirée.', 'information', '2026-12-07 21:05:54', 'public');
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `rdv_historique`
+--
+
+CREATE TABLE `rdv_historique` (
+  `id_historique` int(11) NOT NULL,
+  `id_rendez_vous` int(11) NOT NULL,
+  `id_patient` int(11) NOT NULL,
+  `id_medecin` int(11) NOT NULL,
+  `date_rdv` datetime DEFAULT NULL,
+  `ancien_statut` varchar(20) DEFAULT NULL,
+  `nouveau_statut` varchar(20) NOT NULL,
+  `acteur` varchar(20) NOT NULL DEFAULT 'systeme',
+  `details` varchar(500) DEFAULT NULL,
+  `date_action` datetime NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `rdv_historique`
+--
+
+INSERT INTO `rdv_historique` (`id_historique`, `id_rendez_vous`, `id_patient`, `id_medecin`, `date_rdv`, `ancien_statut`, `nouveau_statut`, `acteur`, `details`, `date_action`) VALUES
+(0, 21, 28, 33, '2026-12-07 08:00:00', 'en_attente', 'manque', 'systeme', NULL, '2026-12-14 13:21:35'),
+(1, 6, 11, 28, '2026-12-24 08:45:00', 'en_attente', 'annule', 'patient', NULL, '2026-12-13 00:42:36'),
+(2, 14, 11, 19, '2026-12-15 08:45:00', NULL, 'modification', 'patient', 'Date : 15/12/2026 08:00 → 15/12/2026 08:45', '2026-12-13 01:17:26'),
+(3, 17, 11, 29, '2026-12-15 08:45:00', NULL, 'creation', 'patient', NULL, '2026-12-13 01:23:13'),
+(4, 14, 11, 19, '2026-12-15 08:45:00', NULL, 'modification', 'patient', 'Urgence : Élevé → Moyen', '2026-12-13 01:23:24'),
+(5, 18, 11, 29, '2026-12-14 08:45:00', NULL, 'creation', 'patient', NULL, '2026-12-13 14:34:09'),
+(6, 18, 11, 29, '2026-12-14 08:45:00', 'en_attente', 'confirme', 'medecin', NULL, '2026-12-13 14:38:00'),
+(7, 19, 11, 29, '2026-12-16 08:45:00', NULL, 'creation', 'patient', NULL, '2026-12-13 15:05:21'),
+(8, 19, 11, 29, '2026-12-16 08:45:00', 'en_attente', 'confirme', 'medecin', NULL, '2026-12-13 15:05:41'),
+(9, 19, 11, 29, '2026-12-17 08:45:00', 'confirme', 'report', 'patient', 'Date : 16/12/2026 08:45 → 17/12/2026 08:45 ; repasse en attente', '2026-12-13 15:06:59'),
+(10, 19, 11, 29, '2026-12-17 08:45:00', 'en_attente', 'confirme', 'medecin', NULL, '2026-12-13 15:14:18');
 
 -- --------------------------------------------------------
 
@@ -688,7 +769,6 @@ INSERT INTO `rendez_vous` (`id_rendez_vous`, `id_patient`, `id_medecin`, `date_r
 (18, 28, 33, '2026-12-05 18:03:00', 'annule', 'cabinet', 'douleur fatigue fiévre', '1 jrs', 'faible', '2026-12-05 17:05:10', 0),
 (19, 28, 33, '2026-12-17 17:05:00', 'termine', 'cabinet', 'douleuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuur', '2 jrs', 'moyen', '2026-12-05 17:05:40', 0),
 (20, 28, 33, '2026-12-07 08:00:00', 'termine', 'cabinet', 'chute enormeeeeeeee', '1 ans', 'eleve', '2026-12-05 20:51:52', 0),
-(21, 28, 33, '2026-12-07 08:00:00', 'en_attente', 'cabinet', 'acnés sévéreee', '3 mois', 'moyen', '2026-12-05 20:54:26', 0),
 (22, 28, 33, '2026-12-08 14:00:00', 'termine', 'en_ligne', 'picotements, tiraillements, sensation d\'échauffement ou de brûlure légère, et parfois des démangeaisons modérées.', '2 mois', 'moyen', '2026-12-06 10:57:10', 1),
 (23, 28, 31, '2026-12-15 08:00:00', 'en_attente', 'cabinet', 'Douleurs et gêne urinaire :\r\n\r\n« Douleurs persistantes dans le bas du dos (côté droit) accompagnées de brûlures légères lors de la miction et d\'une envie fréquente d\'uriner. »', '3 mois', 'faible', '2026-12-06 23:53:46', 0),
 (24, 5, 3, '2026-12-15 12:30:00', 'en_attente', 'cabinet', 'test de res et email', NULL, 'eleve', '2026-12-08 00:23:33', 0),
@@ -811,6 +891,70 @@ INSERT INTO `stocks` (`id_stock`, `id_medicament`, `id_pharmacie`, `quantite`, `
 -- --------------------------------------------------------
 
 --
+-- Structure de la table `tickets_contact`
+--
+
+CREATE TABLE `tickets_contact` (
+  `id_ticket` int(11) NOT NULL,
+  `id_utilisateur` int(11) DEFAULT NULL,
+  `nom` varchar(100) NOT NULL,
+  `email` varchar(150) NOT NULL,
+  `telephone` varchar(20) DEFAULT NULL,
+  `sujet` varchar(100) NOT NULL,
+  `statut` enum('nouvelle','en_cours','resolue') NOT NULL DEFAULT 'nouvelle',
+  `token` char(32) NOT NULL,
+  `id_admin_assigne` int(11) DEFAULT NULL,
+  `non_lu_client` tinyint(1) NOT NULL DEFAULT 0,
+  `non_lu_admin` tinyint(1) NOT NULL DEFAULT 1,
+  `date_creation` datetime NOT NULL DEFAULT current_timestamp(),
+  `date_activite` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `tickets_contact`
+--
+
+INSERT INTO `tickets_contact` (`id_ticket`, `id_utilisateur`, `nom`, `email`, `telephone`, `sujet`, `statut`, `token`, `id_admin_assigne`, `non_lu_client`, `non_lu_admin`, `date_creation`, `date_activite`) VALUES
+(1, NULL, 'skander test', 'skantrabelsi+1@gmail.com', NULL, 'test contact', 'en_cours', '3c4e7fa07919365964d3781462d46f85', 1, 1, 0, '2026-12-16 11:36:13', '2026-12-16 13:40:31'),
+(2, 3, 'AZZABI Nour', 'ps4ghostps3@gmail.com', '52111000', 'test contct connecter', 'en_cours', '38f783a25038feada5828399acfa1fba', NULL, 1, 0, '2026-12-16 11:38:16', '2026-12-16 14:42:31'),
+(3, NULL, 'testtst', 'ghost.hub.tn@gmail.com', NULL, 'teeeest avec email shih', 'en_cours', '3aeef887c431ad4d7e515cebec7db570', NULL, 1, 0, '2026-12-16 11:41:07', '2026-12-16 14:00:06');
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `tickets_messages`
+--
+
+CREATE TABLE `tickets_messages` (
+  `id_message` int(11) NOT NULL,
+  `id_ticket` int(11) NOT NULL,
+  `auteur` enum('client','admin') NOT NULL,
+  `id_admin` int(11) DEFAULT NULL,
+  `message` text NOT NULL,
+  `date_envoi` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `tickets_messages`
+--
+
+INSERT INTO `tickets_messages` (`id_message`, `id_ticket`, `auteur`, `id_admin`, `message`, `date_envoi`) VALUES
+(1, 1, 'client', NULL, 'test de la page contact', '2026-12-16 11:36:13'),
+(2, 2, 'client', NULL, 'test du form de contact connecter', '2026-12-16 11:38:16'),
+(3, 3, 'client', NULL, 'test raw email shih mara hedhi', '2026-12-16 11:41:07'),
+(4, 3, 'client', NULL, 'hello', '2026-12-16 12:13:24'),
+(5, 3, 'client', NULL, 'dzdzddd', '2026-12-16 12:35:40'),
+(6, 3, 'admin', 1, 'Bonjour', '2026-12-16 13:30:28'),
+(7, 1, 'admin', 1, 'ok ok', '2026-12-16 13:40:31'),
+(8, 3, 'admin', 1, 'alodzddzdz', '2026-12-16 14:00:01'),
+(9, 3, 'admin', 1, 'alodzddzdz', '2026-12-16 14:00:03'),
+(10, 3, 'admin', 1, 'alodzddzdz', '2026-12-16 14:00:04'),
+(11, 3, 'admin', 1, 'alodzddzdz', '2026-12-16 14:00:06'),
+(12, 2, 'admin', 1, 'test de', '2026-12-16 14:42:31');
+
+-- --------------------------------------------------------
+
+--
 -- Structure de la table `utilisateurs`
 --
 
@@ -835,46 +979,54 @@ CREATE TABLE `utilisateurs` (
   `a2f_totp` tinyint(1) NOT NULL DEFAULT 0,
   `a2f_secret` varchar(64) DEFAULT NULL,
   `a2f_code_hash` char(64) DEFAULT NULL,
-  `a2f_code_expiration` datetime DEFAULT NULL
+  `a2f_code_expiration` datetime DEFAULT NULL,
+  `a2f_codes_secours` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Déchargement des données de la table `utilisateurs`
 --
 
-INSERT INTO `utilisateurs` (`id_utilisateur`, `nom`, `prenom`, `email`, `mot_de_passe_hash`, `telephone`, `photo_profil_url`, `role`, `statut`, `date_creation`, `derniere_connexion`, `token_souvenir`, `token_expiration`, `token_reset`, `reset_expiration`, `a2f_actif`, `a2f_email`, `a2f_totp`, `a2f_secret`, `a2f_code_hash`, `a2f_code_expiration`) VALUES
-(1, 'Skander', 'TRABELSI', 'skander.trabelsi@esprit.tn', '$2y$10$aF1BWnPxCOSr0UDvoT5wauafcLKigMqZyJfPJgjc/gz8gEzhnTp4K', '93524523', 'assets/uploads/profils/87b6e216f4c79ef9429a3fcf46778b25.jpg', 'admin', 'actif', '2026-11-24 14:34:32', '2026-12-11 23:05:13', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(2, 'Louay', 'CHOKKI', 'louay.chokki@esprit.tn', '$2y$10$XVgMmeUQmXTW5JF3X17/3OY./CuXZqAvMOi2YsBzDFJ8JnPXtiP96', '25000111', 'assets/uploads/default-avatar.svg', 'admin', 'actif', '2026-11-24 14:35:22', '2026-12-07 15:18:26', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(3, 'Nour', 'AZZABI', 'ps4ghostps3@gmail.com', '$2y$10$8fdlejevQmZD42M5WjtBh.hqA3WE2t18.H6xUHtCyJxSBfUTfvAFi', '52111000', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-11-24 14:37:56', '2026-12-08 00:48:21', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(4, 'Abed El Malek', 'TRABELSI', 'trabelsi.malek@esprit.tn', '$2y$10$93iVOUY5MVhB49YxN52RueAHBoakhJobDsp3znAIvrmK7X2WIxEvy', '58000111', 'assets/uploads/default-avatar.svg', 'medecin', 'en_attente', '2026-11-22 14:41:21', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(5, 'Rimess', 'BenROMDHANE', 'rimes.benromdhane@esprit.tn', '$2y$10$Hi9crxmqPlZyzn85KNkJwuH74Pejs7uklxJF1zm7jRdkEry18s1eS', '98010101', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-11-24 14:42:45', '2026-12-08 13:27:17', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(6, 'Bechir', 'BRAHMI', 'bechir.brahmi@esprit.tn', '$2y$10$KjB8AJ8hVeoPRViIBBWAdusRhjL32prvcVZ4tFyWAYqye7YTkrfgy', '92030405', 'assets/uploads/default-avatar.svg', 'patient', 'suspendu', '2026-11-24 14:44:01', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(7, 'validation1', 'validation 1', 'valid1@esprit.tn', '$2y$10$tWpJC9z2cyez7SJkjyp3L.CO2.GCL67dd7UZbEZUjDXwIjiAKx0QS', '93524523', 'assets/uploads/profils/4f50d29f5167dbf46f679e2093fe616a.jpg', 'patient', 'actif', '2026-11-24 15:39:56', '2026-12-08 14:36:00', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(8, 'validation', 'medecin', 'validmed@esprit.tn', '$2y$10$jsYdajlL240L5.fyjmNP.u10o5oWw4.jT71Dn7pzV1QhCrS/mzC6C', '92345678', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-11-24 15:46:04', '2026-12-08 13:57:27', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(9, 'Skander', 'Med', 'skantrabelsi.tn@gmail.com', '$2y$10$efBfIxFUI22vNKi7kiDT/u6sroWsyGxPstjw5sfFUK.KEprZZ7.OG', '59523524', 'assets/uploads/profils/f45297445fc9a98914d3cc948fff4dac.png', 'medecin', 'actif', '2026-11-26 22:05:06', '2026-12-08 00:46:50', NULL, NULL, NULL, NULL, 1, 1, 1, 'PHP5VMC3L2BC62CJYY5IWBL7W3NNJHYE', NULL, NULL),
-(10, 'test', 'horaire', 'testhor@gmail.com', '$2y$10$Jh9hk3HcEl8w6YJOndaJKe/bMZOska.8IbEaRFWpTcg39qBiKkS7m', '52365564', 'assets/uploads/default-avatar.svg', 'pharmacie', 'en_attente', '2026-11-28 14:53:13', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(11, 'Santé', 'Carthage', 'carthage.sante.esprit@gmail.com', '$2y$10$kBYvBHP.gfF3ZwnAW56Pj.wNz9CKtXaLcBioLNcYvPdPzX25lR9Pi', '52000111', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-07 00:45:18', '2026-12-07 00:45:19', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(12, 'Ben Ali', 'Youssef', 'pharma.garde.jour@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '54111222', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-12-01 09:00:00', '2026-12-07 22:42:09', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(13, 'Mansouri', 'Salma', 'pharma.garde.nuit@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '22333444', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-12-02 10:30:00', '2026-12-07 21:00:00', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(14, 'Gharbi', 'Karim', 'pharma.nuit.normal@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '98555666', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-12-03 14:15:00', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(15, 'Khelifi', 'Ines', 'pharma.attente@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '50777888', 'assets/uploads/default-avatar.svg', 'pharmacie', 'en_attente', '2026-12-05 16:00:00', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(16, 'Mejri', 'Amine', 'patient.test1@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '94102030', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-04 11:00:00', '2026-12-07 19:00:00', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(17, 'Trabelsi', 'Yasmine', 'patient.test2@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '55405060', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-04 12:00:00', '2026-12-07 20:00:00', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(18, 'Chaouch', 'Taher', 'pharma.chaouch.tunis@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '56104315', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-12-06 09:00:00', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(19, 'Karray', 'Zied', 'pharma.karray.manar@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '71887635', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-12-06 09:15:00', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(20, 'Saddem', 'Abderrazak', 'pharma.saddem.goulette@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '71720222', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-12-06 09:30:00', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(21, 'Aloulou', 'Khedija', 'pharma.aloulou.menzah6@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '71754731', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-12-06 09:45:00', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(22, 'Kchaou', 'Mohamed Ali', 'pharma.kchaou.ariana@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '52374095', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-12-06 10:00:00', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(23, 'Abid', 'Pharmacie', 'pharma.abid.liberte@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '71240480', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-12-06 10:15:00', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(24, 'Ben Salah', 'Amel', 'amel.ben.salah@carthagesante.tn', '$2y$10$kgy2cm2p1s0nDXACXoFI3OY1LlXegbIBnFpnV6DlTUoc49It5bqw2', '71200101', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-12-01 02:31:24', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(25, 'Ferchichi', 'Yassine', 'yassine.ferchichi@carthagesante.tn', '$2y$10$kgy2cm2p1s0nDXACXoFI3OY1LlXegbIBnFpnV6DlTUoc49It5bqw2', '73200116', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-12-01 02:31:24', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(26, 'Haddad', 'Olfa', 'olfa.haddad@carthagesante.tn', '$2y$10$kgy2cm2p1s0nDXACXoFI3OY1LlXegbIBnFpnV6DlTUoc49It5bqw2', '72200117', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-12-01 02:31:24', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(27, 'ben othmen', 'lina', 'benothmenlina54@gmail.com', '$2y$10$02VP7HUsLbXKaVPp8bcF4OyJkCzKDW8RQybGVW9R2DG/EpNnWBoKm', '26548097', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-12-02 14:21:49', '2026-12-11 23:04:15', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(28, 'br', 'patient', 'benromdhanerimess@gmail.com', '$2y$10$47ou4TVizOw.piyeKMRFlezOxtGA7pTSqVggkPbX0BtcEVnRx6LmW', '53232987', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-01 02:03:34', '2026-12-08 13:39:01', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(29, 'ati', 'aziz', 'aziz@gmail.com', '$2y$10$Q.RGR9tY/tZNoSLuM/yohuM8WwS1GHTkPhI0/t4n.NXxflkhTigzK', '95386714', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-08 11:53:17', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(30, 'ati', 'aziz', 'azizati@gmail.com', '$2y$10$G.itLK2HNwDG0HLHCZRsuOk8fm2.4CgdPZBN0crtLLzRJGdTcal1q', '95386714', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-08 11:53:54', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(31, 'atiiiiii', 'azizaaaa', 'azizati15@gmail.com', '$2y$10$LrWMEv7X9Ca/ZYF1BFc/3./VKOZ5WqZ6k/72ywjaXwQgxmfGWCzQ2', '95386714', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-08 11:55:25', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL),
-(32, 'aziz', 'ati', 'azizati+1@gmail.com', '$2y$10$TeZP4c6uJTBuaiNt36iyKun8RUcpL/jIyAe.7j7TPwOZiugUj9ouO', '93524523', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-08 11:57:54', '2026-12-08 12:37:19', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL);
+INSERT INTO `utilisateurs` (`id_utilisateur`, `nom`, `prenom`, `email`, `mot_de_passe_hash`, `telephone`, `photo_profil_url`, `role`, `statut`, `date_creation`, `derniere_connexion`, `token_souvenir`, `token_expiration`, `token_reset`, `reset_expiration`, `a2f_actif`, `a2f_email`, `a2f_totp`, `a2f_secret`, `a2f_code_hash`, `a2f_code_expiration`, `a2f_codes_secours`) VALUES
+(1, 'Skander', 'TRABELSI', 'skander.trabelsi@esprit.tn', '$2y$10$aF1BWnPxCOSr0UDvoT5wauafcLKigMqZyJfPJgjc/gz8gEzhnTp4K', '93524523', 'assets/uploads/profils/87b6e216f4c79ef9429a3fcf46778b25.jpg', 'admin', 'actif', '2026-11-24 14:34:32', '2026-12-16 14:39:21', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(2, 'Louay', 'CHOKKI', 'louay.chokki@esprit.tn', '$2y$10$XVgMmeUQmXTW5JF3X17/3OY./CuXZqAvMOi2YsBzDFJ8JnPXtiP96', '25000111', 'assets/uploads/default-avatar.svg', 'admin', 'actif', '2026-11-24 14:35:22', '2026-12-07 15:18:26', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(3, 'Nour', 'AZZABI', 'ps4ghostps3@gmail.com', '$2y$10$8fdlejevQmZD42M5WjtBh.hqA3WE2t18.H6xUHtCyJxSBfUTfvAFi', '52111000', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-11-24 14:37:56', '2026-12-16 12:15:24', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(4, 'Abed El Malek', 'TRABELSI', 'trabelsi.malek@esprit.tn', '$2y$10$93iVOUY5MVhB49YxN52RueAHBoakhJobDsp3znAIvrmK7X2WIxEvy', '58000111', 'assets/uploads/default-avatar.svg', 'medecin', 'en_attente', '2026-11-22 14:41:21', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(5, 'Rimess', 'BenROMDHANE', 'rimes.benromdhane@esprit.tn', '$2y$10$Hi9crxmqPlZyzn85KNkJwuH74Pejs7uklxJF1zm7jRdkEry18s1eS', '98010101', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-11-24 14:42:45', '2026-12-08 13:27:17', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(6, 'Bechir', 'BRAHMI', 'bechir.brahmi@esprit.tn', '$2y$10$KjB8AJ8hVeoPRViIBBWAdusRhjL32prvcVZ4tFyWAYqye7YTkrfgy', '92030405', 'assets/uploads/default-avatar.svg', 'patient', 'suspendu', '2026-11-24 14:44:01', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(7, 'validation1', 'validation 1', 'valid1@esprit.tn', '$2y$10$tWpJC9z2cyez7SJkjyp3L.CO2.GCL67dd7UZbEZUjDXwIjiAKx0QS', '93524523', 'assets/uploads/profils/4f50d29f5167dbf46f679e2093fe616a.jpg', 'patient', 'actif', '2026-11-24 15:39:56', '2026-12-08 14:36:00', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(8, 'validation', 'medecin', 'validmed@esprit.tn', '$2y$10$jsYdajlL240L5.fyjmNP.u10o5oWw4.jT71Dn7pzV1QhCrS/mzC6C', '92345678', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-11-24 15:46:04', '2026-12-08 13:57:27', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(9, 'Skander', 'Med', 'skantrabelsi.tn@gmail.com', '$2y$10$efBfIxFUI22vNKi7kiDT/u6sroWsyGxPstjw5sfFUK.KEprZZ7.OG', '59523524', 'assets/uploads/profils/f45297445fc9a98914d3cc948fff4dac.png', 'medecin', 'actif', '2026-11-26 22:05:06', '2026-12-15 12:43:56', NULL, NULL, NULL, NULL, 1, 1, 1, 'PHP5VMC3L2BC62CJYY5IWBL7W3NNJHYE', NULL, NULL, '[\"71e45ccbf074ce1ffd01ae1cce409a8ef697b3033e40999fd719775cdd51f9c1\",\"6b18fdb283e9b72b142e6433bc87efad5009db3d0f796716860c4a629b4f7b8e\",\"4062da0ab7a736263bb299c4c604e3d7993271fcd4c1a7cf937f3a6df8e2e78c\",\"40686ff291839ed0833a1978e0bedf301bc67cb09cbd155e00f642524c91bf09\",\"eb984d258feda9f2f893ec851b12c6edeab4d8f9d95edc33824ac5a34edfc6b4\",\"3991439df9c3e20da9a0e4142108aa8b8b50b5b06ee256609cd2a94ba01de092\",\"396fc607ac43f3f96378e2bd9adc0790fd1e4009bf4663ee901be311468e4504\"]'),
+(10, 'test', 'horaire', 'testhor@gmail.com', '$2y$10$Jh9hk3HcEl8w6YJOndaJKe/bMZOska.8IbEaRFWpTcg39qBiKkS7m', '52365564', 'assets/uploads/default-avatar.svg', 'pharmacie', 'en_attente', '2026-11-28 14:53:13', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(11, 'Santé', 'Carthage', 'carthage.sante.esprit@gmail.com', '$2y$10$kBYvBHP.gfF3ZwnAW56Pj.wNz9CKtXaLcBioLNcYvPdPzX25lR9Pi', '52000111', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-07 00:45:18', '2026-12-07 00:45:19', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(12, 'Ben Ali', 'Youssef', 'pharma.garde.jour@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '54111222', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-12-01 09:00:00', '2026-12-07 22:42:09', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(13, 'Mansouri', 'Salma', 'pharma.garde.nuit@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '22333444', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-12-02 10:30:00', '2026-12-07 21:00:00', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(14, 'Gharbi', 'Karim', 'pharma.nuit.normal@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '98555666', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-12-03 14:15:00', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(15, 'Khelifi', 'Ines', 'pharma.attente@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '50777888', 'assets/uploads/default-avatar.svg', 'pharmacie', 'en_attente', '2026-12-05 16:00:00', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(16, 'Mejri', 'Amine', 'patient.test1@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '94102030', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-04 11:00:00', '2026-12-07 19:00:00', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(17, 'Trabelsi', 'Yasmine', 'patient.test2@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '55405060', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-04 12:00:00', '2026-12-07 20:00:00', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(18, 'Chaouch', 'Taher', 'pharma.chaouch.tunis@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '56104315', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-12-06 09:00:00', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(19, 'Karray', 'Zied', 'pharma.karray.manar@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '71887635', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-12-06 09:15:00', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(20, 'Saddem', 'Abderrazak', 'pharma.saddem.goulette@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '71720222', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-12-06 09:30:00', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(21, 'Aloulou', 'Khedija', 'pharma.aloulou.menzah6@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '71754731', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-12-06 09:45:00', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(22, 'Kchaou', 'Mohamed Ali', 'pharma.kchaou.ariana@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '52374095', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-12-06 10:00:00', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(23, 'Abid', 'Pharmacie', 'pharma.abid.liberte@esprit.tn', '$2a$12$bfjmnGQ2snzTtTCb8Y8MvuZaw8jsdfMd3W8bizB04.UnoYFaKFkPa', '71240480', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-12-06 10:15:00', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(24, 'Ben Salah', 'Amel', 'amel.ben.salah@carthagesante.tn', '$2y$10$kgy2cm2p1s0nDXACXoFI3OY1LlXegbIBnFpnV6DlTUoc49It5bqw2', '71200101', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-12-01 02:31:24', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(25, 'Ferchichi', 'Yassine', 'yassine.ferchichi@carthagesante.tn', '$2y$10$kgy2cm2p1s0nDXACXoFI3OY1LlXegbIBnFpnV6DlTUoc49It5bqw2', '73200116', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-12-01 02:31:24', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(26, 'Haddad', 'Olfa', 'olfa.haddad@carthagesante.tn', '$2y$10$kgy2cm2p1s0nDXACXoFI3OY1LlXegbIBnFpnV6DlTUoc49It5bqw2', '72200117', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-12-01 02:31:24', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(27, 'ben othmen', 'lina', 'benothmenlina54@gmail.com', '$2y$10$02VP7HUsLbXKaVPp8bcF4OyJkCzKDW8RQybGVW9R2DG/EpNnWBoKm', '26548097', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-12-02 14:21:49', '2026-12-16 12:15:58', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(28, 'br', 'patient', 'benromdhanerimess@gmail.com', '$2y$10$47ou4TVizOw.piyeKMRFlezOxtGA7pTSqVggkPbX0BtcEVnRx6LmW', '53232987', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-01 02:03:34', '2026-12-08 13:39:01', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(29, 'ati', 'aziz', 'aziz@gmail.com', '$2y$10$Q.RGR9tY/tZNoSLuM/yohuM8WwS1GHTkPhI0/t4n.NXxflkhTigzK', '95386714', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-08 11:53:17', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(30, 'ati', 'aziz', 'azizati@gmail.com', '$2y$10$G.itLK2HNwDG0HLHCZRsuOk8fm2.4CgdPZBN0crtLLzRJGdTcal1q', '95386714', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-08 11:53:54', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(31, 'atiiiiii', 'azizaaaa', 'azizati15@gmail.com', '$2y$10$LrWMEv7X9Ca/ZYF1BFc/3./VKOZ5WqZ6k/72ywjaXwQgxmfGWCzQ2', '95386714', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-08 11:55:25', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(32, 'aziz', 'ati', 'azizati+1@gmail.com', '$2y$10$TeZP4c6uJTBuaiNt36iyKun8RUcpL/jIyAe.7j7TPwOZiugUj9ouO', '93524523', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-08 11:57:54', '2026-12-08 12:37:19', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(33, 'Kallel', 'Tarek', 'tarek.kallel@carthagesante.tn', '$2y$10$kgy2cm2p1s0nDXACXoFI3OY1LlXegbIBnFpnV6DlTUoc49It5bqw2', '78200122', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-12-01 02:31:24', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(34, 'Ben Youssef', 'Dorra', 'dorra.ben.youssef@carthagesante.tn', '$2y$10$kgy2cm2p1s0nDXACXoFI3OY1LlXegbIBnFpnV6DlTUoc49It5bqw2', '73200123', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-12-01 02:31:24', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(35, 'Ben Amor', 'Chokri', 'chokri.ben.amor@carthagesante.tn', '$2y$10$kgy2cm2p1s0nDXACXoFI3OY1LlXegbIBnFpnV6DlTUoc49It5bqw2', '71200124', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-12-01 02:31:24', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(61, 'br', 'rimess', 'br.rimess@gmail.com', '$2y$10$LwAPqSaYmSvUojjwqPslZudK4KOMtGuBk0JmFlIC03poJ4/kB3UR.', '23456789', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-12-01 13:36:50', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(62, 'Admin', 'Test', 'admin.test@esprit.tn', '$2y$10$WhmhN4ylBDZT36NEkCtMWuZbNGBog4Vw3wodFW2FF4fgXFqM6GJQ6', '20000000', 'assets/uploads/default-avatar.svg', 'admin', 'actif', '2026-12-01 13:45:16', '2026-12-13 01:23:35', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(63, 'patient', 'deuxième', 'projetesprit5@gmail.com', '$2y$10$dyUFv.Hfppcy6kVNoQnXSehX0FSOyeCdy8V3ebvBxy7GB4QopYN4O', '55666777', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-02 14:04:11', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(65, 'asma', 'ben gamra', 'asmabengamra@gmail.com', '$2y$10$HDR0YIQyxf/dRr2EobekMuEX148mjkggwjhcY3TmneCeBKJv7FHHy', '23456789', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-07 23:50:55', '2026-12-13 00:32:59', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL);
 
 --
 -- Index pour les tables déchargées
@@ -1022,6 +1174,14 @@ ALTER TABLE `posts`
   ADD KEY `idx_posts_utilisateur` (`id_utilisateur`);
 
 --
+-- Index pour la table `rdv_historique`
+--
+ALTER TABLE `rdv_historique`
+  ADD PRIMARY KEY (`id_historique`),
+  ADD KEY `idx_rdv` (`id_rendez_vous`),
+  ADD KEY `idx_patient` (`id_patient`);
+
+--
 -- Index pour la table `reactions_post`
 --
 ALTER TABLE `reactions_post`
@@ -1088,6 +1248,23 @@ ALTER TABLE `stocks`
   ADD KEY `fk_id_pharma` (`id_pharmacie`);
 
 --
+-- Index pour la table `tickets_contact`
+--
+ALTER TABLE `tickets_contact`
+  ADD PRIMARY KEY (`id_ticket`),
+  ADD UNIQUE KEY `token` (`token`),
+  ADD KEY `fk_ticket_user` (`id_utilisateur`),
+  ADD KEY `fk_ticket_admin` (`id_admin_assigne`);
+
+--
+-- Index pour la table `tickets_messages`
+--
+ALTER TABLE `tickets_messages`
+  ADD PRIMARY KEY (`id_message`),
+  ADD KEY `fk_msg_ticket` (`id_ticket`),
+  ADD KEY `fk_msg_admin` (`id_admin`);
+
+--
 -- Index pour la table `utilisateurs`
 --
 ALTER TABLE `utilisateurs`
@@ -1132,7 +1309,7 @@ ALTER TABLE `consultations_en_ligne`
 -- AUTO_INCREMENT pour la table `conversations`
 --
 ALTER TABLE `conversations`
-  MODIFY `id_conversation` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id_conversation` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT pour la table `documents`
@@ -1198,7 +1375,7 @@ ALTER TABLE `messages`
 -- AUTO_INCREMENT pour la table `ordonnances`
 --
 ALTER TABLE `ordonnances`
-  MODIFY `id_ordonnance` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id_ordonnance` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT pour la table `pharmacies`
@@ -1210,7 +1387,7 @@ ALTER TABLE `pharmacies`
 -- AUTO_INCREMENT pour la table `posts`
 --
 ALTER TABLE `posts`
-  MODIFY `id_post` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id_post` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT pour la table `reactions_post`
@@ -1261,10 +1438,22 @@ ALTER TABLE `stocks`
   MODIFY `id_stock` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
 
 --
+-- AUTO_INCREMENT pour la table `tickets_contact`
+--
+ALTER TABLE `tickets_contact`
+  MODIFY `id_ticket` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- AUTO_INCREMENT pour la table `tickets_messages`
+--
+ALTER TABLE `tickets_messages`
+  MODIFY `id_message` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+
+--
 -- AUTO_INCREMENT pour la table `utilisateurs`
 --
 ALTER TABLE `utilisateurs`
-  MODIFY `id_utilisateur` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
+  MODIFY `id_utilisateur` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=66;
 
 --
 -- Contraintes pour les tables déchargées
@@ -1410,6 +1599,20 @@ ALTER TABLE `reservations`
 ALTER TABLE `stocks`
   ADD CONSTRAINT `fk_id_pharma` FOREIGN KEY (`id_pharmacie`) REFERENCES `pharmacies` (`id_pharmacie`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_idmed` FOREIGN KEY (`id_medicament`) REFERENCES `medicaments` (`id_medicament`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Contraintes pour la table `tickets_contact`
+--
+ALTER TABLE `tickets_contact`
+  ADD CONSTRAINT `fk_ticket_admin` FOREIGN KEY (`id_admin_assigne`) REFERENCES `utilisateurs` (`id_utilisateur`) ON DELETE SET NULL,
+  ADD CONSTRAINT `fk_ticket_user` FOREIGN KEY (`id_utilisateur`) REFERENCES `utilisateurs` (`id_utilisateur`) ON DELETE SET NULL;
+
+--
+-- Contraintes pour la table `tickets_messages`
+--
+ALTER TABLE `tickets_messages`
+  ADD CONSTRAINT `fk_msg_admin` FOREIGN KEY (`id_admin`) REFERENCES `utilisateurs` (`id_utilisateur`) ON DELETE SET NULL,
+  ADD CONSTRAINT `fk_msg_ticket` FOREIGN KEY (`id_ticket`) REFERENCES `tickets_contact` (`id_ticket`) ON DELETE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

@@ -56,6 +56,11 @@ $dateCreationSafe = !empty($dateCreationRaw) ? htmlspecialchars(date('d/m/Y', st
                     <li><a href="forum.php" class="<?php echo navActive('forum', $currentPage); ?>">Forum</a></li>
                     <li><a href="contact.php" class="<?php echo navActive('contact', $currentPage); ?>">Contact</a></li>
                     <li><a href="about.php" class="<?php echo navActive('about', $currentPage); ?>">À propos</a></li>
+                    <li>
+                        <button type="button" id="btn-theme" class="nav-theme-btn" aria-label="Activer le mode sombre">
+                            <i class="bi bi-moon-fill" id="icone-theme" aria-hidden="true"></i>
+                        </button>
+                    </li>
                     <!-- Liens patient -->
                                        <?php
                     // nombre affiche dans le badge a cote du nom :
