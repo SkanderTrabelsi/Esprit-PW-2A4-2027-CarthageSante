@@ -6,7 +6,25 @@ class pythonC{
 
     // Si Python n'est pas dans le PATH d'Apache, mets ici le chemin complet.
     // ex : 'C:\\Users\\rimes\\AppData\\Local\\Programs\\Python\\Python313\\python.exe'
-    public static $exe = 'C:\\Users\\USER\\AppData\\Local\\Programs\\Python\\Python315\\python.exe';
+    public static $exe = 'python';
+    //fonction pour trouver python fi aya pc 
+    private static function executable(): string {
+        $env = getenv('PYTHON_EXE');
+        if ($env && is_file($env)) {
+            return $env;
+        }
+        foreach (glob('C:\\Users\\*\\AppData\\Local\\Programs\\Python\\Python*\\python.exe') ?: [] as $chemin) {
+            if (is_file($chemin)) {
+                return $chemin;
+            }
+        }
+        foreach (['C:\\Python315\\python.exe', 'C:\\Python314\\python.exe', 'C:\\Python313\\python.exe', 'C:\\Python312\\python.exe', 'C:\\Python311\\python.exe', 'C:\\Python310\\python.exe'] as $chemin) {
+            if (is_file($chemin)) {
+                return $chemin;
+            }
+        }
+        return self::$exe;
+    }
 
     private $derniereErreur = '';
 
@@ -24,7 +42,7 @@ class pythonC{
     // Renvoie le tableau JSON repondu par le script, ou null si Python n'a pas pu repondre
     private function executer(string $script, array $args = [], string $entree = ''): ?array{
         $this->derniereErreur = '';
-        $commande = array_merge([self::$exe, '-X', 'utf8', $this->dossier() . $script], $args);   // -X utf8 : accents OK sous Windows
+        $commande = array_merge([self::executable(), '-X', 'utf8', $this->dossier() . $script], $args);   // -X utf8 : accents OK sous Windows
         $flux = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
 
         // tableau = pas besoin d'echapper les chemins (bypass_shell pour Windows)
@@ -55,7 +73,7 @@ class pythonC{
 
     // Python est-il installe et accessible depuis PHP ?
     public function disponible(): bool{
-        $processus = @proc_open([self::$exe, '--version'], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $tubes, null, null, ['bypass_shell' => true]);
+        $processus = @proc_open([self::executable(), '--version'], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $tubes, null, null, ['bypass_shell' => true]);
         if (!is_resource($processus)) {
             return false;
         }

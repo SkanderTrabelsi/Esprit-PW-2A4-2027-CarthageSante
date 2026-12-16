@@ -197,26 +197,26 @@ $statuts = [
                                                 <?php } ?>
                                             </form>
                                         </div>
-                                        <div class="card mt-3">
-                                            <div class="card-header"><h3 class="card-title">Assignation</h3></div>
-                                            <div class="card-body">
-                                                <form action="" method="post">
-                                                    <label class="form-label small" for="assigne_a">Assignée à</label>
-                                                    <select name="assigne_a" id="assigne_a" class="form-select mb-3">
-                                                        <option value="">Non assignée</option>
-                                                        <?php foreach ($admins as $a): ?>
-                                                            <option value="<?= $a['id_utilisateur'] ?>"
-                                                                <?= $ticket['id_admin_assigne'] == $a['id_utilisateur'] ? 'selected' : '' ?>>
-                                                                <?= htmlspecialchars($a['prenom'] . ' ' . $a['nom'], ENT_QUOTES, 'UTF-8') ?>
-                                                                <?= $a['id_utilisateur'] == $_SESSION['id_utilisateur'] ? ' (moi)' : '' ?>
-                                                            </option>
-                                                        <?php endforeach; ?>
-                                                    </select>
-                                                    <button type="submit" class="btn btn-primary w-100">
-                                                        <i class="bi bi-person-check me-1" aria-hidden="true"></i> Assigner
-                                                    </button>
-                                                </form>
-                                            </div>
+                                    </div>
+                                    <div class="card mt-3">
+                                        <div class="card-header"><h3 class="card-title">Assignation</h3></div>
+                                        <div class="card-body">
+                                            <form action="" method="post">
+                                                <label class="form-label small" for="assigne_a">Assignée à</label>
+                                                <select name="assigne_a" id="assigne_a" class="form-select mb-3">
+                                                    <option value="">Non assignée</option>
+                                                    <?php foreach ($admins as $a): ?>
+                                                        <option value="<?= $a['id_utilisateur'] ?>"
+                                                            <?= $ticket['id_admin_assigne'] == $a['id_utilisateur'] ? 'selected' : '' ?>>
+                                                            <?= htmlspecialchars($a['prenom'] . ' ' . $a['nom'], ENT_QUOTES, 'UTF-8') ?>
+                                                            <?= $a['id_utilisateur'] == $_SESSION['id_utilisateur'] ? ' (moi)' : '' ?>
+                                                        </option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                                <button type="submit" class="btn btn-primary w-100">
+                                                    <i class="bi bi-person-check me-1" aria-hidden="true"></i> Assigner
+                                                </button>
+                                            </form>
                                         </div>
                                     </div>
                                 </div>
