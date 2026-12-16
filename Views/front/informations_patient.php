@@ -258,11 +258,10 @@ if ($dossier) {
 
 <hr>
 
-<button class="btn btn-outline-success mb-3"
+<button class="btn btn-carthage-outline text-nowrap mb-3"
         type="button"
         data-bs-toggle="collapse"
         data-bs-target="#formModifierDossier">
-    <i class="bi bi-pencil-square"></i>
     Modifier le dossier
 </button>
 
@@ -391,9 +390,9 @@ if ($dossier) {
 
     <h4 class="mb-0">Maladies du patient</h4>
 
-    <button type="button" class="btn btn-success btn-sm"
-        data-bs-toggle="modal"
-        data-bs-target="#ajouterMaladie">
+ <button type="button" class="btn btn-carthage-outline text-nowrap btn-sm"
+    data-bs-toggle="modal"
+    data-bs-target="#ajouterMaladie">
                             <i class="bi bi-plus-circle"></i>
                             Ajouter une maladie
                             </button>
