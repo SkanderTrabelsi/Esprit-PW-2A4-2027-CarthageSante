@@ -49,8 +49,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($url === false) {
             $erreurs[] = "Impossible d'enregistrer le fichier.";
         } else {
-            $ctrl->addDocument(new document($idRdv, $idUser, $typeChoisi, $url));   // INSERT
-            header('Location: documents.php?id_rdv=' . $idRdv . '&msg=ajoute');
+            $idNouveau = $ctrl->addDocument(new document($idRdv, $idUser, $typeChoisi, $url));   // INSERT
+            // METIER 26 : ce document ressemble-t-il a un document deja depose ? (hash perceptuel, Python)
+            $doublon = $ctrl->chercherDoublon($idNouveau, $rdv, $role);
+            $suite = $doublon ? '&doublon=' . (int) $doublon['id_document'] : '';
+            header('Location: documents.php?id_rdv=' . $idRdv . '&msg=ajoute' . $suite);
             exit;
         }
     }
@@ -66,6 +69,19 @@ $messages = [
     'supprime' => 'Document supprimé.'
 ];
 $msg = $messages[$_GET['msg'] ?? ''] ?? '';
+
+// METIER 26 : avertissement "doublon" (le document est deja depose, on previent seulement)
+$docDoublon = null;
+$dateDoublon = '';
+if (isset($_GET['doublon'])) {
+    $cand = $ctrl->affDocument((int) $_GET['doublon']);
+    // securite : on n'affiche le lien que si ce document est visible par cet utilisateur
+    if ($cand && $ctrl->accesRdv((int) $cand['id_rendez_vous'], $idUser, $role)) {
+        $docDoublon = $cand;
+        $rdvDoublon = (new rendez_vousC())->affRdv((int) $cand['id_rendez_vous']);
+        $dateDoublon = date('d/m/Y', strtotime($rdvDoublon['date_rendez_vous']));
+    }
+}
 $noms = [
     'analyse' => 'Analyse', 'radio' => 'Radio', 'photo' => 'Photo',
     'compte_rendu' => 'Compte rendu', 'autre' => 'Autre'
@@ -112,8 +128,26 @@ $fichierObligatoire = true;
             <div class="container">
 
                 <!-- Message de confirmation -->
-                <?php if ($msg !== '') { ?>
+                                <?php if ($msg !== '') { ?>
                     <div class="alert alert-info"><?= $msg ?></div>
+                <?php } ?>
+
+                <!-- METIER 26 : avertissement doublon -->
+                <?php if ($docDoublon) { ?>
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Ce document semble déjà déposé : il ressemble à
+                        <a href="voir_document.php?id=<?= (int) $docDoublon['id_document'] ?>" target="_blank">un document</a>
+                        du rendez-vous du <?= $dateDoublon ?>.
+                        Si c'est une erreur, vous pouvez supprimer le nouveau document ci-dessous.
+                    </div>
+                <?php } ?>
+
+                <!-- METIER 25 : le medecin compare des photos du patient -->
+                <?php if ($role === 'medecin') { ?>
+                    <div class="mb-3 text-end">
+                        <a href="comparer_photos.php?id_rdv=<?= $idRdv ?>" class="btn btn-carthage-outline">Comparer des photos du patient</a>
+                    </div>
                 <?php } ?>
 
                 <!-- Liste des documents -->
@@ -149,9 +183,7 @@ $fichierObligatoire = true;
                                             alt="QR code du document" width="90" height="90" loading="lazy">
                                     </td>
                                     <td class="text-end">
-                                        <!-- Voir : passe par voir_document.php (le fichier n'est pas accessible directement) -->
-                                        <a href="voir_document.php?id=<?= $d['id_document'] ?>" target="_blank" class="btn btn-sm btn-carthage-outline">Voir</a>
-
+                                        
                                         <!-- Modifier / Supprimer : seulement pour celui qui a depose le document -->
                                         <?php if ((int) $d['id_utilisateur'] === $idUser) { ?>
                                             <a href="update_document.php?id=<?= $d['id_document'] ?>" class="btn btn-sm btn-carthage-outline">Modifier</a>

@@ -101,6 +101,7 @@ $texteBouton = "Réserver";
     <script src="../assets/js/rdv.js"></script>
     <script src="../assets/js/creneaux.js"></script>
     <script src="../assets/js/recherche_medecin.js"></script>
+    
 
 </body>
 

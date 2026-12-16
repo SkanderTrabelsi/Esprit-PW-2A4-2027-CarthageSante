@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../../db.php';
 require_once __DIR__ . '/../../Models/document.php';
 require_once __DIR__ . '/rendez_vousC.php';
-
+require_once __DIR__ . '/pythonC.php';   // metiers 25 et 26 (Python)
 // ============ CONTROLLER : tout le SQL de documents + la gestion des fichiers ============
 class documentC{
 
@@ -84,6 +84,7 @@ class documentC{
                 ":t" => $d->type_document,
                 ":f" => $d->url_fichier
             ]);
+             return (int) $db->lastInsertId();   // METIER 26 : on a besoin de l'id du document qu'on vient de deposer
         }catch(Exception $e){
             die("Error: ".$e->getMessage());
         }
@@ -192,6 +193,87 @@ class documentC{
         if (is_file($chemin)) {
             unlink($chemin);
         }
+    }
+        // ================= IMAGES : metiers 25 (comparaison) et 26 (doublons) =================
+
+    // Le document est-il une image (JPG ou PNG) ? Les PDF ne sont pas compares.
+    public function estImage(array $doc): bool{
+        return in_array(strtolower(pathinfo($doc['url_fichier'], PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png'], true);
+    }
+
+    // Chemin reel du fichier sur le disque
+    public function cheminDisque(array $doc): string{
+        return __DIR__ . '/../../Views/assets/uploads/documents/' . basename($doc['url_fichier']);   // basename = securite
+    }
+
+    // ---------- METIER 25 : les photos d'un patient chez CE medecin (tous leurs rdv, sauf annules) ----------
+    public function imagesPatientPourMedecin($idMedecin, $idPatient): array{
+        $db = config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT d.id_document, d.type_document, d.url_fichier, rv.date_rendez_vous
+                                 FROM documents d
+                                 JOIN rendez_vous rv ON d.id_rendez_vous = rv.id_rendez_vous
+                                 WHERE rv.id_patient = :p AND rv.id_medecin = :m AND rv.statut <> 'annule'
+                                 ORDER BY rv.date_rendez_vous DESC, d.id_document DESC");
+            $req->execute([":p" => (int) $idPatient, ":m" => (int) $idMedecin]);
+            $images = [];
+            foreach ($req->fetchAll() as $d) {
+                if ($this->estImage($d) && is_file($this->cheminDisque($d))) {
+                    $images[] = $d;
+                }
+            }
+            return $images;
+        }catch(Exception $e){
+            die("Erreur: ".$e->getMessage());
+        }
+    }
+
+    // ---------- METIER 26 : documents (images) avec lesquels on compare un nouveau document ----------
+    // medecin : seulement les documents de CE rdv / patient : tous ses documents (tous ses rdv)
+    private function candidatsDoublon($idNouveau, array $rdv, $role): array{
+        $db = config::getConnexion();
+        try{
+            if ($role === 'medecin') {
+                $req = $db->prepare("SELECT d.* FROM documents d
+                                     WHERE d.id_rendez_vous = :r AND d.id_document <> :n");
+                $req->execute([":r" => (int) $rdv['id_rendez_vous'], ":n" => (int) $idNouveau]);
+            } else {
+                $req = $db->prepare("SELECT d.* FROM documents d
+                                     JOIN rendez_vous rv ON d.id_rendez_vous = rv.id_rendez_vous
+                                     WHERE rv.id_patient = :p AND d.id_document <> :n");
+                $req->execute([":p" => (int) $rdv['id_patient'], ":n" => (int) $idNouveau]);
+            }
+            $candidats = [];
+            foreach ($req->fetchAll() as $d) {
+                if ($this->estImage($d) && is_file($this->cheminDisque($d))) {
+                    $candidats[] = $d;
+                }
+            }
+            return $candidats;
+        }catch(Exception $e){
+            return [];
+        }
+    }
+
+    // ---------- METIER 26 : le document qu'on vient de deposer ressemble-t-il a un document deja depose ? ----------
+    // Renvoie le document existant le plus proche, ou null (pas un doublon, pas une image, ou Python indisponible)
+    public function chercherDoublon($idNouveau, array $rdv, $role){
+        $nouveau = $this->affDocument($idNouveau);
+        if (!$nouveau || !$this->estImage($nouveau) || !is_file($this->cheminDisque($nouveau))) {
+            return null;
+        }
+        $candidats = $this->candidatsDoublon($idNouveau, $rdv, $role);
+        if (empty($candidats)) {
+            return null;
+        }
+        $res = (new pythonC())->chercherDoublon(
+            $this->cheminDisque($nouveau),
+            array_map(fn($d) => $this->cheminDisque($d), $candidats)
+        );
+        if (!$res || empty($res['doublon'])) {
+            return null;     // la detection est une aide : si elle echoue, le depot reste valide
+        }
+        return $candidats[(int) $res['index']];
     }
         // ---------- READ (admin) : tous les documents + rdv + auteur + patient, avec recherche ----------
     public function listeAdmin($q = ''){

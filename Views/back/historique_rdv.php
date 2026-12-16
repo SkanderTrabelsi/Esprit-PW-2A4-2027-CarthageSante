@@ -28,7 +28,7 @@ $evenements = [
     'modification' => ['Modification', 'primary'],
     'report' => ['Report', 'warning']
 ];
-];
+
 $e = fn($t) => htmlspecialchars((string) $t, ENT_QUOTES, 'UTF-8');
 ?>
 
