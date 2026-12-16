@@ -217,7 +217,7 @@ $msg = $messages[$_GET['msg'] ?? ''] ?? '';
     <?php require_once './includes/scripts.php'; ?>
     <script src="../assets/js/ordonnance.js"></script>
     <script src="../assets/js/cim10.js"></script>
-
+    <script src="../assets/js/dictee.js"></script>
 </body>
 
 </html>
