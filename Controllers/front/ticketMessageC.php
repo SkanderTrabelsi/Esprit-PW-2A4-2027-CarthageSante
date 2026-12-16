@@ -41,18 +41,18 @@ class ticketMessageC{
             );
             if ($msg->auteur === 'client'){
                 $this->executer("UPDATE tickets_contact
-                    SET date_activite = NOW(), non_lu_client = 1, non_lu_admin = 0,
-                    id_admin_assigne = COALESCE(id_admin_assigne, :ida), --ken fama deja assigne w admin ekher ijeweb ma yetnahach 
-                    statut = IF(statut = 'nouvelle', 'en_cours', statut)
+                    SET date_activite = NOW(), non_lu_admin = 1, non_lu_client = 0,
+                    statut = IF(statut = 'resolue', 'en_cours', statut)
                     WHERE id_ticket = :id",
-                    [":id" => $msg->id_ticket, ":ida" => $msg->id_admin]
+                    [":id" => $msg->id_ticket]
                 );
             }else{
                 $this->executer("UPDATE tickets_contact
                     SET date_activite = NOW(), non_lu_client = 1, non_lu_admin = 0,
+                    id_admin_assigne = COALESCE(id_admin_assigne, :ida), --ken admin deja assing yokod mekenech eli jeweb iwali assaing
                     statut = IF(statut = 'nouvelle', 'en_cours', statut)
                     WHERE id_ticket = :id",
-                    [":id" => $msg->id_ticket]
+                    [":id" => $msg->id_ticket, ":ida" => $msg->id_admin]
                 );
             }
             $db->commit();
