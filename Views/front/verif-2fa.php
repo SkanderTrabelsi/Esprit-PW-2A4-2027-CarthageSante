@@ -19,8 +19,13 @@ $user = $uc->affUtilisateur($id);
 
 $aTotp = !empty($user['a2f_totp']);
 $aEmail = !empty($user['a2f_email']);
-//par defaut Google si active, sinon email. Le lien ?methode=email permet de choisir l'email
-$methode = ($aTotp && !($aEmail && ($_GET['methode'] ?? '') === 'email')) ? 'totp' : 'email';
+//par defaut Google si active, sinon email. ?methode=email ou ?methode=secours permettent de choisir
+if (($_GET['methode'] ?? '') === 'secours') {
+    $methode = 'secours';
+} else {
+    $methode = ($aTotp && !($aEmail && ($_GET['methode'] ?? '') === 'email')) ? 'totp' : 'email';
+}
+$nbSecours = $a2f->nombreCodesSecours($id);
 
 //si methode email : on envoie le code (une seule fois)
 if ($methode === 'email' && empty($_SESSION['a2f_login_email_envoye'])) {
@@ -33,6 +38,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $code = trim($_POST['code'] ?? '');
     if ($methode === 'totp') {
         $ok = $a2f->verifierTotp($user['a2f_secret'], $code);
+    } elseif ($methode === 'secours') {
+        $ok = $a2f->verifierCodeSecours($id, $code);
     } else {
         $ok = $a2f->verifierCodeEmail($id, $code);
     }
@@ -91,6 +98,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <p class="small">
           <?php if ($methode === 'totp'): ?>
             Entrez le code à 6 chiffres affiché dans <strong>Google Authenticator</strong>.
+          <?php elseif ($methode === 'secours'): ?>
+            Entrez l'un de vos <strong>codes de secours</strong> (format XXXX-XXXX). Chaque code ne fonctionne qu'une seule fois.
           <?php else: ?>
             Un code à 6 chiffres a été envoyé à <strong><?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?></strong>.
           <?php endif; ?>
@@ -98,8 +107,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <form action="" method="post" id="formu">
           <div class="input-group mb-3">
-            <input name="code" type="text" class="form-control" placeholder="123456"
-                   inputmode="numeric" autocomplete="one-time-code" autofocus />
+            <input name="code" type="text" class="form-control"
+                   placeholder="<?= $methode === 'secours' ? 'XXXX-XXXX' : '123456' ?>"
+                   inputmode="<?= $methode === 'secours' ? 'text' : 'numeric' ?>"
+                   autocomplete="one-time-code" autofocus />
             <div class="input-group-text"><span class="bi bi-shield-lock"></span></div>
           </div>
           <div class="d-grid gap-2">
@@ -108,10 +119,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </form>
 
         <p class="mt-3 mb-1">
-          <?php if ($methode === 'totp' && $aEmail): ?>
-            <a href="verif-2fa.php?methode=email">Recevoir un code par email</a>
-          <?php elseif ($methode === 'email' && $aTotp): ?>
-            <a href="verif-2fa.php">Utiliser Google Authenticator</a>
+          <?php if ($methode === 'secours'): ?>
+            <a href="verif-2fa.php">Retour à la vérification normale</a>
+          <?php else: ?>
+            <?php if ($methode === 'totp' && $aEmail): ?>
+              <a href="verif-2fa.php?methode=email">Recevoir un code par email</a><br>
+            <?php elseif ($methode === 'email' && $aTotp): ?>
+              <a href="verif-2fa.php">Utiliser Google Authenticator</a><br>
+            <?php endif; ?>
+            <?php if ($nbSecours > 0): ?>
+              <a href="verif-2fa.php?methode=secours">Utiliser un code de secours</a>
+            <?php endif; ?>
           <?php endif; ?>
         </p>
         <p class="mb-0"><a href="login.php">Annuler</a></p>
