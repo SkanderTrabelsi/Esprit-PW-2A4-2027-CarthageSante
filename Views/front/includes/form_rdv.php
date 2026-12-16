@@ -92,4 +92,5 @@
     <button type="submit" class="btn btn-carthage"><?= $texteBouton ?></button>
     <a href="liste_rdv.php" class="btn btn-carthage-outline">Retour</a>
 </form>
+<script src="../assets/js/dictee.js"></script>
 <script src="../assets/js/urgence_ia.js"></script>

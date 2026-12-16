@@ -9,7 +9,7 @@ class rdvMailC{
     public function infosRdv($id){
         $db = config::getConnexion();
         try{
-            $req = $db->prepare("SELECT rv.id_rendez_vous, rv.date_rendez_vous, rv.type_rendez_vous,
+                        $req = $db->prepare("SELECT rv.id_rendez_vous, rv.date_rendez_vous, rv.type_rendez_vous, rv.statut, rv.date_creation,
                                         up.email AS patient_email, up.prenom AS patient_prenom, up.nom AS patient_nom,
                                         um.email AS medecin_email, um.prenom AS medecin_prenom, um.nom AS medecin_nom,
                                         m.specialite, m.adresse_cabinet, m.ville
@@ -150,6 +150,45 @@ class rdvMailC{
             // colonne rappel_envoye absente ? on retourne ce qui a deja ete envoye
         }
         return $n;
+        }
+            // ---------- METIER 15 : email d'anomalie -> au medecin concerne ----------
+    // $type : 'sans_consultation' | 'sans_ordonnance' | 'sans_reponse' (les 3 listes de la page Anomalies)
+    // L'email decrit exactement l'anomalie detectee : quoi, quel rdv, quel patient, et ce que le medecin doit faire
+    public function anomalie($id, string $type): bool{
+        $i = $this->infosRdv($id);
+        if (!$i) { return false; }
+
+        // titre de l'anomalie | ce qui a ete constate | ce que le medecin doit faire
+        $textes = [
+            'sans_consultation' => [
+                'Rendez-vous en ligne sans consultation',
+                "Ce rendez-vous en ligne est " . ($i['statut'] === 'termine' ? 'terminé' : 'confirmé') . " mais le lien de visioconférence n'a pas été créé.",
+                "Connectez-vous, ouvrez « Mes rendez-vous patients », cliquez sur « Consultation » puis sur « Générer le lien »."
+            ],
+            'sans_ordonnance' => [
+                'Rendez-vous terminé sans ordonnance',
+                "Ce rendez-vous est terminé mais aucune ordonnance n'a été enregistrée.",
+                "Si une ordonnance est nécessaire, ouvrez « Mes rendez-vous patients » puis « Ordonnance ». Sinon, vous pouvez ignorer ce message."
+            ],
+            'sans_reponse' => [
+                'Demande de rendez-vous sans réponse',
+                "Cette demande est en attente depuis plus de 48 h (reçue le " . date('d/m/Y \à H:i', strtotime($i['date_creation'])) . ") : vous ne l'avez ni confirmée ni refusée.",
+                "Connectez-vous, ouvrez « Mes rendez-vous patients » puis confirmez ou refusez la demande."
+            ]
+        ];
+        if (!isset($textes[$type])) { return false; }
+        [$titre, $constat, $action] = $textes[$type];
+
+        $lignes = array_merge(
+            ['Bonjour Dr ' . $i['medecin_nom'] . ',',
+             'Anomalie détectée par l\'administration : ' . $titre . '.',
+             $constat,
+             'Rendez-vous n° ' . $i['id_rendez_vous'],
+             'Patient : ' . $i['patient_prenom'] . ' ' . $i['patient_nom']],
+            $this->details($i),
+            [$action]
+        );
+        return $this->envoyer($i['medecin_email'], 'Anomalie : ' . $titre . ' (rdv n° ' . $i['id_rendez_vous'] . ')', 'Anomalie à corriger', $lignes);
     }
 }
 ?>

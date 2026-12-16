@@ -183,9 +183,7 @@ $fichierObligatoire = true;
                                             alt="QR code du document" width="90" height="90" loading="lazy">
                                     </td>
                                     <td class="text-end">
-                                        <!-- Voir : passe par voir_document.php (le fichier n'est pas accessible directement) -->
-                                        <a href="voir_document.php?id=<?= $d['id_document'] ?>" target="_blank" class="btn btn-sm btn-carthage-outline">Voir</a>
-
+                                        
                                         <!-- Modifier / Supprimer : seulement pour celui qui a depose le document -->
                                         <?php if ((int) $d['id_utilisateur'] === $idUser) { ?>
                                             <a href="update_document.php?id=<?= $d['id_document'] ?>" class="btn btn-sm btn-carthage-outline">Modifier</a>

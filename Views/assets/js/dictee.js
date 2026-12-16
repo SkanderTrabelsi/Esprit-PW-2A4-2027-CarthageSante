@@ -3,7 +3,7 @@
 // Commandes vocales : "virgule", "point", "deux points", "point virgule", "a la ligne".
 (function () {
     var Reconnaissance = window.SpeechRecognition || window.webkitSpeechRecognition;
-    var champs = ['diagnostic', 'contenu', 'bilan_demande'];
+    var champs = ['diagnostic', 'contenu', 'bilan_demande', 'description_symptomes'];   // les champs absents de la page sont ignores
     var actif = null;   // { reco, champ, bouton } : une seule dictee a la fois
 
     // transforme les mots "virgule", "point"... en ponctuation
@@ -41,6 +41,8 @@
         function coller(provisoire) {
             var separateur = (base !== '' && !/\s$/.test(base)) ? ' ' : '';
             champ.value = base + separateur + final + provisoire;
+            // le texte est ecrit par le script : on previent les autres scripts (controle de saisie, suggestion d'urgence)
+            champ.dispatchEvent(new Event('input', { bubbles: true }));
         }
 
         reco.onresult = function (evenement) {
@@ -99,6 +101,8 @@
     });
 
     // on coupe le micro quand le formulaire est envoye
-    var formulaire = document.getElementById('formOrdonnance');
-    if (formulaire) { formulaire.addEventListener('submit', arreter); }
+        ['formOrdonnance', 'formRdv'].forEach(function (id) {
+        var formulaire = document.getElementById(id);
+        if (formulaire) { formulaire.addEventListener('submit', arreter); }
+    });
 })();
