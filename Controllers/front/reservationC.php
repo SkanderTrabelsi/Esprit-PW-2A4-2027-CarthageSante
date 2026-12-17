@@ -379,6 +379,25 @@ class reservationC{
         require_once __DIR__ . '/mailC.php';
         (new mailC())->envoyer($row['email'], $sujet, $contenu);
     }
+
+    //lel admin tafichi les reservaation lkol 
+    public function listeToutesReservations(){
+        $db=config::getConnexion();
+        try{
+            $req = $db->query("SELECT r.*, u.nom AS nom_patient, u.prenom AS prenom_patient, u.telephone,
+                ph.nom_officine, ph.ville, ph.id_utilisateur AS id_user_pharmacie,
+                m.nom AS medicament
+                FROM reservations r
+                INNER JOIN utilisateurs u ON r.id_utilisateur = u.id_utilisateur
+                INNER JOIN pharmacies ph ON r.id_pharmacie = ph.id_pharmacie
+                INNER JOIN medicaments m ON r.id_medicament = m.id_medicament
+                ORDER BY r.date_creation DESC
+            ");
+            return $req->fetchAll();
+        }catch(Exception $e){
+            die("Erreur ".$e->getMessage());
+        }    
+    }
 }
 
 ?>
