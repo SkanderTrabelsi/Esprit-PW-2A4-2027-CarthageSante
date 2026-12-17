@@ -10,6 +10,7 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
     header('Location: ../front/login.php');
     exit;
 }
+(new reservationC())->annulerNonRetirees();
 
 $liste = (new reservationC())->listeToutesReservations();
 $statutInitial = $_GET['statut'] ?? 'all';

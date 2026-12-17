@@ -12,6 +12,7 @@ if (empty($_SESSION['id_utilisateur']) || $_SESSION['role'] !== 'pharmacie') {
     header('Location: ./login.php');
     exit;
 } 
+(new reservationC())->annulerNonRetirees();
 
 //importation donne du compte
 $utilisateurCtrl = new utilisateurC();
