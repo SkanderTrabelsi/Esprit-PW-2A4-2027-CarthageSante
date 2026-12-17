@@ -9,6 +9,7 @@ if (empty($_SESSION['id_utilisateur']) || ($_SESSION['role'] ?? '') !== 'patient
     header('Location: login.php');
     exit;
 }
+(new reservationC())->annulerNonRetirees();
 
 $reservationCtrl = new reservationC();
 $erreurs = [];
@@ -142,8 +143,8 @@ $libStatut = [
                             </table>
                         </div>
                         <p class="small text-body-secondary mb-0">
-                            Une réservation confirmée est à retirer directement à la pharmacie.
-                        </p>
+                            Une réservation confirmée est à retirer directement à la pharmacie dans les 24 h après la confirmation, sinon elle sera annulée.
+                         </p>
                     </div>
                 </div>
             </div>
