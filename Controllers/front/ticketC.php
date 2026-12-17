@@ -169,7 +169,7 @@ class ticketC{
                 WHERE id_ticket = :id",   
                 [":id" => $id]);
         }else if($statut === "en_cours"){
-            $this->executer("UPDATE tickets_contact SET statut = 'resolue', date_activite = NOW()
+            $this->executer("UPDATE tickets_contact SET statut = 'en_cours', date_activite = NOW()
                 WHERE id_ticket = :id",   
                 [":id" => $id]);
         }
@@ -203,6 +203,47 @@ class ticketC{
                 WHERE id_ticket = :id",   
                 [":a" => $idAdmin, ":id" => $idTicket]);
         }
+    }
+
+    //aff tt les ticket dun utilisateur
+    public function listeTicketsUtilisateur($idUtilisateur){
+        $db = config::getConnexion();
+        try{  
+            $liste = $db->prepare("SELECT id_ticket, sujet, statut, token, non_lu_client, date_creation, date_activite
+                FROM tickets_contact
+                WHERE id_utilisateur = :id
+                ORDER BY date_activite DESC");
+            $liste->execute([":id" => $idUtilisateur]);
+            return $liste->fetchAll();
+        }catch(Exception $e){
+            die("Erreur ".$e->getMessage());
+        }
+    }
+
+    //kadeh men ticket non lue mta utilisateur mou3ayen
+    public function nombreNonLusClient($idUtilisateur){
+        $db = config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT COUNT(*) FROM tickets_contact
+                WHERE id_utilisateur = :id AND non_lu_client = 1");
+            $req->execute([":id" => $idUtilisateur]);
+            return (int) $req->fetchColumn();
+        }catch(Exception $e){
+            die("Erreur ".$e->getMessage());
+        }  
+    }
+
+    //eli nahkiw mah andou compte mais mouch connecter
+    public function compteParEmail($email){
+        $db = config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT id_utilisateur, role FROM utilisateurs
+                WHERE email = :e");
+            $req->execute([":e" => $email]);
+            return $req->fetch();
+        }catch(Exception $e){
+            die("Erreur ".$e->getMessage());
+        }   
     }
 }
 ?>
