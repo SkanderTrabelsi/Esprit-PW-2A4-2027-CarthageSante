@@ -4,6 +4,9 @@ $currentPage = "liste_tickets";
 require_once '../../Controllers/front/includes/session.php';
 require_once '../../Controllers/front/ticketC.php';
 require_once '../../Controllers/front/ticketMessageC.php';
+require_once '../../Controllers/front/medecinC.php';
+require_once '../../Controllers/front/pharmacieC.php';
+
 
 // admin kahaw ichouf page
 if (($_SESSION['role'] ?? '') !== 'admin') {
@@ -15,6 +18,19 @@ $ctrl = new ticketC(); $msgCtrl = new ticketMessageC();
 $erreurs = [];
 $id = (int) ($_GET['id'] ?? 0);
 $ticket = $ctrl->affTicket($id);
+$compte = null;
+$pro = null;
+$compteExistant = null;
+if ($ticket['id_utilisateur'] !== null) {
+    $compte = (new utilisateurC())->affUtilisateur($ticket['id_utilisateur']);
+    if ($compte && $compte['role'] === 'medecin') {
+        $pro = (new medecinC())->affMedecin($ticket['id_utilisateur']);
+    } else if ($compte && $compte['role'] === 'pharmacie') {
+        $pro = (new pharmacieC())->affPharmacie($ticket['id_utilisateur']);
+    }
+} else { //si nest pas connecter mais il a un compte avec cet email 
+    $compteExistant = $ctrl->compteParEmail($ticket['email']);
+}
 if(!$ticket){
     header('Location: liste_tickets.php');
     exit;
@@ -42,6 +58,10 @@ $admins = $ctrl->listeAdmins();
 $ctrl->marquerLuAdmin($id);
 $messages = $msgCtrl->listeMessages($id);
 
+$statutsCompte = [
+    'actif' => 'success',
+    'en_attente' => 'warning'
+];
 $roles = [
     'admin' => ['Administrateur', 'danger'],
     'patient' => ['Patient', 'primary'],
@@ -180,7 +200,51 @@ $statuts = [
                                             </p>
                                         </div>
                                     </div>
+<?php if ($compte): ?>
+    <div class="card mb-3">
+        <div class="card-header"><h3 class="card-title">Compte du demandeur</h3></div>
+        <div class="card-body">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <img src="../<?= htmlspecialchars($compte['photo_profil_url'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                    alt="Photo de profil" class="rounded-circle" width="56" height="56" style="object-fit: cover;">
+                <div>
+                    <strong><?= htmlspecialchars($compte['prenom'] . ' ' . $compte['nom'], ENT_QUOTES, 'UTF-8') ?></strong><br>
+                    <span class="badge text-bg-<?= $roles[$compte['role']][1] ?>"><?= $roles[$compte['role']][0] ?></span>
+                    <span class="badge text-bg-<?= $statutsCompte[$compte['statut']] ?? 'secondary' ?>">
+                        <?= htmlspecialchars($compte['statut'], ENT_QUOTES, 'UTF-8') ?>
+                    </span>
+                </div>
+            </div>
 
+            <ul class="list-unstyled small mb-3">
+                <li><i class="bi bi-calendar-check me-1" aria-hidden="true"></i>
+                    Membre depuis le <?= date('d/m/Y', strtotime($compte['date_creation'])) ?></li>
+                <?php if (!empty($compte['derniere_connexion'])): ?>
+                    <li><i class="bi bi-clock-history me-1" aria-hidden="true"></i>
+                        Dernière connexion le <?= date('d/m/Y à H:i', strtotime($compte['derniere_connexion'])) ?></li>
+                <?php endif; ?>
+                <?php if ($pro && $compte['role'] === 'medecin'): ?>
+                    <li><i class="bi bi-heart-pulse me-1" aria-hidden="true"></i>
+                        <?= htmlspecialchars($pro['specialite'], ENT_QUOTES, 'UTF-8') ?> - <?= htmlspecialchars($pro['ville'], ENT_QUOTES, 'UTF-8') ?></li>
+                <?php elseif ($pro && $compte['role'] === 'pharmacie'): ?>
+                    <li><i class="bi bi-shop me-1" aria-hidden="true"></i>
+                        <?= htmlspecialchars($pro['nom_officine'], ENT_QUOTES, 'UTF-8') ?> - <?= htmlspecialchars($pro['ville'], ENT_QUOTES, 'UTF-8') ?></li>
+                <?php endif; ?>
+            </ul>
+
+            <a href="modif_user.php?id=<?= (int) $compte['id_utilisateur'] ?>" class="btn btn-outline-primary w-100">
+                <i class="bi bi-person-gear me-1" aria-hidden="true"></i> Gérer ce compte
+            </a>
+        </div>
+    </div>
+<?php elseif ($compteExistant): ?>
+    <div class="alert alert-info mb-3">
+        <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+        Ce visiteur n'est pas connecté, mais un compte existe avec cet e-mail
+        (<?= $roles[$compteExistant['role']][0] ?>) :
+        <a href="modif_user.php?id=<?= (int) $compteExistant['id_utilisateur'] ?>">voir le compte</a>
+    </div>
+<?php endif; ?>
                                     <div class="card">
                                         <div class="card-body">
                                             <form action="" method="post">
@@ -231,6 +295,7 @@ $statuts = [
     </div>
     <?php require_once './includes/scripts.php'; ?>
     <script src="../assets/js/suivi-ticket.js"></script>
+    <script src="../assets/js/ticket-live.js"></script>
 </body>
 
 </html>

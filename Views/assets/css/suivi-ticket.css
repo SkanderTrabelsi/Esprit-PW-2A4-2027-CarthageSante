@@ -192,3 +192,13 @@
   overflow: hidden;
   resize: none; /* optionnel : empêche l'utilisateur d'étirer le champ manuellement */
 }
+/* point rouge : nouvelle reponse a une demande */
+.nav-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #dc3545;
+  box-shadow: 0 0 0 2px var(--background-color);
+  vertical-align: middle;
+}
