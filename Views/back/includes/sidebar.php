@@ -137,8 +137,8 @@ function navActive($page, $currentPage) {
                 </li>
               </ul>
             </li>
-          <!--begin: med et cat-->
-            <li class="nav-item <?= in_array($currentPage, ['liste_med', 'liste_cat_med']) ? 'menu-open' : '' ?>">
+          <!--begin: pharmacie-->
+            <li class="nav-item <?= in_array($currentPage, ['liste_med', 'liste_cat_med', 'liste_reservation']) ? 'menu-open' : '' ?>">
               <a href="#" class="nav-link">
                 <i class="bi bi-capsule" aria-hidden="true"></i>
                 <p> Pharmacie
@@ -156,6 +156,12 @@ function navActive($page, $currentPage) {
                   <a href="liste_cat_med.php" class="nav-link <?= navActive('liste_cat_med', $currentPage) ?>">
                     <i class="nav-icon bi bi-circle"></i>
                     <p>Liste des categories</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="liste_reservation.php" class="nav-link <?= navActive('liste_reservation', $currentPage) ?>">
+                    <i class="nav-icon bi bi-circle"></i>
+                    <p>Liste des reservations</p>
                   </a>
                 </li>
               </ul>
