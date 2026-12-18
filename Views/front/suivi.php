@@ -158,6 +158,7 @@ if($ticket){
     <?php require_once './includes/footer.php'; ?>
     <?php require_once './includes/scripts.php'; ?>
     <script src="../assets/js/suivi-ticket.js"></script>
+    <script src="../assets/js/ticket-live.js"></script>
 </body>
 
 </html>

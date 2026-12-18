@@ -8,6 +8,7 @@ require_once '../../Controllers/back/dossierC.php';
 require_once '../../Models/maladie.php';
 require_once '../../Controllers/back/maladieC.php';
 require_once '../../Controllers/front/a2fC.php';
+require_once '../../Controllers/front/ticketC.php';
 
 // compte conecter kahaw ichouf page 
 if (empty($_SESSION['id_utilisateur'])) {
@@ -18,6 +19,10 @@ if (empty($_SESSION['id_utilisateur'])) {
 //importation donne du compte
 $utilisateurCtrl = new utilisateurC();
 $user = $utilisateurCtrl->affUtilisateur($_SESSION['id_utilisateur']);
+//demandes de contact du compte
+$ticketCtrl = new ticketC();
+$mesTickets = $ticketCtrl->listeTicketsUtilisateur($_SESSION['id_utilisateur']);
+$nbRepondus = array_sum(array_column($mesTickets, 'non_lu_client'));
 // Récupération du dossier médical
 $dossier = null;
 $dossierCtrl = null;
@@ -432,6 +437,12 @@ $nbCodesSecours = (new a2fC())->nombreCodesSecours($_SESSION['id_utilisateur']);
                                             <i class="bi bi-briefcase" aria-hidden="true"></i> Informations professionnelles
                                         </a>
                                     <?php }?>
+                                    <a href="#demandes" class="nav-link" data-bs-toggle="pill" role="tab">
+                                        <i class="bi bi-chat-dots" aria-hidden="true"></i> Mes demandes
+                                        <?php if ($nbRepondus > 0): ?>
+                                            <span class="badge bg-danger rounded-pill ms-2" title="Demandes avec une réponse"><?= (int) $nbRepondus ?></span>
+                                        <?php endif; ?>
+                                    </a>
                                     <a href="#securite" class="nav-link" data-bs-toggle="pill" role="tab">
                                         <i class="bi bi-shield-lock" aria-hidden="true"></i> Sécurité
                                     </a>
@@ -1027,7 +1038,48 @@ $nbCodesSecours = (new a2fC())->nombreCodesSecours($_SESSION['id_utilisateur']);
         </div>
     </div>
 </div>
+                            <!-- Mes demandes de contact -->
+                                <div class="tab-pane fade" id="demandes" role="tabpanel">
+                                    <div class="contact-form-card">
+                                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                            <h2 class="mb-0">Mes demandes</h2>
+                                            <a href="contact.php" class="btn btn-submit w-auto px-4">Nouvelle demande</a>
+                                        </div>
 
+                                        <?php if (empty($mesTickets)): ?>
+                                            <div class="alert alert-info mb-0">Vous n'avez envoyé aucune demande pour le moment.</div>
+                                        <?php else: ?>
+                                            <?php
+                                            $statutsTicket = [
+                                                'nouvelle' => ['Nouvelle', 'bg-secondary'],
+                                                'en_cours' => ['En cours', 'bg-warning text-dark'],
+                                                'resolue'  => ['Résolue', 'bg-success'],
+                                            ];
+                                            ?>
+                                            <div class="list-group">
+                                                <?php foreach ($mesTickets as $t): ?>
+                                                    <a href="suivi.php?token=<?= htmlspecialchars($t['token'], ENT_QUOTES, 'UTF-8') ?>"
+                                                        class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-3">
+                                                        <div class="text-start">
+                                                            <div class="<?= $t['non_lu_client'] ? 'fw-bold' : '' ?>">
+                                                                <?= htmlspecialchars($t['sujet'], ENT_QUOTES, 'UTF-8') ?>
+                                                            </div>
+                                                            <small class="text-secondary">
+                                                                Dernière activité le <?= date('d/m/Y à H:i', strtotime($t['date_activite'])) ?>
+                                                            </small>
+                                                        </div>
+                                                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                                            <?php if ($t['non_lu_client']): ?>
+                                                                <span class="badge bg-danger">Nouvelle réponse</span>
+                                                            <?php endif; ?>
+                                                            <span class="badge <?= $statutsTicket[$t['statut']][1] ?>"><?= $statutsTicket[$t['statut']][0] ?></span>
+                                                        </div>
+                                                    </a>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
                             <!-- Sécurité -->
                                 <div class="tab-pane fade" id="securite" role="tabpanel">
                                     <div class="contact-form-card">

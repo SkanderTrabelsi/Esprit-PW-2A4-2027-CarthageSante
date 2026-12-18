@@ -27,30 +27,31 @@
 
 
       <!--begin::Notifications Dropdown Menu-->
+        <?php
+        require_once __DIR__ . '/../../../Controllers/back/notifAdminC.php';
+        $notifs = (new notifAdminC())->listeNotifications($_SESSION['id_utilisateur']);
+        $nbNotifs = count($notifs);
+        ?>
         <li class="nav-item dropdown">
-          <a class="nav-link" data-bs-toggle="dropdown" href="#" aria-label="Notifications: 15 unread">
+          <a class="nav-link" data-bs-toggle="dropdown" href="#" aria-label="Notifications : <?= $nbNotifs ?> à traiter">
             <i class="bi bi-bell-fill"></i>
-            <span class="navbar-badge badge text-bg-warning">15</span>
+            <?php if ($nbNotifs > 0): ?>
+              <span class="navbar-badge badge text-bg-danger"><?= $nbNotifs ?></span>
+            <?php endif; ?>
           </a>
           <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
-            <span class="dropdown-item dropdown-header">15 Notifications</span>
-            <div class="dropdown-divider"></div>
-            <a href="#" class="dropdown-item">
-              <i class="bi bi-envelope me-2"></i> 4 new messages
-              <span class="float-end text-secondary fs-7">3 mins</span>
-            </a>
-            <div class="dropdown-divider"></div>
-            <a href="#" class="dropdown-item">
-              <i class="bi bi-people-fill me-2"></i> 8 friend requests
-              <span class="float-end text-secondary fs-7">12 hours</span>
-            </a>
-            <div class="dropdown-divider"></div>
-            <a href="#" class="dropdown-item">
-              <i class="bi bi-file-earmark-fill me-2"></i> 3 new reports
-              <span class="float-end text-secondary fs-7">2 days</span>
-            </a>
-            <div class="dropdown-divider"></div>
-            <a href="#" class="dropdown-item dropdown-footer"> See All Notifications </a>
+            <span class="dropdown-item dropdown-header"><?= $nbNotifs ?> à traiter</span>
+            <?php if (empty($notifs)): ?>
+              <div class="dropdown-divider"></div>
+              <span class="dropdown-item text-body-secondary">Rien à traiter pour le moment</span>
+            <?php endif; ?>
+            <?php foreach ($notifs as $n): ?>
+              <div class="dropdown-divider"></div>
+              <a href="<?= htmlspecialchars($n['lien'], ENT_QUOTES, 'UTF-8') ?>" class="dropdown-item text-wrap">
+                <i class="bi <?= $n['icone'] ?> me-2" aria-hidden="true"></i>
+                <?= htmlspecialchars($n['texte'], ENT_QUOTES, 'UTF-8') ?>
+              </a>
+            <?php endforeach; ?>
           </div>
         </li>
       <!--end::Notifications Dropdown Menu-->

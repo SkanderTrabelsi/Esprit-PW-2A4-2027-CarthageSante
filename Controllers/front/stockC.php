@@ -415,5 +415,38 @@ class stockC{
         require_once __DIR__ . '/mailC.php';
         (new mailC())->envoyer($info['email'], $sujet, $contenu);
     }
+
+    //ken dwe rechercher mouch mawjoud nlawjou haja kifou
+    public function alternatives($id_categorie, $garde){
+        $db=config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT m.id_medicament, m.nom AS medicament, c.nom AS categorie,
+                MIN(stocks.prix) AS prix_min,
+                COUNT(DISTINCT p.id_pharmacie) AS nb_pharmacies,
+                (SELECT s2.image FROM stocks s2
+                    WHERE s2.id_medicament = m.id_medicament AND s2.quantite > 0
+                    ORDER BY s2.prix LIMIT 1) AS image
+                FROM stocks
+                INNER JOIN medicaments m ON stocks.id_medicament = m.id_medicament
+                INNER JOIN categories_medicament c ON m.id_categorie = c.id_categorie
+                INNER JOIN pharmacies p ON stocks.id_pharmacie = p.id_pharmacie
+                INNER JOIN utilisateurs u ON p.id_utilisateur = u.id_utilisateur
+                WHERE u.statut = 'actif'
+                AND stocks.quantite > 0
+                AND m.id_categorie = :cat
+                AND (:g1 = 0 OR p.est_de_garde = 1)
+                GROUP BY m.id_medicament, m.nom, c.nom
+                ORDER BY nb_pharmacies DESC, prix_min ASC
+                LIMIT 6"
+            );
+            $req->execute([
+                ":cat" => (int) $id_categorie,
+                ":g1" => (int) $garde
+            ]);
+            return $req;
+        }catch(Exception $e){
+            die("Erreur ".$e->getMessage());
+        }
+    }
 }
 ?> 
