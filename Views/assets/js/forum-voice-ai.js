@@ -4,13 +4,16 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.js-voice-widget').forEach((widget) => {
         const btnVoice = widget.querySelector('.js-btn-voice');
         const btnAi = widget.querySelector('.js-btn-ai');
-        const statusEl = widget.querySelector('.js-voice-status');
+        // Si l'élément de statut manque dans le HTML, on évite l'erreur JS
+        const statusEl = widget.querySelector('.js-voice-status') || document.createElement('span');
         const textarea = document.querySelector(widget.dataset.targetTextarea);
         const selectType = widget.dataset.targetType
             ? document.querySelector(widget.dataset.targetType)
             : null;
         const healthNotice = widget.querySelector('.js-ai-notice');
         const contexte = widget.dataset.contexte || 'post';
+        // Chemin du contrôleur : modifiable depuis le HTML avec data-ai-url="..."
+        const aiUrl = widget.dataset.aiUrl || '../../Controllers/front/ForumAiController.php';
 
         if (!btnVoice || !btnAi || !textarea) return;
 
@@ -56,7 +59,13 @@ document.addEventListener('DOMContentLoaded', () => {
             };
 
             recognition.onerror = (event) => {
-                statusEl.textContent = "Erreur micro : " + event.error;
+                if (event.error === 'not-allowed') {
+                    statusEl.textContent = "Micro bloqué : autorisez-le dans le navigateur.";
+                } else if (event.error === 'no-speech') {
+                    statusEl.textContent = "Aucune voix détectée.";
+                } else if (event.error !== 'aborted') {
+                    statusEl.textContent = "Erreur micro : " + event.error;
+                }
             };
 
             recognition.onend = () => {
@@ -69,7 +78,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (textarea.value.trim()) {
                     statusEl.textContent = "Dictée terminée. Analyse IA en cours...";
                     btnAi.click();
-                } else {
+                } else if (!statusEl.textContent.startsWith('Micro bloqué') &&
+                           !statusEl.textContent.startsWith('Aucune voix')) {
                     statusEl.textContent = "Écoute arrêtée.";
                 }
             };
@@ -95,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (healthNotice) healthNotice.classList.add('d-none');
 
             try {
-                const res = await fetch('../../Controllers/front/ForumAiController.php', {
+                const res = await fetch(aiUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -115,7 +125,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         healthNotice.textContent = data.alerte_prudence;
                         healthNotice.classList.remove('d-none');
                     }
-                    statusEl.textContent = "Texte rédigé par l'IA (vérifiez avant publication).";
+                    statusEl.textContent = data.source === 'ia'
+                        ? "Texte rédigé par l'IA (vérifiez avant publication)."
+                        : "Texte nettoyé automatiquement (IA indisponible) — vérifiez avant publication.";
                 } else {
                     statusEl.textContent = data.message || "Impossible d'analyser le texte.";
                 }
