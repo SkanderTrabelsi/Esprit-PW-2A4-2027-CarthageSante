@@ -42,6 +42,7 @@ if ($isLoggedIn && in_array($role, ['medecin', 'patient'], true)) {
 }
 
 //nombre en attente (pour le badge) pharmacie
+$nbAttenteResa = 0;
 if ($isLoggedIn && $role === "pharmacie"){
     require_once __DIR__ . '/../../../Controllers/front/reservationC.php';
     require_once __DIR__ . '/../../../Controllers/front/pharmacieC.php';
