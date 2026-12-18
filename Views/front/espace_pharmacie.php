@@ -6,6 +6,7 @@ require_once '../../Controllers/front/utilisateurC.php';
 require_once '../../Controllers/front/pharmacieC.php';
 require_once '../../Controllers/front/stockC.php';
 require_once '../../Controllers/front/reservationC.php';
+require_once '../../Controllers/front/statPharmacieC.php';
 
 // compte conecter kahaw ichouf page 
 if (empty($_SESSION['id_utilisateur']) || $_SESSION['role'] !== 'pharmacie') {
@@ -21,7 +22,8 @@ $user = $utilisateurCtrl->affUtilisateur($_SESSION['id_utilisateur']);
 //importation doonne pro
 $pharmacieCtrl = new pharmacieC();
 $pro = $pharmacieCtrl->affpharmacie($_SESSION['id_utilisateur']);
-
+//statistique
+$stats = (new statPharmacieC())->donnees($pro['id_pharmacie']);
 //importation stock de la pharmacie
 $stockCtrl = new stockC();
 $liste = $stockCtrl->listeStock($pro['id_pharmacie'])->fetchAll();
@@ -156,6 +158,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         <?php if ($nbAttenteResa > 0): ?>
                                             <span class="badge bg-danger rounded-pill ms-1"><?= $nbAttenteResa ?></span>
                                         <?php endif; ?>
+                                    </a>
+                                    <a href="#statistiques" class="nav-link" data-bs-toggle="pill" role="tab">
+                                        <i class="bi bi-bar-chart-line" aria-hidden="true"></i> Statistiques
                                     </a>
                                 </div>
                             </div>
@@ -323,6 +328,73 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                             </div>
                                         </div>
                                     </div>
+                                <!-- statistiques -->
+                                    <div class="tab-pane fade" id="statistiques" role="tabpanel">
+                                        <div class="contact-form-card">
+                                            <h2>Statistiques de votre pharmacie</h2>
+                                            <p>Calculées à partir de vos réservations et de votre stock.</p>
+
+                                            <div class="row g-3 mb-4">
+                                                <div class="col-6 col-md-3">
+                                                    <div class="border rounded-3 p-3 h-100">
+                                                        <div class="small text-body-secondary">Réservations reçues</div>
+                                                        <div class="fs-3 fw-bold"><?= (int) $stats['total'] ?></div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6 col-md-3">
+                                                    <div class="border rounded-3 p-3 h-100">
+                                                        <div class="small text-body-secondary">En attente</div>
+                                                        <div class="fs-3 fw-bold"><?= (int) $stats['en_attente'] ?></div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6 col-md-3">
+                                                    <div class="border rounded-3 p-3 h-100">
+                                                        <div class="small text-body-secondary">Chiffre d'affaires (retirées)</div>
+                                                        <div class="fs-5 fw-bold"><?= number_format($stats['ca'], 3, ',', ' ') ?> DT</div>
+                                                        <div class="small text-body-secondary"><?= (int) $stats['retirees'] ?> réservation(s) retirée(s)</div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6 col-md-3">
+                                                    <div class="border rounded-3 p-3 h-100">
+                                                        <div class="small text-body-secondary">Médicaments à surveiller</div>
+                                                        <div class="fs-3 fw-bold"><?= (int) $stats['nb_faibles'] ?></div>
+                                                        <div class="small text-body-secondary">sur <?= (int) $stats['nb_stock'] ?> en stock (≤ 5)</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <?php if ((int) $stats['total'] === 0): ?>
+                                                <div class="alert alert-info mb-0">Les graphiques apparaîtront dès que vous aurez reçu des réservations.</div>
+                                            <?php else: ?>
+                                                <div class="row g-4">
+                                                    <div class="col-md-5">
+                                                        <h3 class="h6">Réservations par statut</h3>
+                                                        <div style="height: 260px;">
+                                                            <canvas id="graphStatuts" role="img" aria-label="Répartition des réservations par statut"></canvas>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-7">
+                                                        <h3 class="h6">Réservations des 14 derniers jours</h3>
+                                                        <div style="height: 260px;">
+                                                            <canvas id="graphJours" role="img" aria-label="Nombre de réservations par jour sur les 14 derniers jours"></canvas>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <h3 class="h6">Top 5 des médicaments réservés</h3>
+                                                        <div style="height: 260px;">
+                                                            <canvas id="graphTop" role="img" aria-label="Les cinq médicaments les plus réservés"></canvas>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            <?php endif; ?>
+
+                                            <!-- donnees envoyees au javascript -->
+                                            <div id="donnees-stats" class="d-none"
+                                                data-statuts="<?= htmlspecialchars(json_encode($stats['statuts']), ENT_QUOTES, 'UTF-8') ?>"
+                                                data-jours="<?= htmlspecialchars(json_encode($stats['jours']), ENT_QUOTES, 'UTF-8') ?>"
+                                                data-top="<?= htmlspecialchars(json_encode($stats['top']), ENT_QUOTES, 'UTF-8') ?>"></div>
+                                        </div>
+                                    </div>
                             </div>
                         </div>
                     <!-- fin Contenu -->
@@ -457,7 +529,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <!-- note : medicament partage avec d'autres pharmacies -->
                             <div class="alert alert-info" id="modif_note">
                                 Le nom, la catégorie et les descriptions sont gérés par l'administrateur.
-                                <a href="reclamation.php">Contactez un admin pour un changement</a>
+                                <a href="contact.php">Contactez un admin pour un changement</a>
                             </div>
                             <div class="row gx-4 gy-3">
                                 <div class="col-md-6">
@@ -568,5 +640,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         });
         </script>
         <?php endif; ?>
+    <!-- pour statistique -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+        <script src="../assets/js/stats_pharmacie.js"></script>
 </body>
 </html>

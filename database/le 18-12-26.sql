@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : 127.0.0.1
--- Généré le : mer. 16 déc. 2026 à 14:50
+-- Généré le : ven. 18 déc. 2026 à 04:01
 -- Version du serveur : 10.4.32-MariaDB
 -- Version de PHP : 8.2.12
 
@@ -250,7 +250,8 @@ INSERT INTO `dossier` (`id_dossier`, `id_utilisateur`, `date_creation`, `anteced
 (6, 29, '2026-12-08', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
 (7, 30, '2026-12-08', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
 (8, 31, '2026-12-08', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(9, 32, '2026-12-08', 'diabéte type 1', 'aucube allergie connue', 'AB+', 'grippe', 80.00, 190.00, '12/9', 1.10, 80);
+(9, 32, '2026-12-08', 'diabéte type 1', 'aucube allergie connue', 'AB+', 'grippe', 80.00, 190.00, '12/9', 1.10, 80),
+(10, 66, '2026-12-17', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -538,7 +539,7 @@ INSERT INTO `notifications` (`id_notification`, `id_utilisateur`, `type_notifica
 (0, 24, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : eeeeeeeeeeeeeeee', 'alertes', 0, '2026-12-08 14:39:12'),
 (0, 25, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : eeeeeeeeeeeeeeee', 'alertes', 0, '2026-12-08 14:39:12'),
 (0, 26, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : eeeeeeeeeeeeeeee', 'alertes', 0, '2026-12-08 14:39:12'),
-(0, 27, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : eeeeeeeeeeeeeeee', 'alertes', 0, '2026-12-08 14:39:12');
+(0, 27, 'urgence', 'Nouvelle alerte d’urgence', 'Une nouvelle alerte a été créée : eeeeeeeeeeeeeeee', 'alertes', 1, '2026-12-08 14:39:12');
 
 -- --------------------------------------------------------
 
@@ -819,6 +820,7 @@ CREATE TABLE `reservations` (
   `quantite` int(11) NOT NULL,
   `prix_unitaire` decimal(10,3) NOT NULL,
   `statut` enum('en_attente','confirmee','refusee','retiree','annulee') NOT NULL DEFAULT 'en_attente',
+  `date_confirmation` datetime DEFAULT NULL,
   `date_creation` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -826,23 +828,39 @@ CREATE TABLE `reservations` (
 -- Déchargement des données de la table `reservations`
 --
 
-INSERT INTO `reservations` (`id_reservation`, `id_utilisateur`, `id_pharmacie`, `id_medicament`, `quantite`, `prix_unitaire`, `statut`, `date_creation`) VALUES
-(1, 5, 1, 47, 1, 4.120, 'refusee', '2026-12-07 18:32:20'),
-(2, 5, 1, 47, 1, 4.120, 'confirmee', '2026-12-07 18:40:13'),
-(3, 16, 3, 46, 2, 3.850, 'en_attente', '2026-12-07 15:10:00'),
-(4, 17, 3, 48, 1, 7.400, 'confirmee', '2026-12-07 16:00:00'),
-(5, 16, 3, 52, 3, 5.250, 'retiree', '2026-12-05 11:20:00'),
-(6, 17, 4, 50, 1, 11.900, 'en_attente', '2026-12-07 20:15:00'),
-(7, 16, 4, 54, 1, 14.500, 'refusee', '2026-12-06 22:45:00'),
-(8, 17, 5, 55, 2, 8.600, 'annulee', '2026-12-06 19:30:00'),
-(9, 16, 1, 58, 1, 2.000, 'en_attente', '2026-12-07 21:05:00'),
-(10, 16, 7, 46, 2, 3.850, 'en_attente', '2026-12-07 17:10:00'),
-(11, 17, 8, 54, 1, 14.500, 'confirmee', '2026-12-07 18:20:00'),
-(12, 16, 10, 48, 2, 7.400, 'retiree', '2026-12-06 14:00:00'),
-(13, 17, 11, 52, 1, 5.250, 'en_attente', '2026-12-07 20:45:00'),
-(14, 5, 1, 58, 4, 2.000, 'refusee', '2026-12-08 00:41:08'),
-(15, 5, 1, 58, 1, 2.000, 'annulee', '2026-12-08 00:43:39'),
-(16, 5, 1, 58, 4, 2.000, 'confirmee', '2026-12-08 00:44:46');
+INSERT INTO `reservations` (`id_reservation`, `id_utilisateur`, `id_pharmacie`, `id_medicament`, `quantite`, `prix_unitaire`, `statut`, `date_confirmation`, `date_creation`) VALUES
+(1, 5, 1, 47, 1, 4.120, 'refusee', NULL, '2026-12-07 18:32:20'),
+(2, 5, 1, 47, 1, 4.120, 'confirmee', '2026-12-17 21:06:29', '2026-12-07 18:40:13'),
+(3, 16, 3, 46, 2, 3.850, 'en_attente', NULL, '2026-12-07 15:10:00'),
+(4, 17, 3, 48, 1, 7.400, 'confirmee', '2026-12-17 21:06:29', '2026-12-07 16:00:00'),
+(5, 16, 3, 52, 3, 5.250, 'retiree', NULL, '2026-12-05 11:20:00'),
+(6, 17, 4, 50, 1, 11.900, 'en_attente', NULL, '2026-12-07 20:15:00'),
+(7, 16, 4, 54, 1, 14.500, 'refusee', NULL, '2026-12-06 22:45:00'),
+(8, 17, 5, 55, 2, 8.600, 'annulee', NULL, '2026-12-06 19:30:00'),
+(9, 16, 1, 58, 1, 2.000, 'en_attente', NULL, '2026-12-07 21:05:00'),
+(10, 16, 7, 46, 2, 3.850, 'en_attente', NULL, '2026-12-07 17:10:00'),
+(11, 17, 8, 54, 1, 14.500, 'confirmee', '2026-12-17 21:06:29', '2026-12-07 18:20:00'),
+(12, 16, 10, 48, 2, 7.400, 'retiree', NULL, '2026-12-06 14:00:00'),
+(13, 17, 11, 52, 1, 5.250, 'en_attente', NULL, '2026-12-07 20:45:00'),
+(14, 5, 1, 58, 4, 2.000, 'refusee', NULL, '2026-12-08 00:41:08'),
+(15, 5, 1, 58, 1, 2.000, 'annulee', NULL, '2026-12-08 00:43:39'),
+(16, 5, 1, 58, 4, 2.000, 'retiree', '2026-12-17 21:06:29', '2026-12-08 00:44:46'),
+(17, 5, 1, 47, 2, 4.120, 'en_attente', NULL, '2026-12-17 09:10:00'),
+(18, 16, 3, 46, 1, 3.850, 'confirmee', '2026-12-17 21:06:29', '2026-12-17 09:45:00'),
+(19, 17, 4, 50, 1, 11.900, 'refusee', NULL, '2026-12-17 10:15:00'),
+(20, 5, 3, 48, 2, 7.400, 'en_attente', NULL, '2026-12-16 16:30:00'),
+(21, 16, 5, 55, 1, 8.600, 'en_attente', NULL, '2026-12-17 11:05:00'),
+(22, 17, 8, 54, 2, 14.500, 'en_attente', NULL, '2026-12-17 12:20:00'),
+(23, 28, 1, 58, 1, 2.000, 'confirmee', '2026-12-17 21:06:29', '2026-12-17 13:00:00'),
+(24, 5, 1, 47, 2, 4.120, 'en_attente', NULL, '2026-12-17 09:10:00'),
+(25, 16, 3, 46, 1, 3.850, 'confirmee', '2026-12-17 21:06:29', '2026-12-17 09:45:00'),
+(26, 17, 4, 50, 1, 11.900, 'refusee', NULL, '2026-12-17 10:15:00'),
+(27, 5, 3, 48, 2, 7.400, 'en_attente', NULL, '2026-12-16 16:30:00'),
+(28, 16, 5, 55, 1, 8.600, 'en_attente', NULL, '2026-12-17 11:05:00'),
+(29, 17, 8, 54, 2, 14.500, 'en_attente', NULL, '2026-12-17 12:20:00'),
+(30, 28, 1, 58, 1, 2.000, 'confirmee', '2026-12-17 21:06:29', '2026-12-17 13:00:00'),
+(31, 66, 1, 47, 1, 4.120, 'en_attente', NULL, '2026-12-17 21:32:01'),
+(32, 66, 1, 58, 1, 2.000, 'annulee', '2026-12-16 21:34:14', '2026-12-17 21:33:42');
 
 -- --------------------------------------------------------
 
@@ -864,7 +882,7 @@ CREATE TABLE `stocks` (
 --
 
 INSERT INTO `stocks` (`id_stock`, `id_medicament`, `id_pharmacie`, `quantite`, `prix`, `image`) VALUES
-(10, 58, 1, 3, 2.000, 'assets/uploads/default-medicament.svg'),
+(10, 58, 1, 1, 2.000, 'assets/uploads/default-medicament.svg'),
 (11, 47, 1, 21, 4.120, 'assets/uploads/medicaments/4e6a1778e262153cc5de11ea059c1327.png'),
 (12, 46, 3, 45, 3.850, 'assets/uploads/default-medicament.svg'),
 (13, 48, 3, 18, 7.400, 'assets/uploads/default-medicament.svg'),
@@ -876,7 +894,7 @@ INSERT INTO `stocks` (`id_stock`, `id_medicament`, `id_pharmacie`, `quantite`, `
 (19, 55, 5, 40, 8.600, 'assets/uploads/default-medicament.svg'),
 (20, 46, 6, 12, 3.900, 'assets/uploads/default-medicament.svg'),
 (21, 46, 7, 35, 3.850, 'assets/uploads/default-medicament.svg'),
-(22, 49, 7, 20, 6.900, 'assets/uploads/default-medicament.svg'),
+(22, 49, 7, 0, 6.900, 'assets/uploads/default-medicament.svg'),
 (23, 46, 8, 50, 4.100, 'assets/uploads/default-medicament.svg'),
 (24, 54, 8, 12, 14.500, 'assets/uploads/default-medicament.svg'),
 (25, 47, 9, 28, 4.150, 'assets/uploads/default-medicament.svg'),
@@ -917,7 +935,9 @@ CREATE TABLE `tickets_contact` (
 INSERT INTO `tickets_contact` (`id_ticket`, `id_utilisateur`, `nom`, `email`, `telephone`, `sujet`, `statut`, `token`, `id_admin_assigne`, `non_lu_client`, `non_lu_admin`, `date_creation`, `date_activite`) VALUES
 (1, NULL, 'skander test', 'skantrabelsi+1@gmail.com', NULL, 'test contact', 'en_cours', '3c4e7fa07919365964d3781462d46f85', 1, 1, 0, '2026-12-16 11:36:13', '2026-12-16 13:40:31'),
 (2, 3, 'AZZABI Nour', 'ps4ghostps3@gmail.com', '52111000', 'test contct connecter', 'en_cours', '38f783a25038feada5828399acfa1fba', NULL, 1, 0, '2026-12-16 11:38:16', '2026-12-16 14:42:31'),
-(3, NULL, 'testtst', 'ghost.hub.tn@gmail.com', NULL, 'teeeest avec email shih', 'en_cours', '3aeef887c431ad4d7e515cebec7db570', NULL, 1, 0, '2026-12-16 11:41:07', '2026-12-16 14:00:06');
+(3, NULL, 'testtst', 'ghost.hub.tn@gmail.com', NULL, 'teeeest avec email shih', 'en_cours', '3aeef887c431ad4d7e515cebec7db570', NULL, 1, 0, '2026-12-16 11:41:07', '2026-12-16 14:00:06'),
+(4, 27, 'lina ben othmen', 'benothmenlina54@gmail.com', '26548097', 'test sujet', 'en_cours', 'd19ca4e2d37953eb18b09012d370e43d', 1, 0, 0, '2026-12-16 16:51:02', '2026-12-16 23:45:38'),
+(5, NULL, 'skander', 'ps4ghostps3@gmail.com', NULL, 'test avec email qui a un compte', 'en_cours', '6b32de89641c5c57fa5bd74ff53cadf1', 1, 0, 0, '2026-12-17 12:34:34', '2026-12-17 12:49:23');
 
 -- --------------------------------------------------------
 
@@ -950,7 +970,19 @@ INSERT INTO `tickets_messages` (`id_message`, `id_ticket`, `auteur`, `id_admin`,
 (9, 3, 'admin', 1, 'alodzddzdz', '2026-12-16 14:00:03'),
 (10, 3, 'admin', 1, 'alodzddzdz', '2026-12-16 14:00:04'),
 (11, 3, 'admin', 1, 'alodzddzdz', '2026-12-16 14:00:06'),
-(12, 2, 'admin', 1, 'test de', '2026-12-16 14:42:31');
+(12, 2, 'admin', 1, 'test de', '2026-12-16 14:42:31'),
+(13, 4, 'client', NULL, 'test en principe yethat admin al ticket hedha des que ijeweb', '2026-12-16 16:51:02'),
+(15, 4, 'admin', 1, 'hello', '2026-12-16 16:52:36'),
+(16, 4, 'client', NULL, 'hiiiiiii', '2026-12-16 23:45:38'),
+(17, 5, 'client', NULL, 'alo salut cv oui et toi', '2026-12-17 12:34:34'),
+(18, 5, 'admin', 1, 'yooooooo', '2026-12-17 12:35:25'),
+(19, 5, 'client', NULL, 'cv? lebes alik?', '2026-12-17 12:36:02'),
+(20, 5, 'client', NULL, 'alllloooo', '2026-12-17 12:48:34'),
+(21, 5, 'client', NULL, 'yoooo', '2026-12-17 12:49:05'),
+(22, 5, 'client', NULL, 'alllloooo', '2026-12-17 12:49:12'),
+(23, 5, 'admin', 1, 'cvvvvvv', '2026-12-17 12:49:19'),
+(24, 5, 'admin', 1, 'cvvvvvv', '2026-12-17 12:49:21'),
+(25, 5, 'admin', 1, 'cvvvvvv', '2026-12-17 12:49:23');
 
 -- --------------------------------------------------------
 
@@ -988,9 +1020,9 @@ CREATE TABLE `utilisateurs` (
 --
 
 INSERT INTO `utilisateurs` (`id_utilisateur`, `nom`, `prenom`, `email`, `mot_de_passe_hash`, `telephone`, `photo_profil_url`, `role`, `statut`, `date_creation`, `derniere_connexion`, `token_souvenir`, `token_expiration`, `token_reset`, `reset_expiration`, `a2f_actif`, `a2f_email`, `a2f_totp`, `a2f_secret`, `a2f_code_hash`, `a2f_code_expiration`, `a2f_codes_secours`) VALUES
-(1, 'Skander', 'TRABELSI', 'skander.trabelsi@esprit.tn', '$2y$10$aF1BWnPxCOSr0UDvoT5wauafcLKigMqZyJfPJgjc/gz8gEzhnTp4K', '93524523', 'assets/uploads/profils/87b6e216f4c79ef9429a3fcf46778b25.jpg', 'admin', 'actif', '2026-11-24 14:34:32', '2026-12-16 14:39:21', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(1, 'Skander', 'TRABELSI', 'skander.trabelsi@esprit.tn', '$2y$10$aF1BWnPxCOSr0UDvoT5wauafcLKigMqZyJfPJgjc/gz8gEzhnTp4K', '93524523', 'assets/uploads/profils/87b6e216f4c79ef9429a3fcf46778b25.jpg', 'admin', 'actif', '2026-11-24 14:34:32', '2026-12-17 21:36:23', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (2, 'Louay', 'CHOKKI', 'louay.chokki@esprit.tn', '$2y$10$XVgMmeUQmXTW5JF3X17/3OY./CuXZqAvMOi2YsBzDFJ8JnPXtiP96', '25000111', 'assets/uploads/default-avatar.svg', 'admin', 'actif', '2026-11-24 14:35:22', '2026-12-07 15:18:26', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
-(3, 'Nour', 'AZZABI', 'ps4ghostps3@gmail.com', '$2y$10$8fdlejevQmZD42M5WjtBh.hqA3WE2t18.H6xUHtCyJxSBfUTfvAFi', '52111000', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-11-24 14:37:56', '2026-12-16 12:15:24', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(3, 'Nour', 'AZZABI', 'ps4ghostps3@gmail.com', '$2y$10$8fdlejevQmZD42M5WjtBh.hqA3WE2t18.H6xUHtCyJxSBfUTfvAFi', '52111000', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-11-24 14:37:56', '2026-12-18 03:44:09', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (4, 'Abed El Malek', 'TRABELSI', 'trabelsi.malek@esprit.tn', '$2y$10$93iVOUY5MVhB49YxN52RueAHBoakhJobDsp3znAIvrmK7X2WIxEvy', '58000111', 'assets/uploads/default-avatar.svg', 'medecin', 'en_attente', '2026-11-22 14:41:21', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (5, 'Rimess', 'BenROMDHANE', 'rimes.benromdhane@esprit.tn', '$2y$10$Hi9crxmqPlZyzn85KNkJwuH74Pejs7uklxJF1zm7jRdkEry18s1eS', '98010101', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-11-24 14:42:45', '2026-12-08 13:27:17', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (6, 'Bechir', 'BRAHMI', 'bechir.brahmi@esprit.tn', '$2y$10$KjB8AJ8hVeoPRViIBBWAdusRhjL32prvcVZ4tFyWAYqye7YTkrfgy', '92030405', 'assets/uploads/default-avatar.svg', 'patient', 'suspendu', '2026-11-24 14:44:01', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
@@ -1014,7 +1046,7 @@ INSERT INTO `utilisateurs` (`id_utilisateur`, `nom`, `prenom`, `email`, `mot_de_
 (24, 'Ben Salah', 'Amel', 'amel.ben.salah@carthagesante.tn', '$2y$10$kgy2cm2p1s0nDXACXoFI3OY1LlXegbIBnFpnV6DlTUoc49It5bqw2', '71200101', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-12-01 02:31:24', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (25, 'Ferchichi', 'Yassine', 'yassine.ferchichi@carthagesante.tn', '$2y$10$kgy2cm2p1s0nDXACXoFI3OY1LlXegbIBnFpnV6DlTUoc49It5bqw2', '73200116', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-12-01 02:31:24', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (26, 'Haddad', 'Olfa', 'olfa.haddad@carthagesante.tn', '$2y$10$kgy2cm2p1s0nDXACXoFI3OY1LlXegbIBnFpnV6DlTUoc49It5bqw2', '72200117', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-12-01 02:31:24', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
-(27, 'ben othmen', 'lina', 'benothmenlina54@gmail.com', '$2y$10$02VP7HUsLbXKaVPp8bcF4OyJkCzKDW8RQybGVW9R2DG/EpNnWBoKm', '26548097', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-12-02 14:21:49', '2026-12-16 12:15:58', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(27, 'ben othmen', 'lina', 'benothmenlina54@gmail.com', '$2y$10$02VP7HUsLbXKaVPp8bcF4OyJkCzKDW8RQybGVW9R2DG/EpNnWBoKm', '26548097', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-12-02 14:21:49', '2026-12-16 23:38:01', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (28, 'br', 'patient', 'benromdhanerimess@gmail.com', '$2y$10$47ou4TVizOw.piyeKMRFlezOxtGA7pTSqVggkPbX0BtcEVnRx6LmW', '53232987', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-01 02:03:34', '2026-12-08 13:39:01', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (29, 'ati', 'aziz', 'aziz@gmail.com', '$2y$10$Q.RGR9tY/tZNoSLuM/yohuM8WwS1GHTkPhI0/t4n.NXxflkhTigzK', '95386714', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-08 11:53:17', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (30, 'ati', 'aziz', 'azizati@gmail.com', '$2y$10$G.itLK2HNwDG0HLHCZRsuOk8fm2.4CgdPZBN0crtLLzRJGdTcal1q', '95386714', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-08 11:53:54', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
@@ -1026,7 +1058,8 @@ INSERT INTO `utilisateurs` (`id_utilisateur`, `nom`, `prenom`, `email`, `mot_de_
 (61, 'br', 'rimess', 'br.rimess@gmail.com', '$2y$10$LwAPqSaYmSvUojjwqPslZudK4KOMtGuBk0JmFlIC03poJ4/kB3UR.', '23456789', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-12-01 13:36:50', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (62, 'Admin', 'Test', 'admin.test@esprit.tn', '$2y$10$WhmhN4ylBDZT36NEkCtMWuZbNGBog4Vw3wodFW2FF4fgXFqM6GJQ6', '20000000', 'assets/uploads/default-avatar.svg', 'admin', 'actif', '2026-12-01 13:45:16', '2026-12-13 01:23:35', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (63, 'patient', 'deuxième', 'projetesprit5@gmail.com', '$2y$10$dyUFv.Hfppcy6kVNoQnXSehX0FSOyeCdy8V3ebvBxy7GB4QopYN4O', '55666777', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-02 14:04:11', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
-(65, 'asma', 'ben gamra', 'asmabengamra@gmail.com', '$2y$10$HDR0YIQyxf/dRr2EobekMuEX148mjkggwjhcY3TmneCeBKJv7FHHy', '23456789', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-07 23:50:55', '2026-12-13 00:32:59', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL);
+(65, 'asma', 'ben gamra', 'asmabengamra@gmail.com', '$2y$10$HDR0YIQyxf/dRr2EobekMuEX148mjkggwjhcY3TmneCeBKJv7FHHy', '23456789', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-07 23:50:55', '2026-12-13 00:32:59', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(66, 'skander', 'client', '18ghost17@gmail.com', '$2y$10$eDt0boEaOS257vBgSgA4menH8Q5Ifqc.hWY.acibs5PTc5k/6igeO', '54020304', 'assets/uploads/profils/30bb92501cf2961d7ba4c87f665f9abb.png', 'patient', 'actif', '2026-12-17 21:31:02', '2026-12-17 21:34:35', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL);
 
 --
 -- Index pour les tables déchargées
@@ -1321,7 +1354,7 @@ ALTER TABLE `documents`
 -- AUTO_INCREMENT pour la table `dossier`
 --
 ALTER TABLE `dossier`
-  MODIFY `id_dossier` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id_dossier` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT pour la table `equipements_urgence`
@@ -1429,7 +1462,7 @@ ALTER TABLE `reponses_post`
 -- AUTO_INCREMENT pour la table `reservations`
 --
 ALTER TABLE `reservations`
-  MODIFY `id_reservation` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
+  MODIFY `id_reservation` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
 
 --
 -- AUTO_INCREMENT pour la table `stocks`
@@ -1441,19 +1474,19 @@ ALTER TABLE `stocks`
 -- AUTO_INCREMENT pour la table `tickets_contact`
 --
 ALTER TABLE `tickets_contact`
-  MODIFY `id_ticket` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id_ticket` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT pour la table `tickets_messages`
 --
 ALTER TABLE `tickets_messages`
-  MODIFY `id_message` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+  MODIFY `id_message` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
 
 --
 -- AUTO_INCREMENT pour la table `utilisateurs`
 --
 ALTER TABLE `utilisateurs`
-  MODIFY `id_utilisateur` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=66;
+  MODIFY `id_utilisateur` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=67;
 
 --
 -- Contraintes pour les tables déchargées
