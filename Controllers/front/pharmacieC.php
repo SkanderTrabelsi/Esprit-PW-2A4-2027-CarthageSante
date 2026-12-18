@@ -169,5 +169,65 @@ class pharmacieC{
             die("Erreur ".$e->getMessage());
         }
     }
+
+    //fonc tehseb el bo3d bin point a w point b
+    public function distanceKm($lat1, $lon1, $lat2, $lon2){
+        $rayon = 6371; //rayon de la terre en km
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLon = deg2rad($lon2 - $lon1);
+        $a = sin($dLat / 2) ** 2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLon / 2) ** 2;
+        return $rayon * 2 * asin(sqrt($a));
+    }
+
+    //bech nchoufou el pharmacie mahloula tawa wala le 
+    public function estOuverte($horaires, $minutes = null){
+        //on cherche le premier intervalle "08:00 - 20:00" (el tiret inajem ikoun "/")
+        if (!preg_match('/(\d{1,2}):(\d{2})\s*[-\/]\s*(\d{1,2}):(\d{2})/', (string) $horaires, $m)) {
+            return false; //mandhech wakt halen msajel
+        }
+        $ouverture = (int) $m[1] * 60 + (int) $m[2];
+        $fermeture = (int) $m[3] * 60 + (int) $m[4];
+        if ($minutes === null) {
+            date_default_timezone_set('Africa/Tunis');
+            $minutes = (int) date('H') * 60 + (int) date('i');
+        }
+        if ($ouverture <= $fermeture) {
+            return $minutes >= $ouverture && $minutes < $fermeture;  //ex : 08:00 - 20:00
+        }
+        return $minutes >= $ouverture || $minutes < $fermeture;      //ex : 20:00 - 08:00
+    }
+
+    //mahloulin w krab lel pos mta utilisateur
+    public function ouvertesProches($lat = null, $lng = null, $limite = 6){
+        $toutes = $this->listePharmacies()->fetchAll();
+        $ouvertes = [];
+        foreach($toutes as $p){
+            if ($this->estOuverte($p['horaires_ouverture'])){
+                if ($lat !== null && $p['latitude'] !== null && $p['longitude'] !== null){
+                    $p['distance'] = round($this->distanceKm($lat, $lng, $p['latitude'], $p['longitude']), 1);
+                }else{
+                    $p['distance'] = null;
+                }
+                $ouvertes[] = $p;
+            }
+        }
+        //tri : les plus proches d'abord, de garde puis ordre alphabetique
+        usort($ouvertes, function ($a, $b) {
+            //les deux ont une distance donc nhotou el akreb kbal
+            if ($a['distance'] !== null && $b['distance'] !== null) {
+                return $a['distance'] <=> $b['distance'];
+            }
+            //un seul a une distance : celui-la passe avant
+            if ($a['distance'] !== null) {
+                return -1;
+            }
+            if ($b['distance'] !== null) {
+                return 1;
+            }
+            //aucune distance (position inconnue) : ordre alphabetique
+            return strcmp($a['nom_officine'], $b['nom_officine']);
+        });
+        return array_slice($ouvertes, 0, $limite);
+    }
 }
 ?>

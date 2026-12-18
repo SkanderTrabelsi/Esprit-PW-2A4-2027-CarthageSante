@@ -5,11 +5,30 @@ $currentPage = "index";
 require_once '../../Controllers/front/includes/session.php';
 require_once '../../Controllers/front/medecinC.php';
 require_once '../../Controllers/front/rendez_vousC.php';
+require_once '../../Controllers/front/pharmacieC.php';
+
+//ken client partaga pos mte3ou nhoto les pharmacie el krab lih on repond seulement avec les cartes mouch el page lkol
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['lat']) && isset($_POST['lng'])) {
+    $lat = null;
+    $lng = null;
+    if (is_numeric($_POST['lat']) && is_numeric($_POST['lng'])) {
+        if ($_POST['lat'] >= -90 && $_POST['lat'] <= 90 && $_POST['lng'] >= -180 && $_POST['lng'] <= 180) {
+            $lat = (float) $_POST['lat'];
+            $lng = (float) $_POST['lng'];
+        }
+    }
+    $pharmaciesAffichees = (new pharmacieC())->ouvertesProches($lat, $lng, 6);
+    require_once './includes/cartes_pharmacies.php';
+    exit;
+}
 
 // ---------- section "Trouver un medecin" : 6 premiers medecins + specialites ----------
 $ctrlMedecin = new medecinC();
 $medecinsAccueil = array_slice($ctrlMedecin->rechercherMedecins(), 0, 6);
 $specialitesAccueil = $ctrlMedecin->listeSpecialites();
+
+//section "Pharmacies ouvertes" : sans position (le JS affine ensuite avec la position du client) 
+$pharmaciesAffichees = (new pharmacieC())->ouvertesProches(null, null, 6);
 
 // ---------- role de la personne connectee ----------
 $role = $_SESSION['role'] ?? '';
@@ -356,6 +375,38 @@ function lienRdvAccueil($idMedecin) {
       </div>
     </section><!-- /Trouver un medecin -->
 
+    <!-- ===== PHARMACIES OUVERTES : les 6 plus proches (donnees de la base) ===== -->
+      <section id="pharmacies-ouvertes" class="find-a-doctor section">
+
+        <div class="container section-title" data-aos="fade-up">
+          <h2>Pharmacies ouvertes en ce moment</h2>
+          <p id="pharmacies-message">Partagez votre position pour voir les pharmacies ouvertes les plus proches de vous. Elle n'est ni enregistrée ni partagée.</p>
+        </div>
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+          <div class="text-center mb-4">
+            <button type="button" id="btn-position" class="btn btn-primary d-none">
+              <i class="bi bi-geo-alt-fill me-2" aria-hidden="true"></i>Autour de moi
+            </button>
+          </div>
+
+          <!-- cartes : le JS remplace le contenu quand la position est connue -->
+          <div id="pharmacies-liste">
+            <?php require_once './includes/cartes_pharmacies.php'; ?>
+          </div>
+
+          <div class="text-center mt-5">
+            <a href="liste_pharmacie.php" class="btn-view-all">
+              Voir toutes les pharmacies
+              <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+
+        </div>
+      </section>
+    <!-- /Pharmacies ouvertes -->
+    
     <!-- ===== APPEL A L'ACTION + points forts ===== -->
     <section id="call-to-action" class="call-to-action section light-background">
       <div class="container" data-aos="fade-up" data-aos-delay="100">
@@ -424,6 +475,7 @@ function lienRdvAccueil($idMedecin) {
 
   <?php require_once './includes/footer.php'; ?>
   <?php require_once './includes/scripts.php'; ?>
+  <script src="../assets/js/pharmacies_home.js"></script>
 
 </body>
 

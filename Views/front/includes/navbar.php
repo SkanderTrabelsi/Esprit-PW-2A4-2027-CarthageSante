@@ -40,8 +40,24 @@ if ($isLoggedIn && in_array($role, ['medecin', 'patient'], true)) {
         $nbAttente = (int) $ctrlBadge->nombreAVenirPatient($userId);
     }
 }
-//pour le point rouge 
-$hasAlerteGlobale = ($nbTicketsNonLus > 0) || ($nbNotifications > 0) || ($nbAttente > 0);
+
+//nombre en attente (pour le badge) pharmacie
+$nbAttenteResa = 0;
+if ($isLoggedIn && $role === "pharmacie"){
+    require_once __DIR__ . '/../../../Controllers/front/reservationC.php';
+    require_once __DIR__ . '/../../../Controllers/front/pharmacieC.php';
+    $idp = (new pharmacieC())->affPharmacie((int) $_SESSION['id_utilisateur']);
+    $listeReservations = (new reservationC())->listeReservationsPharmacie($idp['id_pharmacie'])->fetchAll();
+    $nbAttenteResa = 0;
+    foreach ($listeReservations as $res) {
+        if ($res['statut'] === 'en_attente') {
+            $nbAttenteResa++;
+        }
+    }
+}
+
+//pour le point rouge en haut a coter du nom du compte
+$hasAlerteGlobale = ($nbTicketsNonLus > 0) || ($nbNotifications > 0) || ($nbAttente > 0) || ($nbAttenteResa > 0);
 
 $prenom = htmlspecialchars((string) ($_SESSION['prenom'] ?? ''), ENT_QUOTES, 'UTF-8');
 $nom = htmlspecialchars((string) ($_SESSION['nom'] ?? ''), ENT_QUOTES, 'UTF-8');
@@ -138,24 +154,12 @@ $dateCreationSafe = !empty($dateCreationRaw) ? htmlspecialchars(date('d/m/Y', st
                                                 Espace pro
                                             </a>
                                         </li>
-                                    <?php }if ($_SESSION['role'] === 'pharmacie'){
-                                        //nombre en attente (pour le badge)
-                                        require_once __DIR__ . '/../../../Controllers/front/reservationC.php';
-                                        require_once __DIR__ . '/../../../Controllers/front/pharmacieC.php';
-                                        $idp = (new pharmacieC())->affPharmacie((int) $_SESSION['id_utilisateur']);
-                                        $listeReservations = (new reservationC())->listeReservationsPharmacie($idp['id_pharmacie'])->fetchAll();
-                                        $nbAttenteResa = 0;
-                                        foreach ($listeReservations as $res) {
-                                            if ($res['statut'] === 'en_attente') {
-                                                $nbAttenteResa++;
-                                            }
-                                        }
-                                        ?>
+                                    <?php }if ($_SESSION['role'] === 'pharmacie'){?>
                                         <li>
                                             <a href="espace_pharmacie.php">
                                                 <i class="bi bi-speedometer2 me-2"></i>
                                                 <?php if ($nbAttenteResa > 0): ?>
-                                                    <span class="badge bg-danger rounded-pill ms-1" title="Réservations en attente"><?= $nbAttenteResa ?></span>
+                                                    <span class="nav-dot ms-1" title="Reservation en attente"></span>
                                                 <?php endif; ?>
                                                 Espace pro
                                             </a>
