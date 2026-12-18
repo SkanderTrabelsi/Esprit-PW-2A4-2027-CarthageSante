@@ -103,7 +103,9 @@ $toutes = $pc->listePharmacies()->fetchAll();
                         ?>
                             <div class="doctor-profile" data-aos="fade-up"
                                 data-type="<?= h($typeOuverture) ?>"
-                                data-garde="<?= $deGarde ? '1' : '0' ?>">
+                                data-garde="<?= $deGarde ? '1' : '0' ?>"
+                                data-lat="<?= h($p['latitude']) ?>"
+                                data-lng="<?= h($p['longitude']) ?>">
                                 <div class="profile-header">
                                     <div class="doctor-avatar">
                                         <img src="../<?= h($photo) ?>" alt="<?= h($nomPharmacie) ?>">
