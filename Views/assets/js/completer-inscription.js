@@ -42,6 +42,33 @@ function affe(input, message) {
     }
 }
 
+//fnc : transforme les jours coches en groupes de jours qui se suivent ("Lun-Jeu", "Sam")
+function groupesDeJours(joursCoches) {
+    const ordre = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+    const indices = Array.from(joursCoches).map(function (jour) {
+        return ordre.indexOf(jour.value);
+    });
+    const groupes = [];
+    let debut = indices[0];
+    let precedent = indices[0];
+    for (let i = 1; i <= indices.length; i++) {
+        //fin du groupe : on est a la fin de la liste, ou le jour suivant ne suit pas le precedent
+        if (i === indices.length || indices[i] !== precedent + 1) {
+            groupes.push(debut === precedent ? ordre[debut] : ordre[debut] + "-" + ordre[precedent]);
+            debut = indices[i];
+        }
+        precedent = indices[i];
+    }
+    return groupes;
+}
+
+//fnc : "Lun-Jeu 08:00 - 18:30, Sam 08:00 - 18:30"
+function formaterHoraires(joursCoches, heureDebut, heureFin) {
+    return groupesDeJours(joursCoches).map(function (groupe) {
+        return groupe + " " + heureDebut + " - " + heureFin;
+    }).join(", ");
+}
+
 //controle saisie
 formulaire.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -137,9 +164,7 @@ formulaire.addEventListener("submit", function (event) {
             frmv = false;
         } else {
             affe(blocHor, "");
-            const premierJour = joursCoches[0].value;
-            const dernierJour = joursCoches[joursCoches.length - 1].value;
-            hor.value = `(${premierJour} / ${dernierJour} , ${hDeb.value} / ${hFin.value})`;
+            hor.value = formaterHoraires(joursCoches, hDeb.value, hFin.value);
         }
 
         if(lat.value.trim() === ""){
