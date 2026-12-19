@@ -1,0 +1,27 @@
+/* raccourcis sous la barre de recherche globale */
+.recherche-raccourcis {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.recherche-raccourcis a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--default-color), transparent 80%);
+  background: var(--surface-color);
+  color: var(--default-color);
+  font-size: 14px;
+  text-decoration: none;
+  transition: 0.2s;
+}
+
+.recherche-raccourcis a:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
