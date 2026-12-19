@@ -86,3 +86,17 @@ function trierParDistance(pos) {
 if (typeof positionClient !== "undefined") {
     positionClient.surPosition(trierParDistance);
 }
+//bouton "Trier par distance" : visible seulement si la position manque
+const boutonProche = document.getElementById("btn-proche");
+
+if (boutonProche && typeof positionClient !== "undefined") {
+    positionClient.surPosition(function () {
+        boutonProche.classList.add("d-none");
+    });
+    positionClient.surRefus(function () {
+        boutonProche.classList.remove("d-none");
+    });
+    boutonProche.addEventListener("click", function () {
+        positionClient.demander();
+    });
+}
