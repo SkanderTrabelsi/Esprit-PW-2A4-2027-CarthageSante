@@ -8,7 +8,7 @@ require_once '../../Controllers/back/dossierC.php';
 require_once '../../Models/maladie.php';
 require_once '../../Controllers/back/maladieC.php';
 require_once '../../Controllers/front/a2fC.php';
-require_once '../../Controllers/front/ticketC.php';
+require_once '../../Controllers/front/ticketC.php'; 
 
 // compte conecter kahaw ichouf page 
 if (empty($_SESSION['id_utilisateur'])) {
