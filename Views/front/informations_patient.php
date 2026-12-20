@@ -1,4 +1,3 @@
-
 <?php
 $pageTitle = "Dossier médical du patient";
 $currentPage = "rdv_medecin";
@@ -53,6 +52,8 @@ $dossier = $ctrlDossier->affDossier($idPatient);
 // Initialiser le Controller des maladies
 $ctrlMaladie = new maladieC();
 // 6 bis) Modifier le dossier médical
+$erreursDossier = [];
+$valeursDossier = $_POST ?? [];
 $msgDossier = '';
 
 
@@ -64,36 +65,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['modifier_dossier']) &
     $glycelie = trim($_POST['glycelie'] ?? '');
     $frequence = trim($_POST['frequence_cardiaque'] ?? '');
 
-    // Vérifier le poids et la taille
-    if (
-        ($poids !== '' && (!is_numeric($poids) || (float)$poids <= 0)) ||
-        ($taille !== '' && (!is_numeric($taille) || (float)$taille <= 0))
-    ) {
-        $msgDossier = "Veuillez vérifier le poids et la taille.";
+    // Vérifier le poids
+if ($poids !== '' && (!is_numeric($poids) || (float)$poids <= 0)) {
+    $erreursDossier['poids'] = "Le poids doit être un nombre positif.";
+}
 
-    // Vérifier la tension artérielle
-    } elseif (
-        $tension !== '' &&
-        !preg_match('/^\d{1,3}\s*\/\s*\d{1,3}$/', $tension)
-    ) {
-        $msgDossier = "La tension artérielle doit respecter le format 12/8.";
+// Vérifier la taille
+if ($taille !== '' && (!is_numeric($taille) || (float)$taille <= 0)) {
+    $erreursDossier['taille'] = "La taille doit être un nombre positif.";
+}
 
-    // Vérifier la glycémie
-    } elseif (
-        $glycelie !== '' &&
-        (!is_numeric($glycelie) || (float)$glycelie <= 0)
-    ) {
-        $msgDossier = "La glycémie doit être un nombre positif.";
+// Vérifier la tension artérielle
+if ($tension !== '' && !preg_match('/^\d{1,3}\s*\/\s*\d{1,3}$/', $tension)) {
+    $erreursDossier['tension_arterielle'] = "La tension artérielle doit respecter le format 12/8.";
+}
 
-    // Vérifier la fréquence cardiaque
-    } elseif (
-        $frequence !== '' &&
-        (!ctype_digit($frequence) || (int)$frequence <= 0)
-    ) {
-        $msgDossier = "La fréquence cardiaque doit être un entier positif.";
+// Vérifier la glycémie
+if ($glycelie !== '' && (!is_numeric($glycelie) || (float)$glycelie <= 0)) {
+    $erreursDossier['glycelie'] = "La glycémie doit être un nombre positif.";
+}
 
-    } else {
+// Vérifier la fréquence cardiaque
+if ($frequence !== '' && (!ctype_digit($frequence) || (int)$frequence <= 0)) {
+    $erreursDossier['frequence_cardiaque'] = "La fréquence cardiaque doit être un entier positif.";
+}
 
+if (empty($erreursDossier)) {
         $nouveauDossier = new dossier(
             (int) $idPatient,
             $dossier['date_creation'],
@@ -113,7 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['modifier_dossier']) &
             $nouveauDossier
         );
 
-        header('Location: informations_patient.php?id_rdv=' . $idRdv . '&msg=dossier_ok');
+        header('Location: informations_patient.php?id_rdv=' . $idRdv . '&msg=dossier_ok#formModifierDossier');
         exit;
     }
 }
@@ -235,11 +232,7 @@ if ($dossier) {
     </div>
 <?php } ?>
 
-<?php if ($msgDossier !== '') { ?>
-    <div class="alert alert-danger">
-        <?= htmlspecialchars($msgDossier) ?>
-    </div>
-<?php } ?>
+
 
             <?php if (!$dossier) { ?>
 
@@ -249,9 +242,9 @@ if ($dossier) {
 
             <?php } else { ?>
 
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h4 class="mb-0">Informations médicales</h4>
+                <div class="card mb-4" id="sectionDossier">
+                <div class="card-header">
+                <h4 class="mb-0">Informations médicales</h4>
                     </div>
 
                     <div class="card-body">
@@ -265,19 +258,19 @@ if ($dossier) {
     Modifier le dossier
 </button>
 
-<div class="collapse" id="formModifierDossier">
+<div class="collapse <?= !empty($erreursDossier) ? 'show' : '' ?>" id="formModifierDossier">
 
-    <form method="POST" action="">
+    <form method="POST" action="informations_patient.php?id_rdv=<?= $idRdv ?>#formModifierDossier">
 
         <div class="mb-3">
             <label class="form-label">Antécédents médicaux</label>
-            <textarea name="antecedent_medicaux" class="form-control"><?= htmlspecialchars($dossier['antecedent_medicaux'] ?? '') ?></textarea>
+            <textarea name="antecedent_medicaux" class="form-control"><?= htmlspecialchars($valeursDossier['antecedent_medicaux'] ?? $dossier['antecedent_medicaux'] ?? '') ?></textarea>
         </div>
 
         <div class="mb-3">
-            <label class="form-label">Allergies</label>
-            <textarea name="allergies" class="form-control"><?= htmlspecialchars($dossier['allergies'] ?? '') ?></textarea>
-        </div>
+    <label class="form-label">Allergies</label>
+    <textarea name="allergies" class="form-control"><?= htmlspecialchars($valeursDossier['allergies'] ?? $dossier['allergies'] ?? '') ?></textarea>
+</div>
 
         <div class="mb-3">
             <label class="form-label">Groupe sanguin</label>
@@ -295,45 +288,75 @@ if ($dossier) {
             </select>
         </div>
 
-        <div class="mb-3">
-            <label class="form-label">Vaccins</label>
-            <textarea name="vaccins" class="form-control"><?= htmlspecialchars($dossier['vaccins'] ?? '') ?></textarea>
-        </div>
+ <div class="mb-3">
+    <label class="form-label">Vaccins</label>
+    <textarea name="vaccins" class="form-control"><?= htmlspecialchars($valeursDossier['vaccins'] ?? $dossier['vaccins'] ?? '') ?></textarea>
+</div>
 
-        <div class="mb-3">
-            <label class="form-label">Poids (kg)</label>
-            <input type="text" step="0.01" name="poids"
-                   class="form-control"
-                   value="<?= htmlspecialchars((string)($dossier['poids'] ?? '')) ?>">
-        </div>
+<div class="mb-3">
+    <label class="form-label">Poids (kg)</label>
+    <input type="text" name="poids"
+           class="form-control"
+           value="<?= htmlspecialchars($valeursDossier['poids'] ?? $dossier['poids'] ?? '') ?>">
 
-        <div class="mb-3">
-            <label class="form-label">Taille (cm)</label>
-            <input type="text" step="0.01" name="taille"
-                   class="form-control"
-                   value="<?= htmlspecialchars((string)($dossier['taille'] ?? '')) ?>">
-        </div>
+    <?php if (isset($erreursDossier['poids'])) { ?>
+        <small class="text-danger">
+            <?= htmlspecialchars($erreursDossier['poids']) ?>
+        </small>
+    <?php } ?>
+</div>
 
-        <div class="mb-3">
-            <label class="form-label">Tension artérielle</label>
-            <input type="text" name="tension_arterielle"
-                   class="form-control"
-                   value="<?= htmlspecialchars($dossier['tension_arterielle'] ?? '') ?>">
-        </div>
+<div class="mb-3">
+    <label class="form-label">Taille (cm)</label>
+    <input type="text" name="taille"
+           class="form-control"
+           value="<?= htmlspecialchars($valeursDossier['taille'] ?? $dossier['taille'] ?? '') ?>">
 
-        <div class="mb-3">
-            <label class="form-label">Glycémie</label>
-            <input type="text" step="0.01" name="glycelie"
-                   class="form-control"
-                   value="<?= htmlspecialchars((string)($dossier['glycelie'] ?? '')) ?>">
-        </div>
+    <?php if (isset($erreursDossier['taille'])) { ?>
+        <small class="text-danger">
+            <?= htmlspecialchars($erreursDossier['taille']) ?>
+        </small>
+    <?php } ?>
+</div>
 
-        <div class="mb-3">
-            <label class="form-label">Fréquence cardiaque</label>
-            <input type="text" step="1" name="frequence_cardiaque"
-                   class="form-control"
-                   value="<?= htmlspecialchars((string)($dossier['frequence_cardiaque'] ?? '')) ?>">
-        </div>
+<div class="mb-3">
+    <label class="form-label">Tension artérielle</label>
+    <input type="text" name="tension_arterielle"
+           class="form-control"
+           value="<?= htmlspecialchars($valeursDossier['tension_arterielle'] ?? $dossier['tension_arterielle'] ?? '') ?>">
+
+    <?php if (isset($erreursDossier['tension_arterielle'])) { ?>
+        <small class="text-danger">
+            <?= htmlspecialchars($erreursDossier['tension_arterielle']) ?>
+        </small>
+    <?php } ?>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Glycémie</label>
+    <input type="text" name="glycelie"
+           class="form-control"
+           value="<?= htmlspecialchars($valeursDossier['glycelie'] ?? $dossier['glycelie'] ?? '') ?>">
+
+    <?php if (isset($erreursDossier['glycelie'])) { ?>
+        <small class="text-danger">
+            <?= htmlspecialchars($erreursDossier['glycelie']) ?>
+        </small>
+    <?php } ?>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Fréquence cardiaque</label>
+    <input type="text" name="frequence_cardiaque"
+           class="form-control"
+           value="<?= htmlspecialchars($valeursDossier['frequence_cardiaque'] ?? $dossier['frequence_cardiaque'] ?? '') ?>">
+
+    <?php if (isset($erreursDossier['frequence_cardiaque'])) { ?>
+        <small class="text-danger">
+            <?= htmlspecialchars($erreursDossier['frequence_cardiaque']) ?>
+        </small>
+    <?php } ?>
+</div>
 
         <button type="submit" name="modifier_dossier"
                 class="btn btn-success">
@@ -470,7 +493,7 @@ if ($dossier) {
         <div class="modal-dialog">
             <div class="modal-content">
 
-                <form method="POST" action="">
+                <form method="POST" action="#formModifierDossier">
 
                     <div class="modal-header">
                         <h5 class="modal-title">Modifier la maladie</h5>
