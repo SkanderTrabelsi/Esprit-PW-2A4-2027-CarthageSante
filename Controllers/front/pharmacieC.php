@@ -266,5 +266,6 @@ class pharmacieC{
         });
         return array_slice($ouvertes, 0, $limite);
     }
+
 }
 ?>
