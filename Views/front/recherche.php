@@ -2,27 +2,41 @@
 $pageTitle = "Recherche";
 $currentPage = "recherche";
 require_once '../../Controllers/front/includes/session.php';
-require_once '../../Controllers/front/stockC.php';
+require_once '../../Controllers/front/rechercheC.php';
+require_once '../../Controllers/front/pharmacieC.php';   
+require_once '../../Controllers/front/campagneDonC.php';  
 
 $q = trim($_GET['q'] ?? '');
 $cherche = (mb_strlen($q) >= 2);
-
+//lel dwe
 $medicaments = [];
-$dispo = [];
-$idm = 0;
+//lel pharmacie
+$pharmacies = [];
+//lel tobba 
+$medecins = [];
+//lel les don de song
+$campagnes = [];
+$mesCampagnes = [];
 
 if($cherche){
-    $resultats = (new stockC())->rechercheMedicament($q, 0, 0)->fetchAll();
-    foreach($resultats as $r ){
-        $idm = $r['id_medicament'];
-        //nafichiw arkhes soum 
-        if(!isset($dispo[$idm])){
-            $dispo[$idm] = ['prix_min' => $r['prix'], 'nb' => 0, 'image' => $r['image']];
+    $rc = new rechercheC();
+    //lel dwe
+        $medicaments = $rc->medicaments($q);
+    //lel pharmacies
+        $pharmacies = $rc->pharmacies($q);
+        $pharmaciesAffichees = array_slice($pharmacies, 0, 6);
+    //medecins
+        $medecins = $rc->medecins($q);
+        $medecinsAffiches = array_slice($medecins, 0, 6);
+    //lel les compagen song
+        $campagnes = $rc->campagnes($q);
+        //ken el compte deja inscri nafichiwlou el compagne eli inscrit fihom
+        if (!empty($_SESSION['id_utilisateur'])) {
+            $mesCampagnes = (new campagneDonC())->campagnesInscrites($_SESSION['id_utilisateur']);
         }
-        $dispo[$idm]['nb']++;
-    }
-    $medicaments = (new medicamentC())->medicamentsParNom($q);
 }
+//ttl des resultat tous type m3a badhom
+$total = count($medicaments) + count($pharmacies) + count($medecins) + count($campagnes);
 
 ?>  
 
@@ -70,55 +84,100 @@ if($cherche){
                     <div class="alert alert-info text-center mt-4">
                         Tapez au moins 2 caractères pour lancer la recherche.
                     </div>
+                <?php } else if ($total === 0) { ?>
+                    <div class="alert alert-info text-center mt-4">
+                        Aucun résultat pour « <strong><?= htmlspecialchars($q, ENT_QUOTES, 'UTF-8') ?></strong> ».
+                        Essayez un autre mot : un nom de médicament, un médecin, une ville...
+                    </div>
                 <?php } else { ?>
 
-                    <p class="text-muted mt-4">
-                        Résultats pour « <strong><?= htmlspecialchars($q, ENT_QUOTES, 'UTF-8') ?></strong> »
+                    <p class="text-muted mt-4 mb-2">
+                        <?= $total ?> résultat(s) pour « <strong><?= htmlspecialchars($q, ENT_QUOTES, 'UTF-8') ?></strong> »
                     </p>
 
-                    <!-- Section : medicaments -->
-                        <h2 class="h4 mb-3">
-                            <i class="bi bi-capsule me-2" aria-hidden="true"></i>Médicaments
-                            <span class="badge text-bg-light"><?= count($medicaments) ?></span>
-                        </h2>
-
-                        <?php if (empty($medicaments)) { ?>
-                            <p class="text-muted">Aucun médicament ne correspond à cette recherche.</p>
-                        <?php } ?>
-
-                        <div class="row g-3 mb-5">
-                            <?php foreach ($medicaments as $m) {
-                                $d = $dispo[$m['id_medicament']] ?? null;
-                            ?>
-                                <div class="col-md-4">
-                                    <div class="card h-100">
-                                        <div class="card-body text-center">
-                                            <?php if ($d && !empty($d['image'])) { ?>
-                                                <img src="../<?= htmlspecialchars($d['image'], ENT_QUOTES, 'UTF-8') ?>"
-                                                    alt="<?= htmlspecialchars($m['nom'], ENT_QUOTES, 'UTF-8') ?>" class="apercu-medicament">
-                                            <?php } else { ?>
-                                                <i class="bi bi-capsule display-4 text-body-secondary" aria-hidden="true"></i>
-                                            <?php } ?>
-                                            <h3 class="h6 mt-2"><?= htmlspecialchars($m['nom'], ENT_QUOTES, 'UTF-8') ?></h3>
-                                            <span class="badge text-bg-light mb-2"><?= htmlspecialchars($m['categorie'], ENT_QUOTES, 'UTF-8') ?></span>
-
-                                            <?php if ($d) { ?>
-                                                <p class="small text-body-secondary mb-3">
-                                                    À partir de <strong><?= number_format($d['prix_min'], 3, ',', ' ') ?> DT</strong><br>
-                                                    dans <?= (int) $d['nb'] ?> pharmacie(s)
-                                                </p>
-                                                <a href="recherche_medicament.php?nom=<?= urlencode($m['nom']) ?>" class="btn btn-sm btn-primary">Voir les pharmacies</a>
-                                            <?php } else { ?>
-                                                <p class="small mb-3"><span class="badge text-bg-secondary">Indisponible actuellement</span></p>
-                                                <a href="recherche_medicament.php?nom=<?= urlencode($m['nom']) ?>" class="btn btn-sm btn-outline-primary">Voir des alternatives</a>
-                                            <?php } ?>
-                                        </div>
-                                    </div>
-                                </div>
+                    <!-- raccourcis vers les sections qui ont des resultats -->
+                        <div class="recherche-raccourcis mb-5">
+                            <?php if (!empty($medicaments)) { ?>
+                                <a href="#res-medicaments"><i class="bi bi-capsule" aria-hidden="true"></i>Médicaments (<?= count($medicaments) ?>)</a>
+                            <?php } ?>
+                            <?php if (!empty($pharmacies)) { ?>
+                                <a href="#res-pharmacies"><i class="bi bi-shop" aria-hidden="true"></i>Pharmacies (<?= count($pharmacies) ?>)</a>
+                            <?php } ?>
+                            <?php if (!empty($medecins)) { ?>
+                                <a href="#res-medecins"><i class="bi bi-heart-pulse" aria-hidden="true"></i>Médecins (<?= count($medecins) ?>)</a>
+                            <?php } ?>
+                            <?php if (!empty($campagnes)) { ?>
+                                <a href="#res-dons"><i class="bi bi-droplet-half" aria-hidden="true"></i>Don de sang (<?= count($campagnes) ?>)</a>
                             <?php } ?>
                         </div>
 
-                    <!-- ICI : les sections Pharmacies, Medecins et Campagnes de don viendront aux etapes 2 et 3 -->
+                    <!-- Section : medicaments -->
+                        <?php if (!empty($medicaments)) { ?>
+                            <h2 class="h4 mb-3" id="res-medicaments">
+                                <i class="bi bi-capsule me-2" aria-hidden="true"></i>Médicaments
+                                <span class="badge text-bg-light"><?= count($medicaments) ?></span>
+                            </h2>
+                        <div class="mb-5">
+                            <?php require './includes/cartes_medicaments.php'; ?>
+                        </div>
+                        <?php } ?>
+
+                    <!-- Section : pharmacies -->
+                        <?php if (!empty($pharmacies)) { ?>
+                            <h2 class="h4 mb-3" id="res-pharmacies">
+                                <i class="bi bi-shop me-2" aria-hidden="true"></i>Pharmacies
+                                <span class="badge text-bg-light"><?= count($pharmacies) ?></span>
+                            </h2>
+                            <div class="mb-3">
+                                <?php require './includes/cartes_pharmacies.php'; ?>
+                            </div>
+                            <?php if (count($pharmacies) > 6) { ?>
+                                <p class="text-center">
+                                    <a href="liste_pharmacie.php" class="btn-view-all">
+                                        Voir toutes les pharmacies (<?= count($pharmacies) ?>)
+                                        <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                </p>
+                            <?php } ?>
+                            <div class="mb-5"></div>
+                        <?php } ?>
+
+                    <!-- Section : medecins -->
+                        <?php if (!empty($medecins)) { ?>
+                            <h2 class="h4 mb-3" id="res-medecins">
+                                <i class="bi bi-heart-pulse me-2" aria-hidden="true"></i>Médecins
+                                <span class="badge text-bg-light"><?= count($medecins) ?></span>
+                            </h2>
+                            <div class="mb-3">
+                                <?php require './includes/cartes_medecins.php'; ?>
+                            </div>
+                            <?php if (count($medecins) > 6) { ?>
+                                <p class="text-center">
+                                    <a href="liste_medecins.php?medecin=<?= urlencode($q) ?>" class="btn-view-all">
+                                        Voir tous les médecins (<?= count($medecins) ?>)
+                                        <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                </p>
+                            <?php } ?>
+                            <div class="mb-5"></div>
+                        <?php } ?>
+
+                    <!-- Section : campagnes de don de sang -->
+                        <?php if (!empty($campagnes)) { ?>
+                            <h2 class="h4 mb-3" id="res-dons">
+                                <i class="bi bi-droplet-half me-2" aria-hidden="true"></i>Don de sang
+                                <span class="badge text-bg-light"><?= count($campagnes) ?></span>
+                            </h2>
+                            <div class="mb-3">
+                                <?php require './includes/cartes_campagnes.php'; ?>
+                            </div>
+                            <p class="text-center mb-5">
+                                <a href="campagnes_don.php" class="btn-view-all">
+                                    Toutes les campagnes
+                                    <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </p>
+                        <?php } ?>
 
                 <?php } ?>
             </div>
