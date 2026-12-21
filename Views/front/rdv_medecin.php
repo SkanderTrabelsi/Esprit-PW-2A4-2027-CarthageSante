@@ -163,15 +163,15 @@ $urgences = [
 
 <!-- confirme ou termine : consulter les informations du patient -->
 <?php if (in_array($r['statut'], ['confirme', 'termine'], true)) { ?>
-    <a href="informations_patient.php?id_rdv=<?= (int)$r['id_rendez_vous'] ?>"
-       class="btn btn-sm btn-outline-success">
-        Dossier médical
-    </a>
+   <a href="informations_patient.php?id_rdv=<?= (int)$r['id_rendez_vous'] ?>"
+   class="btn btn-sm btn-carthage-outline text-nowrap">
+    <i class="bi bi-file-earmark-medical"></i> Dossier médical
+</a>
 
-    <a href="messagerie.php?id_patient=<?= (int)$r['id_patient'] ?>"
-       class="btn btn-sm btn-outline-primary">
-        Messagerie
-    </a>
+<a href="messagerie.php?id_patient=<?= (int)$r['id_patient'] ?>"
+   class="btn btn-sm btn-carthage-outline text-nowrap">
+    <i class="bi bi-chat-dots"></i> Messagerie
+</a>
 <?php } ?>
 
 

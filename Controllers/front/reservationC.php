@@ -276,6 +276,10 @@ class reservationC{
 
             //confirmation : le stock baisse (seulement s'il y en a assez)
             if($nouveau === 'confirmee'){
+                //on enregistre la date de confirmation (pour le delai de retrait)
+                $req = $db->prepare("UPDATE reservations SET date_confirmation = NOW()
+                    WHERE id_reservation = :id");
+                $req->execute([":id" => $r['id_reservation']]);
                 $req = $db->prepare("UPDATE stocks SET quantite = quantite - :q1
                     WHERE id_pharmacie = :idp AND id_medicament = :idm AND quantite >= :q2");
                 $req->execute([
@@ -315,7 +319,6 @@ class reservationC{
     }
 
     //fonction lel notif nouv reservation wala stock nkos bad confirmation
-
     private function notifierNouvelleReservation($id_patient, $id_pharmacie, $id_medicament, $quantite, $prixUnitaire){
         $db = config::getConnexion();
         $req = $db->prepare("SELECT u_ph.email AS email_pharmacie, p.nom_officine,
@@ -379,6 +382,87 @@ class reservationC{
 
         require_once __DIR__ . '/mailC.php';
         (new mailC())->envoyer($row['email'], $sujet, $contenu);
+    }
+
+    //lel admin tafichi les reservaation lkol 
+    public function listeToutesReservations(){
+        $db=config::getConnexion();
+        try{
+            $req = $db->query("SELECT r.*, u.nom AS nom_patient, u.prenom AS prenom_patient, u.telephone,
+                ph.nom_officine, ph.ville, ph.id_utilisateur AS id_user_pharmacie,
+                m.nom AS medicament
+                FROM reservations r
+                INNER JOIN utilisateurs u ON r.id_utilisateur = u.id_utilisateur
+                INNER JOIN pharmacies ph ON r.id_pharmacie = ph.id_pharmacie
+                INNER JOIN medicaments m ON r.id_medicament = m.id_medicament
+                ORDER BY r.date_creation DESC
+            ");
+            return $req->fetchAll();
+        }catch(Exception $e){
+            die("Erreur ".$e->getMessage());
+        }    
+    }
+
+    //annule les commande w traja en stock el dwe baad 24h ken ma thazech
+    public function annulerNonRetirees(){
+        $db=config::getConnexion();
+        try{
+            $req = $db->query("SELECT * FROM reservations
+                WHERE statut = 'confirmee' AND date_confirmation IS NOT NULL
+                AND date_confirmation < NOW() - INTERVAL 24 HOUR
+            ");
+            $liste = $req->fetchAll();
+        }catch(Exception $e){
+            die("Erreur ".$e->getMessage());
+        }  
+        foreach($liste as $r){
+            $erreurs = $this->changerStatut($r, 'annulee');
+            if(empty($erreurs)){
+                $this->notifierAnnulationAuto($r);
+            }
+        }
+    }
+
+    //envoi email lel pharmacie w lel client
+    private function notifierAnnulationAuto($r){
+        $db=config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT u_pat.email AS email_patient, u_pat.prenom AS prenom_patient, u_pat.nom AS nom_patient,
+                u_ph.email AS email_pharmacie, p.nom_officine, m.nom AS medicament
+                FROM pharmacies p
+                INNER JOIN utilisateurs u_ph ON p.id_utilisateur = u_ph.id_utilisateur
+                INNER JOIN utilisateurs u_pat ON u_pat.id_utilisateur = :idpat
+                INNER JOIN medicaments m ON m.id_medicament = :idm
+                WHERE p.id_pharmacie = :idp
+                LIMIT 1
+            ");
+            $req->execute([
+                ":idpat" => $r['id_utilisateur'],
+                ":idm" => $r['id_medicament'],
+                ":idp" => $r['id_pharmacie']
+            ]);
+        }catch(Exception $e){
+            die("Erreur ".$e->getMessage());
+        } 
+
+        $d = $req->fetch();
+        if (!$d) {
+            return;
+        }
+
+        require_once __DIR__ . '/mailC.php';
+        $contenuPatient = '<p>Bonjour <strong>' . htmlspecialchars($d['prenom_patient'], ENT_QUOTES, 'UTF-8') . '</strong>,</p>'
+            . '<p>Votre réservation de <strong>' . htmlspecialchars($d['medicament'], ENT_QUOTES, 'UTF-8') . '</strong> ('
+            . (int) $r['quantite'] . ' unité(s)) à la pharmacie <strong>' . htmlspecialchars($d['nom_officine'], ENT_QUOTES, 'UTF-8') . '</strong> '
+            . 'a été <strong>annulée automatiquement</strong> : elle n\'a pas été retirée dans les 24 heures suivant sa confirmation.</p>'
+            . '<p>Vous pouvez effectuer une nouvelle réservation sur <strong>Carthage Santé</strong> si vous êtes toujours intéressé(e).</p>';
+        $contenuPharmacie = '<p>Bonjour <strong>' . htmlspecialchars($d['nom_officine'], ENT_QUOTES, 'UTF-8') . '</strong>,</p>'
+            . '<p>La réservation de <strong>' . htmlspecialchars($d['prenom_patient'] . ' ' . $d['nom_patient'], ENT_QUOTES, 'UTF-8') . '</strong> ('
+            . htmlspecialchars($d['medicament'], ENT_QUOTES, 'UTF-8') . ', ' . (int) $r['quantite'] . ' unité(s)) n\'a pas été retirée dans les 24 heures suivant sa confirmation.</p>'
+            . '<p>Elle a été <strong>annulée automatiquement</strong> et la quantité a été remise en stock.</p>';
+
+        (new mailC())->envoyer($d['email_patient'], "Réservation annulée (non retirée) : " . $d['medicament'], $contenuPatient);
+        (new mailC())->envoyer($d['email_pharmacie'], "Réservation annulée (non retirée) : " . $d['medicament'], $contenuPharmacie);
     }
 }
 

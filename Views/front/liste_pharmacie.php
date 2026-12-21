@@ -46,7 +46,7 @@ $toutes = $pc->listePharmacies()->fetchAll();
             </nav>
         </div>
 
-        <!-- Find A Doctor Section -->
+        <!-- Find A pharmacie Section -->
         <section id="liste_pharmacies" class="find-a-doctor section">
             <div class="container">
 
@@ -84,6 +84,12 @@ $toutes = $pc->listePharmacies()->fetchAll();
                     <span><span class="d-inline-block rounded-circle me-1" style="width:10px;height:10px;background:#10b981"></span>De garde</span>
                     <span><span class="d-inline-block rounded-circle me-1" style="width:10px;height:10px;background:#f59e0b"></span>De nuit</span>
                 </div>
+                <!-- bouton visible seulement si on n'a pas la position du client -->
+                <div class="text-center mt-3">
+                    <button type="button" id="btn-proche" class="btn btn-outline-primary btn-sm d-none">
+                        <i class="bi bi-geo-alt-fill me-1" aria-hidden="true"></i>Trier par distance
+                    </button>
+                </div>
 
                 <!-- Liste des pharmacie -->
                 <div id="aucune-pharmacie" class="alert alert-info text-center mt-5 <?= empty($toutes) ? '' : 'd-none' ?>">
@@ -100,10 +106,15 @@ $toutes = $pc->listePharmacies()->fetchAll();
                             $nomPharmacie = $p['nom_officine'] ?? 'Pharmacie';
                             $statutLabel = $deGarde ? 'De garde' : ($estNuit ? 'Pharmacie de nuit' : 'Pharmacie de jour');
                             $adresseComplete = trim(($p['adresse'] ?? '') . (!empty($p['ville']) ? ', ' . $p['ville'] : ''), ', ');
+                            $horaires = $p['horaires_ouverture'] ?? '';
+                            $horairesPrecises = preg_match('/\d{1,2}:\d{2}/', $horaires) === 1;
+                            $ouverte = $horairesPrecises && $pc->estOuverte($horaires);
                         ?>
                             <div class="doctor-profile" data-aos="fade-up"
                                 data-type="<?= h($typeOuverture) ?>"
-                                data-garde="<?= $deGarde ? '1' : '0' ?>">
+                                data-garde="<?= $deGarde ? '1' : '0' ?>"
+                                data-lat="<?= h($p['latitude']) ?>"
+                                data-lng="<?= h($p['longitude']) ?>">
                                 <div class="profile-header">
                                     <div class="doctor-avatar">
                                         <img src="../<?= h($photo) ?>" alt="<?= h($nomPharmacie) ?>">
@@ -125,7 +136,15 @@ $toutes = $pc->listePharmacies()->fetchAll();
                                     <i class="bi bi-clock me-2"></i>
                                     <span class="review-count"><?= h($p['horaires_ouverture'] ?? '') !== '' ? h($p['horaires_ouverture']) : 'Horaires non précisés' ?></span>
                                 </div>
-
+                                <div class="mb-3">
+                                    <?php if (!$horairesPrecises) { ?>
+                                        <span class="badge bg-secondary">Horaires non précisés</span>
+                                    <?php } else if ($ouverte) { ?>
+                                        <span class="badge bg-success"><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Ouverte maintenant</span>
+                                    <?php } else { ?>
+                                        <span class="badge bg-danger"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Fermée</span>
+                                    <?php } ?>
+                                </div>
                                 <div class="action-buttons">
                                     <a href="pharmacie.php?id=<?= (int) $p['id_pharmacie'] ?>" class="btn btn-primary w-100">
                                         <i class="bi bi-capsule me-1"></i>Voir le catalogue

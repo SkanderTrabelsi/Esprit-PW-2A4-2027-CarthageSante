@@ -203,6 +203,99 @@ class a2fC{
 
         $_SESSION['a2f_attente'] = $attente;
         return $erreurs;
+
+        //codes de secours : generes quand la 2FA passe de inactive a active, supprimes quand elle est desactivee
+        $apres = (new utilisateurC())->affUtilisateur($id);
+        if (empty($user['a2f_actif']) && !empty($apres['a2f_actif'])) {
+            $_SESSION['codes_secours_affiches'] = $this->genererCodesSecours($id);
+        } elseif (!empty($user['a2f_actif']) && empty($apres['a2f_actif'])) {
+            $this->supprimerCodesSecours($id);
+        }
+    }
+
+    // ============ CODES DE SECOURS ============
+
+    //genere 8 codes de secours : on garde seulement leur hash, les codes en clair sont retournes pour l'affichage (une seule fois)
+    public function genererCodesSecours($id){
+        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; //sans 0 O 1 I pour eviter les confusions
+        $codes = [];
+        $hashs = [];
+        for ($i = 0; $i < 8; $i++) {
+            $code = '';
+            for ($j = 0; $j < 8; $j++) {
+                $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+            }
+            //on hash le code sans tiret, on l'affiche avec un tiret au milieu
+            $hashs[] = hash('sha256', $code);
+            $codes[] = substr($code, 0, 4) . '-' . substr($code, 4, 4);
+        }
+        $this->executer("UPDATE utilisateurs SET a2f_codes_secours = :c
+            WHERE id_utilisateur = :id", [
+            ":c" => json_encode($hashs),
+            ":id" => $id
+        ]);
+        return $codes;
+    }
+
+    //verifie un code de secours : s'il est bon, on le supprime (utilisable une seule fois)
+    public function verifierCodeSecours($id, $code){
+        //on enleve espaces et tirets, on met en majuscules
+        $code = strtoupper(preg_replace('/[\s-]+/', '', (string) $code));
+        if ($code === '') {
+            return false;
+        }
+        $db = config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT a2f_codes_secours FROM utilisateurs
+                WHERE id_utilisateur = :id");
+            $req->execute([":id" => $id]);
+            $ligne = $req->fetch();
+        }catch(Exception $e){
+            die("Erreur ".$e->getMessage());
+        }
+        if (!$ligne || $ligne['a2f_codes_secours'] === null) {
+            return false;
+        }
+        $hashs = json_decode($ligne['a2f_codes_secours'], true);
+        if (!is_array($hashs)) {
+            return false;
+        }
+        $position = array_search(hash('sha256', $code), $hashs, true);
+        if ($position === false) {
+            return false;
+        }
+        //code bon : on le retire de la liste
+        unset($hashs[$position]);
+        $this->executer("UPDATE utilisateurs SET a2f_codes_secours = :c
+            WHERE id_utilisateur = :id", [
+            ":c" => json_encode(array_values($hashs)),
+            ":id" => $id
+        ]);
+        return true;
+    }
+
+    //combien de codes de secours il reste
+    public function nombreCodesSecours($id){
+        $db = config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT a2f_codes_secours FROM utilisateurs
+                WHERE id_utilisateur = :id");
+            $req->execute([":id" => $id]);
+            $ligne = $req->fetch();
+        }catch(Exception $e){
+            die("Erreur ".$e->getMessage());
+        }
+        if (!$ligne || $ligne['a2f_codes_secours'] === null) {
+            return 0;
+        }
+        $hashs = json_decode($ligne['a2f_codes_secours'], true);
+        return is_array($hashs) ? count($hashs) : 0;
+    }
+
+    //supprime tous les codes (quand la 2FA est desactivee)
+    public function supprimerCodesSecours($id){
+        $this->executer("UPDATE utilisateurs SET a2f_codes_secours = NULL
+            WHERE id_utilisateur = :id", [":id" => $id]);
     }
 }
 ?>

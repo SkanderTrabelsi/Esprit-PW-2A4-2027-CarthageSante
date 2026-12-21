@@ -37,6 +37,17 @@ foreach ($resultats as $r) {
     }
     $medicaments[$idm]['pharmacies'][] = $r;
 }
+
+//si rien n'est disponible : le medicament existe-t-il ? on propose des alternatives de la meme categorie
+$alternatives = [];
+if (empty($medicaments) && $nom !== '') {
+    $existants = (new medicamentC())->medicamentsParNom($nom);
+    if (!empty($existants)) {
+        $nomIndispo = $existants[0]['nom'];
+        $categorieAlt = $existants[0]['categorie'];
+        $alternatives = (new stockC())->alternatives($existants[0]['id_categorie'], $garde)->fetchAll();
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -115,8 +126,36 @@ foreach ($resultats as $r) {
                     <div class="alert alert-info text-center">
                         Aucun médicament disponible ne correspond à votre recherche.
                     </div>
-                <?php } ?>
+                <?php }
+                if (!empty($alternatives)) { ?>
+                    <div class="alert alert-warning">
+                        <i class="bi bi-info-circle" aria-hidden="true"></i>
+                        <strong><?= h($nomIndispo) ?></strong> n'est actuellement disponible dans aucune pharmacie<?= $garde ? ' de garde' : '' ?>.
+                        Voici des alternatives de la même catégorie (<strong><?= h($categorieAlt) ?></strong>) en stock :
+                    </div>
 
+                    <div class="row g-3 mb-3">
+                        <?php foreach ($alternatives as $a) { ?>
+                            <div class="col-md-4">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <img src="../<?= h($a['image']) ?>" alt="<?= h($a['medicament']) ?>" class="apercu-medicament">
+                                        <h2 class="h6 mt-2"><?= h($a['medicament']) ?></h2>
+                                        <p class="small text-body-secondary mb-3">
+                                            À partir de <strong><?= number_format($a['prix_min'], 3, ',', ' ') ?> DT</strong><br>
+                                            dans <?= (int) $a['nb_pharmacies'] ?> pharmacie(s)
+                                        </p>
+                                        <a href="recherche_medicament.php?nom=<?= urlencode($a['medicament']) ?><?= $garde ? '&garde=on' : '' ?>"
+                                            class="btn btn-sm btn-primary">Voir les pharmacies</a>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php } ?>
+                    </div>
+                    <p class="small text-body-secondary">
+                        Une alternative n'a pas toujours la même composition : demandez conseil à votre pharmacien ou à votre médecin avant de remplacer un médicament.
+                    </p>
+                <?php } ?>
                 <?php foreach ($medicaments as $m) { ?>
                     <div class="card mb-4">
                         <div class="card-body">

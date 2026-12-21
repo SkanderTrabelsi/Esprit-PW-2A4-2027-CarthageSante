@@ -1,0 +1,35 @@
+INTEGRATION - MODULE RECLAMATIONS - CARTHAGE SANTE
+
+Cette version reprend le projet complet fourni et integre les ameliorations de la page administrateur des reclamations.
+
+FONCTIONNALITES AJOUTEES
+- Indicateurs : total, nouvelles, en cours, resolues et taux de resolution.
+- Filtre de periode : 7, 30 ou 90 jours.
+- Courbe quotidienne des reclamations avec Chart.js.
+- Graphique en anneau par categorie.
+- Rapport imprimable avec option Enregistrer au format PDF.
+
+FICHIERS INTEGRES
+- Views/back/reclamations.php (page admin enrichie)
+- Controllers/back/export_reclamations_pdf.php (rapport)
+- Views/back/assets/css/reclamations_pdf.css (mise en page du rapport)
+
+INSTALLATION
+1. Faire une copie de securite de votre projet actuel.
+2. Copier le contenu de ce dossier dans le dossier du projet XAMPP, en conservant les chemins.
+3. Verifier la configuration de db.php / .env selon votre installation locale.
+4. Demarrer Apache et MySQL dans XAMPP.
+5. Se connecter avec un compte administrateur et ouvrir l'espace admin > Reclamations.
+6. Choisir 7, 30 ou 90 jours pour actualiser les statistiques.
+7. Cliquer sur Exporter le rapport PDF, puis choisir Enregistrer au format PDF dans la boite d'impression.
+
+BASE DE DONNEES
+Les ajouts utilisent les colonnes deja presentes dans la table reclamations :
+- id_reclamation, sujet, categorie, statut, date_reclamation, id_utilisateur.
+Aucune migration SQL supplementaire n'est requise pour ces ameliorations.
+
+REMARQUES
+- Chart.js est deja charge par Views/back/includes/scripts.php dans le projet fourni.
+- Le rapport PDF est genere via l'impression du navigateur : aucun package PDF PHP supplementaire n'est requis.
+- Le fonctionnement reel doit etre teste sur l'installation XAMPP et la base de donnees locale.
+- Les autres modules et leurs fichiers sont conserves depuis l'archive originale.

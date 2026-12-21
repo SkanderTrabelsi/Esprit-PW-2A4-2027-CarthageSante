@@ -112,46 +112,70 @@ class ReclamationController
         }
 
     public function changerStatut(int $id, string $statut): void
-        {
-            $db = $this->db();
-            $sql = "SELECT id_utilisateur, statut FROM reclamations WHERE id_reclamation = :id";
-            $requete = $db->prepare($sql);
+    {
+        $statutsAutorises = ['nouvelle', 'en_cours', 'resolue', 'rejetee'];
+        if ($id < 1 || !in_array($statut, $statutsAutorises, true)) {
+            throw new InvalidArgumentException('Identifiant ou statut de réclamation invalide.');
+        }
+
+        $db = $this->db();
+        $db->beginTransaction();
+        try {
+            $requete = $db->prepare(
+                'SELECT id_utilisateur, statut FROM reclamations WHERE id_reclamation = :id FOR UPDATE'
+            );
             $requete->execute([':id' => $id]);
             $reclamation = $requete->fetch(PDO::FETCH_ASSOC);
-    
+
             if (!$reclamation) {
-                throw new RuntimeException('Réclamation introuvable.');
+                throw new RuntimeException('La réclamation demandée est introuvable.');
             }
-    
-            if ($reclamation['statut'] === $statut) {
+
+            $ancienStatut = (string) $reclamation['statut'];
+            if ($ancienStatut === $statut) {
+                $db->commit();
                 return;
             }
-    
-            $sql = "UPDATE reclamations SET statut = :statut WHERE id_reclamation = :id";
-            $requete = $db->prepare($sql);
-            $requete->execute([':statut' => $statut, ':id' => $id]);
-    
-            $sql = "INSERT INTO historique_reclamations (id_reclamation, statut, message)
-                    VALUES (:id, :statut, :message)";
-            $historique = $db->prepare($sql);
+
+            $update = $db->prepare(
+                'UPDATE reclamations SET statut = :statut WHERE id_reclamation = :id'
+            );
+            $update->execute([':statut' => $statut, ':id' => $id]);
+
+            $historique = $db->prepare(
+                'INSERT INTO historique_reclamations (id_reclamation, statut, message)
+                 VALUES (:id, :statut, :message)'
+            );
             $historique->execute([
                 ':id' => $id,
                 ':statut' => $statut,
-                ':message' => 'Statut modifié : ' . $reclamation['statut'] . ' → ' . $statut
+                ':message' => 'Statut modifié : ' . $ancienStatut . ' → ' . $statut
             ]);
-    
-            try {
-                (new NotificationController())->notifierUtilisateur(
-                    (int) $reclamation['id_utilisateur'],
-                    'reclamation',
-                    'Statut de votre réclamation modifié',
-                    'Votre réclamation #' . $id . ' est maintenant : ' . $statut,
-                    'reclamations'
-                );
-            } catch (Throwable $erreur) {
-                error_log('Notification : ' . $erreur->getMessage());
+
+            $patientId = (int) $reclamation['id_utilisateur'];
+            $db->commit();
+        } catch (Throwable $erreur) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
             }
+            error_log('[CarthageSante][changerStatutReclamation] ' . $erreur->getMessage());
+            throw $erreur;
         }
+
+        // La notification est indépendante de la mise à jour SQL : une panne
+        // du service de notification ne doit pas annuler le changement de statut.
+        try {
+            (new NotificationController())->notifierUtilisateur(
+                $patientId,
+                'reclamation',
+                'Statut de votre réclamation modifié',
+                'Votre réclamation #' . $id . ' est maintenant : ' . $statut,
+                'reclamations'
+            );
+        } catch (Throwable $erreur) {
+            error_log('[CarthageSante][notificationReclamation] ' . $erreur->getMessage());
+        }
+    }
 
     private ReponseController $reponseController;
     
