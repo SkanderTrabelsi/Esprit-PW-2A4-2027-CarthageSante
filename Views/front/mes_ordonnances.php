@@ -2,7 +2,7 @@
 $pageTitle = "Mes ordonnances";
 $currentPage = "mes_ordonnances";
 require_once '../../Controllers/front/includes/session.php';
-require_once '../../Controllers/front/ordonnanceC.php';
+require_once '../../Controllers/front/OrdonnanceC.php';
 
 // 1) seul un patient connecte peut voir cette page
 if (($_SESSION['role'] ?? '') !== 'patient') {

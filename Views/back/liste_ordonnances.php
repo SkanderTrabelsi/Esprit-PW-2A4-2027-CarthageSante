@@ -2,7 +2,7 @@
 $pageTitle = "Liste des ordonnances";
 $currentPage = "liste_ordonnances";
 require_once '../../Controllers/front/includes/session.php';
-require_once '../../Controllers/front/ordonnanceC.php';
+require_once '../../Controllers/front/OrdonnanceC.php';
 
 // admin kahaw ichouf page
 if (($_SESSION['role'] ?? '') !== 'admin') {

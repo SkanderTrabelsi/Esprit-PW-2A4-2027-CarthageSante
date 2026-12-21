@@ -42,6 +42,20 @@ class ReponseController
 
     public function repondre(int $id, int $adminId, string $message, string $statut): void
         {
+            $message = trim($message);
+            if ($id < 1 || $adminId < 1 || mb_strlen($message) < 1 || mb_strlen($message) > 5000
+                || !in_array($statut, ['en_cours', 'resolue', 'rejetee'], true)) {
+                throw new InvalidArgumentException('Les données de la réponse sont invalides.');
+            }
+
+            $adminCheck = $this->db()->prepare(
+                "SELECT 1 FROM utilisateurs WHERE id_utilisateur = :id AND role = 'admin' AND statut = 'actif'"
+            );
+            $adminCheck->execute([':id' => $adminId]);
+            if (!$adminCheck->fetchColumn()) {
+                throw new RuntimeException('Seul un administrateur actif peut répondre à une réclamation.');
+            }
+
             $db = $this->db();
             $db->beginTransaction();
     
