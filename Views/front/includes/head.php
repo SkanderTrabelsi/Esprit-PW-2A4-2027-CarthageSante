@@ -41,6 +41,8 @@
 <link href="../assets/css/main.css" rel="stylesheet">
 <link href="../assets/css/main.css?v=2" rel="stylesheet">
 <link href="../assets/css/suivi-ticket.css" rel="stylesheet">
+<link href="../assets/css/recherche.css" rel="stylesheet">
+<link href="../assets/css/carte.css" rel="stylesheet">
 <link href="../assets/css/dark-mode.css" rel="stylesheet">
 <link href="../assets/css/module-forms.css" rel="stylesheet">
 <link href="../assets/css/modules-urgence.css" rel="stylesheet">

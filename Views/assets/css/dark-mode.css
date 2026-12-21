@@ -51,3 +51,36 @@ body {
 [data-bs-theme="dark"] .scrolled .header {
   --background-color: #0B1F1C;
 }
+/* cartes bootstrap : meme fond que les autres cartes du site en mode sombre */
+[data-bs-theme="dark"] .card {
+  --bs-card-bg: var(--surface-color);
+  --bs-card-color: var(--default-color);
+  --bs-card-border-color: color-mix(in srgb, var(--default-color), transparent 85%);
+}
+/* tableaux bootstrap : meme fond que les cartes, texte lisible en mode sombre */
+[data-bs-theme="dark"] .table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--default-color);
+  --bs-table-border-color: color-mix(in srgb, var(--default-color), transparent 85%);
+  --bs-table-striped-bg: color-mix(in srgb, var(--default-color), transparent 95%);
+  --bs-table-hover-bg: color-mix(in srgb, var(--default-color), transparent 92%);
+  --bs-table-hover-color: var(--default-color);
+}
+
+[data-bs-theme="dark"] .table > thead > tr > th {
+  color: var(--default-color);
+  background-color: color-mix(in srgb, var(--default-color), transparent 90%);
+}
+
+[data-bs-theme="dark"] .list-group {
+  --bs-list-group-bg: var(--surface-color);
+  --bs-list-group-color: var(--default-color);
+  --bs-list-group-border-color: color-mix(in srgb, var(--default-color), transparent 85%);
+  --bs-list-group-action-hover-bg: color-mix(in srgb, var(--default-color), transparent 92%);
+  --bs-list-group-action-hover-color: var(--default-color);
+}
+
+[data-bs-theme="dark"] .modal-content {
+  --bs-modal-bg: var(--surface-color);
+  --bs-modal-color: var(--default-color);
+}

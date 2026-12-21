@@ -1,5 +1,6 @@
 <?php
-//attend la variable $pharmaciesAffichees : le tableau retourne par ouvertesProches()
+//attend la variable $pharmaciesAffichees : un tableau de pharmacies tji mel page home wala mel bar mta el recherche
+$pcCartes = new pharmacieC();
 ?>
 <?php if (empty($pharmaciesAffichees)) { ?>
     <div class="alert alert-info text-center">Aucune pharmacie n'est ouverte en ce moment.</div>
@@ -7,25 +8,30 @@
     <div class="doctors-grid">
         <?php foreach ($pharmaciesAffichees as $p) {
             $photo = !empty($p['photo_profil_url']) ? $p['photo_profil_url'] : 'assets/uploads/default-avatar.svg';
-            $adresse = trim($p['adresse'] . ', ' . $p['ville'], ', ');
+            $adresse = trim(($p['adresse'] ?? '') . ', ' . ($p['ville'] ?? ''), ', ');
+            $horaires = $p['horaires_ouverture'] ?? '';
+            $horairesPrecises = preg_match('/\d{1,2}:\d{2}/', $horaires) === 1;
+            $ouverte = $horairesPrecises && $pcCartes->estOuverte($horaires);
+            $distance = $p['distance'] ?? null;
         ?>
             <div class="doctor-profile">
                 <div class="profile-header">
                     <div class="doctor-avatar">
                         <img src="../<?= htmlspecialchars($photo, ENT_QUOTES, 'UTF-8') ?>"
                             alt="<?= htmlspecialchars($p['nom_officine'], ENT_QUOTES, 'UTF-8') ?>">
-                        <span class="status-indicator available" title="Ouverte maintenant"></span>
+                        <span class="status-indicator <?= $ouverte ? 'available' : 'busy' ?>"
+                            title="<?= $ouverte ? 'Ouverte maintenant' : 'Fermée' ?>"></span>
                     </div>
                     <div class="doctor-details">
                         <h4><?= htmlspecialchars($p['nom_officine'], ENT_QUOTES, 'UTF-8') ?></h4>
                         <div class="experience-info">
                             <i class="bi bi-geo-alt me-2" aria-hidden="true"></i>
-                            <?= htmlspecialchars($adresse, ENT_QUOTES, 'UTF-8') ?>
+                            <?= htmlspecialchars($adresse !== '' ? $adresse : 'Ville non précisée', ENT_QUOTES, 'UTF-8') ?>
                         </div>
-                        <?php if ($p['distance'] !== null) { ?>
+                        <?php if ($distance !== null) { ?>
                             <div class="experience-info">
                                 <i class="bi bi-signpost-2 me-2" aria-hidden="true"></i>
-                                À <strong><?= number_format($p['distance'], 1, ',', ' ') ?> km</strong> de vous
+                                À <strong><?= number_format($distance, 1, ',', ' ') ?> km</strong> de vous
                             </div>
                         <?php } ?>
                     </div>
@@ -33,11 +39,17 @@
 
                 <div class="rating-section">
                     <i class="bi bi-clock me-2" aria-hidden="true"></i>
-                    <span class="review-count"><?= htmlspecialchars($p['horaires_ouverture'], ENT_QUOTES, 'UTF-8') ?></span>
+                    <span class="review-count"><?= htmlspecialchars($horaires !== '' ? $horaires : 'Horaires non précisés', ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
 
                 <div class="mb-3">
-                    <span class="badge bg-success">Ouverte maintenant</span>
+                    <?php if (!$horairesPrecises) { ?>
+                        <span class="badge bg-secondary">Horaires non précisés</span>
+                    <?php } else if ($ouverte) { ?>
+                        <span class="badge bg-success"><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Ouverte maintenant</span>
+                    <?php } else { ?>
+                        <span class="badge bg-danger"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Fermée</span>
+                    <?php } ?>
                     <?php if ($p['est_de_garde'] == 1) { ?>
                         <span class="badge bg-warning text-dark">De garde</span>
                     <?php } ?>
