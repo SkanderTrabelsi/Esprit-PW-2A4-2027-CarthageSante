@@ -60,24 +60,30 @@
   100% { box-shadow: 0 0 0 0 rgba(111, 66, 193, 0); }
 }
 
-/* fenetres d'information : memes couleurs que les cartes du site (clair et sombre) */
-.leaflet-popup-content-wrapper,
-.leaflet-popup-tip {
+/* fenetres d'information : memes couleurs que les cartes du site (clair et sombre)
+   le prefixe #carte est necessaire : leaflet.css est charge apres notre css */
+#carte .leaflet-popup-content-wrapper,
+#carte .leaflet-popup-tip {
   background: var(--surface-color);
   color: var(--default-color);
 }
 
-.carte-popup h3 {
+#carte .carte-popup h3 {
+  color: var(--heading-color);
   font-size: 16px;
   margin: 0 0 6px;
 }
 
-.carte-popup p {
+#carte .carte-popup p {
   margin: 0 0 4px;
   font-size: 13px;
 }
 
-.carte-popup a {
+#carte .carte-popup a {
   color: var(--accent-color);
   font-weight: 600;
+}
+
+#carte a.leaflet-popup-close-button {
+  color: var(--default-color);
 }

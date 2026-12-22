@@ -412,8 +412,8 @@ function lienRdvAccueil($idMedecin) {
         <div class="container" data-aos="fade-up" data-aos-delay="100">
 
           <div class="text-center mb-4">
-            <button type="button" id="btn-position" class="btn btn-primary d-none">
-              <i class="bi bi-geo-alt-fill me-2" aria-hidden="true"></i>Autour de moi
+            <button type="button" id="btn-position" class="btn-site d-none">
+              <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>Autour de moi
             </button>
           </div>
 
