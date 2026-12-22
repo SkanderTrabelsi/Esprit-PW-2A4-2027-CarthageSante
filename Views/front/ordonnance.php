@@ -3,7 +3,7 @@ $pageTitle = "Ordonnances";
 $currentPage = "rdv_medecin";
 require_once '../../Controllers/front/includes/session.php';
 require_once '../../Controllers/front/rendez_vousC.php';
-require_once '../../Controllers/front/OrdonnanceC.php';
+require_once '../../Controllers/front/ordonnanceC.php';
 
 // 1) seul un medecin connecte peut voir cette page
 if (($_SESSION['role'] ?? '') !== 'medecin') {

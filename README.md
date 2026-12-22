@@ -187,14 +187,3 @@ Projet Technologies Web – 2A | 2026-2027
 ## Acknowledgments
 
 Merci à l'équipe pédagogique du module Projet Technologies Web et à nos tuteurs pour leur accompagnement tout au long du projet.
-
-## Installation locale (XAMPP)
-
-1. Copier `.env.example` en `.env` à la racine du projet.
-2. Adapter `DB_NAME` au nom exact de la base importée. Le dump `database/le 18-12-26.sql` déclare `carthage_sante` (avec underscore). Ne pas mélanger avec `carthagesante`.
-3. Démarrer Apache et MySQL dans XAMPP.
-4. Importer le schéma principal dans phpMyAdmin.
-5. Exécuter `database/migrations/2026-12-21_reclamations_complet.sql` si les tables `historique_reclamations` et `reponses` ne sont pas déjà présentes.
-6. Garder le fichier `.env` local et ne jamais y placer de vraies clés API dans Git.
-
-Le fichier `.env.example` est un modèle sans secrets. Les clés d'API ne sont pas incluses dans cette archive.

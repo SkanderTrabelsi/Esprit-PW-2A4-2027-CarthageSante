@@ -1,83 +1,50 @@
+
 <?php
-/**
- * Connexion PDO centralisée.
- * Les secrets restent dans .env (non versionné) ou dans les variables d'environnement.
- */
+
 class config
 {
-    private static ?PDO $pdo = null;
-    private static ?array $configuration = null;
+    private static $pdo = null;
 
-    private static function configuration(): array
+    public static function getConnexion()
     {
-        if (self::$configuration !== null) {
-            return self::$configuration;
-        }
+        if (self::$pdo === null) {
 
-        $values = [];
-        $envFile = __DIR__ . DIRECTORY_SEPARATOR . '.env';
-        if (is_file($envFile) && is_readable($envFile)) {
-            $parsed = parse_ini_file($envFile, false, INI_SCANNER_RAW);
-            if (is_array($parsed)) {
-                $values = $parsed;
+            $env = parse_ini_file(__DIR__ . '/.env');
+
+            if ($env === false) {
+                die("Erreur : fichier .env introuvable !");
             }
-        }
 
-        // Les variables du système ont priorité sur le fichier local.
-        foreach (['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASS', 'DB_CHARSET', 'GEMINI_API_KEY', 'GEMINI_MODEL'] as $key) {
-            $value = getenv($key);
-            if ($value !== false) {
-                $values[$key] = $value;
+            $host = $env['DB_HOST'] ?? 'localhost';
+            $dbname = $env['DB_NAME'] ?? '';
+            $username = $env['DB_USER'] ?? 'root';
+            $password = $env['DB_PASS'] ?? '';
+
+            try {
+                self::$pdo = new PDO(
+                    "mysql:host=$host;dbname=$dbname;charset=utf8",
+                    $username,
+                    $password,
+                    [
+                        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                        PDO::ATTR_EMULATE_PREPARES => false
+                    ]
+                );
+
+            } catch (PDOException $e) {
+                die("Erreur de connexion : " . $e->getMessage());
             }
-        }
-
-        self::$configuration = $values;
-        return $values;
-    }
-
-    public static function getConnexion(): PDO
-    {
-        if (self::$pdo instanceof PDO) {
-            return self::$pdo;
-        }
-
-        $env = self::configuration();
-        $host = trim((string)($env['DB_HOST'] ?? 'localhost'));
-        $dbname = trim((string)($env['DB_NAME'] ?? ''));
-        $username = (string)($env['DB_USER'] ?? 'root');
-        $password = (string)($env['DB_PASS'] ?? '');
-        $charset = trim((string)($env['DB_CHARSET'] ?? 'utf8mb4'));
-
-        if ($dbname === '') {
-            throw new RuntimeException(
-                'DB_NAME est manquant. Copiez .env.example vers .env et indiquez le nom réel de votre base.'
-            );
-        }
-        if (!preg_match('/^[a-zA-Z0-9_]+$/', $charset)) {
-            throw new RuntimeException('DB_CHARSET invalide.');
-        }
-
-        $dsn = "mysql:host={$host};dbname={$dbname};charset={$charset}";
-        try {
-            self::$pdo = new PDO($dsn, $username, $password, [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES => false,
-                PDO::ATTR_STRINGIFY_FETCHES => false,
-            ]);
-        } catch (PDOException $e) {
-            error_log('[CarthageSante][database] ' . $e->getMessage());
-            throw new RuntimeException(
-                'Connexion MySQL impossible. Vérifiez DB_HOST, DB_NAME, DB_USER, DB_PASS et le service MySQL.'
-            );
         }
 
         return self::$pdo;
     }
 
-    public static function env(string $cle): string
+    public static function env($cle)
     {
-        $values = self::configuration();
-        return (string)($values[$cle] ?? '');
+        $env = parse_ini_file(__DIR__ . '/.env');
+
+        return $env[$cle] ?? '';
     }
 }
+?>
