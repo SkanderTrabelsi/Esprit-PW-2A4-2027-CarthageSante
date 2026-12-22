@@ -23,6 +23,10 @@ $mact   = count($stat->filtrer($liste, 'medecin', 'actif'));
 $matt   = count($stat->filtrer($liste, 'medecin', 'en_attente'));
 $pact   = count($stat->filtrer($liste, 'pharmacie', 'actif'));
 $patt   = count($stat->filtrer($liste, 'pharmacie', 'en_attente'));
+$problemes = $stat->problemesFrequents();
+$typesUrgences = $stat->typesUrgences();
+$reclamationsCategories = $stat->reclamationsParCategorie();
+$courbesModules = $stat->courbesModules(30);
 
 ?>
 
@@ -394,12 +398,16 @@ $patt   = count($stat->filtrer($liste, 'pharmacie', 'en_attente'));
 
 
           </div>
-          <!--fin Container-->
+            
+
+                    <!--fin Container-->
         </div>
         <!--fin App Content-->
 
       </div>
     </main>
+
+
 
 
     <?php require_once './includes/footer.php'; ?>
