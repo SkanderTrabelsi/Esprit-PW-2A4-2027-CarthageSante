@@ -105,7 +105,7 @@ $e = fn($t) => htmlspecialchars((string) $t, ENT_QUOTES, 'UTF-8');
                             </div>
                         </div>
                         <div class="card-footer small text-muted">
-                            Manqué = demande restée « en attente » alors que sa date est passée.
+                            Absence = rendez-vous confirmé auquel le patient ne s'est pas présenté (signalé par le médecin avec le bouton « Patient absent »). Les demandes restées sans réponse du médecin ne comptent pas.
                             Un patient bloqué ne peut plus réserver jusqu'au déblocage.
                         </div>
                     </div>

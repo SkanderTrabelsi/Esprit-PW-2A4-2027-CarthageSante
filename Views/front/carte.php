@@ -95,6 +95,7 @@ $points = [
                 <!-- la carte : les points sont envoyes au javascript dans data-points -->
                 <div id="carte" role="region" aria-label="Carte des pharmacies, médecins et campagnes de don"
                     data-pharmacie="<?= (int) ($_GET['pharmacie'] ?? 0) ?>"
+                    data-medecin="<?= (int) ($_GET['medecin'] ?? 0) ?>"
                     data-points="<?= htmlspecialchars(json_encode($points, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>">
                 </div>
 
