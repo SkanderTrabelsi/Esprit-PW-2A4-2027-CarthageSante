@@ -13,6 +13,7 @@ $pcCartes = new pharmacieC();
             $horairesPrecises = preg_match('/\d{1,2}:\d{2}/', $horaires) === 1;
             $ouverte = $horairesPrecises && $pcCartes->estOuverte($horaires);
             $distance = $p['distance'] ?? null;
+            $surCarte = $p['latitude'] !== null && $p['longitude'] !== null && $p['latitude'] >= 30 && $p['latitude'] <= 38 && $p['longitude'] >= 7 && $p['longitude'] <= 12;
         ?>
             <div class="doctor-profile">
                 <div class="profile-header">
@@ -56,9 +57,14 @@ $pcCartes = new pharmacieC();
                 </div>
 
                 <div class="action-buttons">
-                    <a href="pharmacie.php?id=<?= (int) $p['id_pharmacie'] ?>" class="btn btn-primary w-100">
+                    <a href="pharmacie.php?id=<?= (int) $p['id_pharmacie'] ?>" class="btn btn-primary">
                         <i class="bi bi-capsule me-1" aria-hidden="true"></i>Voir le catalogue
                     </a>
+                    <?php if ($surCarte) { ?>
+                        <a href="carte.php?pharmacie=<?= (int) $p['id_pharmacie'] ?>" class="btn btn-primary">
+                            <i class="bi bi-map me-1" aria-hidden="true"></i>Voir sur la carte
+                        </a>
+                    <?php } ?>
                 </div>
             </div>
         <?php } ?>

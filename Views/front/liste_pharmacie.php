@@ -86,8 +86,8 @@ $toutes = $pc->listePharmacies()->fetchAll();
                 </div>
                 <!-- bouton visible seulement si on n'a pas la position du client -->
                 <div class="text-center mt-3">
-                    <button type="button" id="btn-proche" class="btn btn-outline-primary btn-sm d-none">
-                        <i class="bi bi-geo-alt-fill me-1" aria-hidden="true"></i>Trier par distance
+                    <button type="button" id="btn-proche" class="btn-site btn-site-outline d-none">
+                        <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>Trier par distance
                     </button>
                 </div>
 
@@ -109,6 +109,7 @@ $toutes = $pc->listePharmacies()->fetchAll();
                             $horaires = $p['horaires_ouverture'] ?? '';
                             $horairesPrecises = preg_match('/\d{1,2}:\d{2}/', $horaires) === 1;
                             $ouverte = $horairesPrecises && $pc->estOuverte($horaires);
+                            $surCarte = $p['latitude'] !== null && $p['longitude'] !== null && $p['latitude'] >= 30 && $p['latitude'] <= 38 && $p['longitude'] >= 7 && $p['longitude'] <= 12;
                         ?>
                             <div class="doctor-profile" data-aos="fade-up"
                                 data-type="<?= h($typeOuverture) ?>"
@@ -146,9 +147,14 @@ $toutes = $pc->listePharmacies()->fetchAll();
                                     <?php } ?>
                                 </div>
                                 <div class="action-buttons">
-                                    <a href="pharmacie.php?id=<?= (int) $p['id_pharmacie'] ?>" class="btn btn-primary w-100">
+                                    <a href="pharmacie.php?id=<?= (int) $p['id_pharmacie'] ?>" class="btn btn-primary">
                                         <i class="bi bi-capsule me-1"></i>Voir le catalogue
                                     </a>
+                                    <?php if ($surCarte) { ?>
+                                        <a href="carte.php?pharmacie=<?= (int) $p['id_pharmacie'] ?>" class="btn btn-primary">
+                                            <i class="bi bi-map me-1"></i>Voir sur la carte
+                                        </a>
+                                    <?php } ?>
                                 </div>
                             </div>
                         <?php } ?>
