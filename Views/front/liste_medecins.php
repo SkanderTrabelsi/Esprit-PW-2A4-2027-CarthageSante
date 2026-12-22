@@ -74,6 +74,8 @@ function lienRdv($idMedecin) {
                             $photo = !empty($m['photo_profil_url']) ? $m['photo_profil_url'] : 'assets/uploads/default-avatar.svg';
                             $enLigne = (int) $m['teleconsultation_active'] === 1;
                             $nomComplet = 'Dr. ' . $m['prenom'] . ' ' . $m['nom'];
+                            // meme test que la pharmacie : coordonnees presentes et en Tunisie
+                            $surCarte = $m['latitude'] !== null && $m['longitude'] !== null && $m['latitude'] >= 30 && $m['latitude'] <= 38 && $m['longitude'] >= 7 && $m['longitude'] <= 12;
                         ?>
                             <div class="doctor-profile" data-aos="fade-up">
                                 <div class="profile-header">
@@ -100,7 +102,12 @@ function lienRdv($idMedecin) {
                                 <div class="action-buttons">
                                     <button type="button" class="btn-secondary" data-bs-toggle="modal"
                                         data-bs-target="#modalMedecin<?= (int) $m['id_medecin'] ?>">Voir les détails</button>
-                                    <a href="<?= h(lienRdv($m['id_medecin'])) ?>" class="btn-primary text-center text-decoration-none">Prenez rendez-vous dès maintenant</a>
+                                    <?php if ($surCarte) { ?>
+                                       <!-- meme bouton que la page pharmacie : ouvre la carte sur ce medecin -->
+                                          <a href="carte.php?medecin=<?= (int) $m['id_medecin'] ?>" class="btn-primary text-center text-decoration-none">
+                                         <i class="bi bi-map me-1"></i>Voir sur la carte
+                                         </a>
+                                    <?php } ?>
                                 </div>
                             </div>
 

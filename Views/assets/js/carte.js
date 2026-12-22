@@ -5,6 +5,8 @@ if (zoneCarte && typeof L !== "undefined") {
     const donnees = JSON.parse(zoneCarte.dataset.points);
     //pharmacie a montrer en priorite (on arrive depuis le bouton "Voir sur la carte")
     const idCible = Number(zoneCarte.dataset.pharmacie) || 0;
+        //medecin a montrer en priorite (bouton "Voir sur la carte" de la page medecins)
+    const idMedecinCible = Number(zoneCarte.dataset.medecin) || 0;
     const message = document.getElementById("carte-message");
     const boutonLocaliser = document.getElementById("btn-localiser");
     const boutonTout = document.getElementById("btn-tout");
@@ -88,6 +90,7 @@ if (zoneCarte && typeof L !== "undefined") {
             return popupPharmacie(p);
         });
         marqueursPharmacies.push({ id: p.id, marqueur: marqueur, ouverte: p.ouverte, lat: p.lat, lng: p.lng });
+                
     });
 
     //affiche toutes les pharmacies, ou seulement les ouvertes si la case est cochee
@@ -129,12 +132,17 @@ if (zoneCarte && typeof L !== "undefined") {
     }
 
     const coucheMedecins = L.layerGroup().addTo(carte);
-    donnees.medecins.forEach(function (m) {
+        donnees.medecins.forEach(function (m) {
         const marqueur = L.marker([m.lat, m.lng], { icon: iconeMarqueur("m-medecin", "bi-heart-pulse") });
         marqueur.bindPopup(function () {
             return popupMedecin(m);
         });
         coucheMedecins.addLayer(marqueur);
+        //on arrive depuis "Voir sur la carte" : on zoome sur le medecin et on ouvre sa fenetre
+        if (idMedecinCible > 0 && m.id === idMedecinCible) {
+            carte.setView([m.lat, m.lng], 16);
+            marqueur.openPopup();
+        }
     });
 
     //=========== CAMPAGNES DE DON DE SANG ===========
@@ -221,7 +229,7 @@ if (zoneCarte && typeof L !== "undefined") {
             const dansTunisie = pos.lat >= 30 && pos.lat <= 38 && pos.lng >= 7 && pos.lng <= 12;
             if (dansTunisie) {
                 //si on est venu voir une pharmacie precise, on ne bouge pas la carte
-                if (idCible === 0) {
+                if (idCible === 0 && idMedecinCible === 0) {
                     carte.setView([pos.lat, pos.lng], 13);
                 }
                 message.textContent = "Votre position est affichée sur la carte.";

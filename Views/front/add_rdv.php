@@ -14,9 +14,9 @@ $ctrl = new rendez_vousC();
 $medecins = $ctrl->listeMedecins();   // pour le <select>
 $erreurs = [];
 
-// METIER 11 : un patient avec 3 rdv manques ne peut plus reserver
+// METIER 11 : un patient avec 3 absences ne peut plus reserver
 if ($ctrl->patientBloque((int) $_SESSION['id_utilisateur'])) {
-    $erreurs[] = "Réservation bloquée : vous avez " . rendez_vousC::SEUIL_BLOCAGE . " rendez-vous manqués. Contactez l'administration pour être débloqué.";
+    $erreurs[] = "Réservation bloquée : vous avez été absent à " . rendez_vousC::SEUIL_BLOCAGE . " rendez-vous confirmés. Contactez l'administration pour être débloqué.";
 }
 
 // 2) valeurs par defaut du formulaire (champs vides)
