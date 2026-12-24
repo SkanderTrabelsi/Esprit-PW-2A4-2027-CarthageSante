@@ -90,28 +90,29 @@ function lienRdvAccueil($idMedecin) {
   <main class="main">
 
     <!-- ===== RECHERCHE GLOBALE ===== -->
-    <section id="recherche-globale" class="find-a-doctor section">
-      <div class="container" data-aos="fade-up" data-aos-delay="100">
-        <div class="row justify-content-center">
-          <div class="col-lg-9 text-center">
-            <div class="search-section">
-              <h3 class="search-title">Que cherchez-vous ?</h3>
-              <p class="search-subtitle">Un médicament, un médecin, une pharmacie ou une campagne de don de sang</p>
+      <section id="recherche-globale" class="find-a-doctor section">
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+          <div class="row justify-content-center">
+            <div class="col-lg-9 text-center">
+              <div class="search-section">
+                <h3 class="search-title">Que cherchez-vous ?</h3>
+                <p class="search-subtitle">Un médicament, un médecin, une pharmacie ou une campagne de don de sang</p>
 
-              <?php require './includes/barre_recherche.php'; ?>
+                <?php require './includes/barre_recherche.php'; ?>
 
-              <!-- raccourcis vers chaque service -->
-              <div class="recherche-raccourcis">
-                <a href="recherche_medicament.php"><i class="bi bi-capsule" aria-hidden="true"></i>Médicaments</a>
-                <a href="liste_medecins.php"><i class="bi bi-heart-pulse" aria-hidden="true"></i>Médecins</a>
-                <a href="liste_pharmacie.php"><i class="bi bi-shop" aria-hidden="true"></i>Pharmacies</a>
-                <a href="campagnes_don.php"><i class="bi bi-droplet-half" aria-hidden="true"></i>Don de sang</a>
+                <!-- raccourcis vers chaque service -->
+                <div class="recherche-raccourcis">
+                  <a href="recherche_medicament.php"><i class="bi bi-capsule" aria-hidden="true"></i>Médicaments</a>
+                  <a href="liste_medecins.php"><i class="bi bi-heart-pulse" aria-hidden="true"></i>Médecins</a>
+                  <a href="liste_pharmacie.php"><i class="bi bi-shop" aria-hidden="true"></i>Pharmacies</a>
+                  <a href="don_sang.php"><i class="bi bi-droplet-half" aria-hidden="true"></i>Don de sang</a>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </section><!-- /Recherche globale -->
+      </section>
+    <!-- /Recherche globale -->
 
     <!-- ===== HERO : presentation du service rendez-vous ===== -->
     <section id="hero" class="hero section">
