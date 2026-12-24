@@ -24,6 +24,7 @@ $evenements = [
     'annule' => ['Annulé', 'danger'],
     'termine' => ['Terminé', 'secondary'],
     'manque' => ['Manqué (supprimé)', 'dark'],
+    'alerte_ordonnance' => ['Alerte ordonnance ignorée', 'danger'],
     'absent' => ['Patient absent', 'danger'],
     'deblocage' => ['Patient débloqué', 'info'],
     'modification' => ['Modification', 'primary'],

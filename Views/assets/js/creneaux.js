@@ -50,9 +50,9 @@
                 bouton.disabled = true;                 // pas cliquable
                 bouton.title = 'Indisponible';
             } else {
-                bouton.className = 'btn btn-sm btn-outline-primary';
+                bouton.className = 'btn btn-sm btn-carthage-outline';
                 if (choisi === jour.value + 'T' + c.heure) {
-                    bouton.className = 'btn btn-sm btn-primary';   // deja choisi
+                    bouton.className = 'btn btn-sm btn-carthage';   // deja choisi
                     cache.value = choisi;
                 }
                 bouton.addEventListener('click', function () {
@@ -60,9 +60,9 @@
                     cache.value = choisi;
                     // un seul bouton "actif" a la fois
                     zone.querySelectorAll('button:not(:disabled)').forEach(function (b) {
-                        b.className = 'btn btn-sm btn-outline-primary';
+                        b.className = 'btn btn-sm btn-carthage-outline';
                     });
-                    bouton.className = 'btn btn-sm btn-primary';
+                    bouton.className = 'btn btn-sm btn-carthage';
                 });
             }
             zone.appendChild(bouton);
