@@ -8,6 +8,7 @@ require_once '../../Controllers/back/dossierC.php';
 require_once '../../Models/maladie.php';
 require_once '../../Controllers/back/maladieC.php';
 require_once '../../Controllers/front/a2fC.php';
+require_once '../../Controllers/front/ticketC.php'; 
 
 // compte conecter kahaw ichouf page 
 if (empty($_SESSION['id_utilisateur'])) {
@@ -18,6 +19,10 @@ if (empty($_SESSION['id_utilisateur'])) {
 //importation donne du compte
 $utilisateurCtrl = new utilisateurC();
 $user = $utilisateurCtrl->affUtilisateur($_SESSION['id_utilisateur']);
+//demandes de contact du compte
+$ticketCtrl = new ticketC();
+$mesTickets = $ticketCtrl->listeTicketsUtilisateur($_SESSION['id_utilisateur']);
+$nbRepondus = array_sum(array_column($mesTickets, 'non_lu_client'));
 // Récupération du dossier médical
 $dossier = null;
 $dossierCtrl = null;
@@ -58,208 +63,216 @@ $roles = [
     'pharmacie' => ['Pharmacie', 'secondary']
 ];
 
-$erreurs = [];
+$erreurs = [];          // Erreurs des autres formulaires (on les garde)
+$erreursDossier = [];   // Erreurs du dossier médical
+$erreursMaladie = [];   // Erreurs des maladies
+
 $succes = '';
 $info = '';
+$ongletDossierActif = (
+    ($_SERVER['REQUEST_METHOD'] === 'POST' &&
+    in_array($_POST['form_type'] ?? '', [
+        'dossier',
+        'ajouter_maladie',
+        'modifier_maladie',
+        'supprimer_maladie'
+    ], true))
+    || ($_GET['tab'] ?? '') === 'dossier-medical'
+);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Mise à jour du dossier médical
 if (($_POST['form_type'] ?? '') === 'dossier') {
 
-    if (!$dossier) {
-        $erreurs[] = "Aucun dossier médical trouvé.";
+
+if (!$dossier) {
+    $erreursDossier['general'] = "Aucun dossier médical trouvé.";
+} else {
+
+    $antecedents = trim($_POST['antecedent_medicaux'] ?? '');
+    $allergies = trim($_POST['allergies'] ?? '');
+    $groupe = trim($_POST['groupe_sanguin'] ?? '');
+    $vaccins = trim($_POST['vaccins'] ?? '');
+    $poids = trim($_POST['poids'] ?? '');
+    $taille = trim($_POST['taille'] ?? '');
+    $tension = trim($_POST['tension_arterielle'] ?? '');
+    $glycelie = trim($_POST['glycelie'] ?? '');
+    $frequence = trim($_POST['frequence_cardiaque'] ?? '');
+
+    // Vérification du poids
+    if ($poids !== '' && (!is_numeric($poids) || (float)$poids <= 0)) {
+        $erreursDossier['poids'] = "Le poids doit être un nombre positif.";
+    }
+
+    // Vérification de la taille
+    if ($taille !== '' && (!is_numeric($taille) || (float)$taille <= 0)) {
+        $erreursDossier['taille'] = "La taille doit être un nombre positif.";
+    }
+
+    // Vérification de la glycémie
+    if ($glycelie !== '' && (!is_numeric($glycelie) || (float)$glycelie <= 0)) {
+        $erreursDossier['glycelie'] = "La glycémie doit être un nombre positif.";
+    }
+
+    // Vérification de la fréquence cardiaque
+    if ($frequence !== '' &&
+        (filter_var($frequence, FILTER_VALIDATE_INT) === false || (int)$frequence <= 0)) {
+        $erreursDossier['frequence_cardiaque'] = "La fréquence cardiaque doit être un entier positif.";
+    }
+
+    // Vérification de la tension artérielle
+    if ($tension !== '' && !preg_match('/^[0-9]{1,3}\s*\/\s*[0-9]{1,3}$/', $tension)) {
+        $erreursDossier['tension_arterielle'] = "La tension artérielle doit respecter le format 12/8.";
+    }
+
+    // Vérification du groupe sanguin
+    $groupesAutorises = [
+        '', 'A+', 'A-', 'B+', 'B-',
+        'AB+', 'AB-', 'O+', 'O-'
+    ];
+
+    if (!in_array($groupe, $groupesAutorises, true)) {
+        $erreursDossier['groupe_sanguin'] = "Groupe sanguin invalide.";
+    }
+
+    // Enregistrement si aucune erreur
+    if (empty($erreursDossier)) {
+
+        $d = new dossier(
+            (int) $_SESSION['id_utilisateur'],
+            $dossier['date_creation'],
+            $antecedents !== '' ? $antecedents : null,
+            $allergies !== '' ? $allergies : null,
+            $groupe !== '' ? $groupe : null,
+            $vaccins !== '' ? $vaccins : null,
+            $poids !== '' ? (float) $poids : null,
+            $taille !== '' ? (float) $taille : null,
+            $tension !== '' ? $tension : null,
+            $glycelie !== '' ? (float) $glycelie : null,
+            $frequence !== '' ? (int) $frequence : null
+        );
+
+        $dossierCtrl->updateDossier(
+            (int) $dossier['id_dossier'],
+            $d
+        );
+
+        $succes = "Votre dossier médical a été mis à jour.";
+
+        $dossier = $dossierCtrl->affDossier(
+            (int) $_SESSION['id_utilisateur']
+        );
+    }
+}
+}
+// Ajout d'une maladie
+if (($_POST['form_type'] ?? '') === 'ajouter_maladie') {
+
+    if ($_SESSION['role'] !== 'patient' || !$dossier) {
+
+        $erreursMaladie['general'] = "Aucun dossier médical trouvé.";
+
     } else {
 
-        $antecedents = trim($_POST['antecedent_medicaux'] ?? '');
-        $allergies = trim($_POST['allergies'] ?? '');
-        $groupe = trim($_POST['groupe_sanguin'] ?? '');
-        $vaccins = trim($_POST['vaccins'] ?? '');
-        $poids = trim($_POST['poids'] ?? '');
-        $taille = trim($_POST['taille'] ?? '');
-        $tension = trim($_POST['tension_arterielle'] ?? '');
-        $glycelie = trim($_POST['glycelie'] ?? '');
-        $frequence = trim($_POST['frequence_cardiaque'] ?? '');
+        $nom = trim($_POST['nom_maladie'] ?? '');
+        $description = trim($_POST['description'] ?? '');
+        $date = trim($_POST['date_diagnostic'] ?? '');
+        $statut = trim($_POST['statut'] ?? '');
 
-        // Vérification des valeurs numériques
-// Vérification du poids
-if ($poids !== '' && (!is_numeric($poids) || (float)$poids <= 0)) {
-    $erreurs[] = "Le poids doit être un nombre positif.";
-}
+        // Vérification du nom
+        if ($nom === '') {
+            $erreursMaladie['nom_maladie'] = "Le nom de la maladie est obligatoire.";
+        }
 
-// Vérification de la taille
-if ($taille !== '' && (!is_numeric($taille) || (float)$taille <= 0)) {
-    $erreurs[] = "La taille doit être un nombre positif.";
-}
+        // Conversion du statut
+        $statut = mb_strtolower($statut, 'UTF-8');
 
-// Vérification de la glycémie
-if ($glycelie !== '' && (!is_numeric($glycelie) || (float)$glycelie <= 0)) {
-    $erreurs[] = "La glycémie doit être un nombre positif.";
-}
+        // Vérification du statut
+        $statutsAutorises = ['en cours', 'guérie', 'chronique'];
 
-// Vérification de la fréquence cardiaque
-if ($frequence !== '' &&
-    (filter_var($frequence, FILTER_VALIDATE_INT) === false || (int)$frequence <= 0)) {
-    $erreurs[] = "La fréquence cardiaque doit être un entier positif.";
-}
-
-// Vérification de la tension artérielle
-if ($tension !== '' && !preg_match('/^[0-9]{1,3}\s*\/\s*[0-9]{1,3}$/', $tension)) {
-    $erreurs[] = "La tension artérielle doit respecter le format 12/8.";
-}
-
-// Vérification du groupe sanguin
-$groupesAutorises = [
-    '', 'A+', 'A-', 'B+', 'B-',
-    'AB+', 'AB-', 'O+', 'O-'
-];
-
-if (!in_array($groupe, $groupesAutorises, true)) {
-    $erreurs[] = "Groupe sanguin invalide.";
-}
+        if (!in_array($statut, $statutsAutorises, true)) {
+            $erreursMaladie['statut'] = "Statut invalide.";
+        }
 
         // Enregistrement si aucune erreur
-        if (empty($erreurs)) {
+        if (empty($erreursMaladie)) {
 
-            $d = new dossier(
-                (int) $_SESSION['id_utilisateur'],
-                $dossier['date_creation'],
-                $antecedents !== '' ? $antecedents : null,
-                $allergies !== '' ? $allergies : null,
-                $groupe !== '' ? $groupe : null,
-                $vaccins !== '' ? $vaccins : null,
-                $poids !== '' ? (float) $poids : null,
-                $taille !== '' ? (float) $taille : null,
-                $tension !== '' ? $tension : null,
-                $glycelie !== '' ? (float) $glycelie : null,
-                $frequence !== '' ? (int) $frequence : null
-            );
-
-            $dossierCtrl->updateDossier(
+            $m = new maladie(
                 (int) $dossier['id_dossier'],
-                $d
+                $nom,
+                $description !== '' ? $description : null,
+                $date !== '' ? $date : null,
+                $statut
             );
 
-            $succes = "Votre dossier médical a été mis à jour.";
+            $maladieCtrl = new maladieC();
+            $maladieCtrl->addMaladie($m);
 
-            $dossier = $dossierCtrl->affDossier(
-                (int) $_SESSION['id_utilisateur']
-            );
+            header("Location: profile.php");
+            exit;
         }
     }
 }
-    // Ajout d'une maladie
-    if (($_POST['form_type'] ?? '') === 'ajouter_maladie') {
 
-        if ($_SESSION['role'] !== 'patient' || !$dossier) {
+// Modification d'une maladie
+if (($_POST['form_type'] ?? '') === 'modifier_maladie') {
 
-            $erreurs[] = "Aucun dossier médical trouvé.";
+    if ($_SESSION['role'] !== 'patient' || !$dossier) {
 
-        } else {
+        $erreursMaladie['general'] = "Aucun dossier médical trouvé.";
 
-            $nom = trim($_POST['nom_maladie'] ?? '');
-            $description = trim($_POST['description'] ?? '');
-            $date = trim($_POST['date_diagnostic'] ?? '');
-            $statut = trim($_POST['statut'] ?? '');
+    } else {
 
+        $idMaladie = (int) ($_POST['id_maladie'] ?? 0);
 
+        $nom = trim($_POST['nom_maladie'] ?? '');
+        $description = trim($_POST['description'] ?? '');
+        $date = trim($_POST['date_diagnostic'] ?? '');
+        $statut = mb_strtolower(trim($_POST['statut'] ?? ''), 'UTF-8');
 
+        if ($idMaladie <= 0) {
+            $erreursMaladie['id_maladie'] = "Identifiant de maladie invalide.";
+        }
 
-            // Vérification du nom
-            if ($nom === '') {
-                $erreurs[] = "Le nom de la maladie est obligatoire.";
-            }
-            // Conversion du statut
-            $statut = mb_strtolower($statut, 'UTF-8');
+        if ($nom === '') {
+            $erreursMaladie['nom_maladie'] = "Le nom de la maladie est obligatoire.";
+        }
 
-            // Vérification du statut
-            $statutsAutorises = ['en cours', 'guérie', 'chronique'];
+        $statutsAutorises = ['en cours', 'guérie', 'chronique'];
 
-            if (!in_array($statut, $statutsAutorises, true)) {
-             $erreurs[] = "Statut invalide.";
-            }
-        
+        if (!in_array($statut, $statutsAutorises, true)) {
+            $erreursMaladie['statut'] = "Statut invalide.";
+        }
 
-            // Enregistrement si aucune erreur
-            if (empty($erreurs)) {
+        if (empty($erreursMaladie)) {
 
-                $m = new maladie(
-                    (int) $dossier['id_dossier'],
-                    $nom,
-                    $description !== '' ? $description : null,
-                    $date !== '' ? $date : null,
-                    $statut
-                );
+            $m = new maladie(
+                (int) $dossier['id_dossier'],
+                $nom,
+                $description !== '' ? $description : null,
+                $date !== '' ? $date : null,
+                $statut
+            );
 
-                $maladieCtrl = new maladieC();
-               $maladieCtrl->addMaladie($m);
+            $maladieCtrl = new maladieC();
 
-               header("Location: profile.php");
-               exit;
+            $maladieCtrl->updateMaladie(
+                $idMaladie,
+                (int) $dossier['id_dossier'],
+                $m
+            );
 
-                // Actualiser le tableau
-                $listeMaladies = $maladieCtrl->affMaladie(
-                    (int) $dossier['id_dossier']
-                );
-            }
+            header("Location: profile.php");
+            exit;
         }
     }
-        // Modification d'une maladie
-    if (($_POST['form_type'] ?? '') === 'modifier_maladie') {
+}
 
-        if ($_SESSION['role'] !== 'patient' || !$dossier) {
-
-            $erreurs[] = "Aucun dossier médical trouvé.";
-
-        } else {
-
-            $idMaladie = (int) ($_POST['id_maladie'] ?? 0);
-
-            $nom = trim($_POST['nom_maladie'] ?? '');
-            $description = trim($_POST['description'] ?? '');
-            $date = trim($_POST['date_diagnostic'] ?? '');
-            $statut = mb_strtolower(trim($_POST['statut'] ?? ''), 'UTF-8');
-
-            if ($idMaladie <= 0) {
-                $erreurs[] = "Identifiant de maladie invalide.";
-            }
-
-            if ($nom === '') {
-                $erreurs[] = "Le nom de la maladie est obligatoire.";
-            }
-
-            $statutsAutorises = ['en cours', 'guérie', 'chronique'];
-
-            if (!in_array($statut, $statutsAutorises, true)) {
-                $erreurs[] = "Statut invalide.";
-            }
-
-            if (empty($erreurs)) {
-
-                $m = new maladie(
-                    (int) $dossier['id_dossier'],
-                    $nom,
-                    $description !== '' ? $description : null,
-                    $date !== '' ? $date : null,
-                    $statut
-                );
-
-                $maladieCtrl = new maladieC();
-
-                $maladieCtrl->updateMaladie(
-                    $idMaladie,
-                    (int) $dossier['id_dossier'],
-                    $m
-                );
-
-                header("Location: profile.php");
-                exit;
-            }
-        }
-    }
-    // Supprimer une maladie
+// Supprimer une maladie
 if (($_POST['form_type'] ?? '') === 'supprimer_maladie') {
 
     if ($_SESSION['role'] !== 'patient' || !$dossier) {
-        $erreurs[] = "Aucun dossier médical trouvé.";
+        $erreursMaladie['general'] = "Aucun dossier médical trouvé.";
+
     } else {
 
         $idMaladie = (int) ($_POST['id_maladie'] ?? 0);
@@ -277,10 +290,11 @@ if (($_POST['form_type'] ?? '') === 'supprimer_maladie') {
             exit;
 
         } else {
-            $erreurs[] = "Identifiant de maladie invalide.";
+            $erreursMaladie['id_maladie'] = "Identifiant de maladie invalide.";
         }
     }
 }
+
     //idha ken mis a jour info perso
         if($_POST['form_type'] === 'perso'){
             $erreurs = $utilisateurCtrl->updateUtilisateur($_SESSION['id_utilisateur'], $_POST, $_FILES);
@@ -299,15 +313,15 @@ if (($_POST['form_type'] ?? '') === 'supprimer_maladie') {
                         $succes = "Informations professionnelles mises à jour.";
                     }
                 }
-            //ken compte pharmacie
-                if($_SESSION['role'] === 'pharmacie'){
-                    $erreurs = $pharmacieCtrl->updatePharmacie($pro['id_pharmacie'], $_POST);
-                    if (empty($erreurs)) {
-                        $pro = $pharmacieCtrl->affPharmacie($_SESSION['id_utilisateur']); // met les infos à jour
-                        $succes = "Informations professionnelles mises à jour.";
-                    }
-                }
+    //ken compte pharmacie
+        if($_SESSION['role'] === 'pharmacie'){
+            $erreurs = $pharmacieCtrl->updatePharmacie($pro['id_pharmacie'], $_POST);
+            if (empty($erreurs)) {
+                $pro = $pharmacieCtrl->affPharmacie($_SESSION['id_utilisateur']); // met les infos à jour
+                $succes = "Informations professionnelles mises à jour.";
+            }
         }
+    }
     //idha mise a jour mot de passe 
         elseif ($_POST['form_type'] === 'securite'){
             $erreurs = $utilisateurCtrl->updateMotDePasse($_SESSION['id_utilisateur'], $_POST);
@@ -328,6 +342,15 @@ if (($_POST['form_type'] ?? '') === 'supprimer_maladie') {
                 }
             }
         }
+    //idha regeneration des codes de secours
+        elseif ($_POST['form_type'] === 'codes_secours') {
+            if (!empty($user['a2f_actif'])) {
+                $_SESSION['codes_secours_affiches'] = (new a2fC())->genererCodesSecours($_SESSION['id_utilisateur']);
+                $succes = "Nouveaux codes générés. Les anciens ne fonctionnent plus.";
+            } else {
+                $erreurs[] = "Activez d'abord la double authentification.";
+            }
+        }
     //idha supresion compte
         elseif ($_POST['form_type'] === 'supprimer_compte') {
             (new utilisateurC())->removeUtilisateur($_SESSION['id_utilisateur']);
@@ -335,6 +358,11 @@ if (($_POST['form_type'] ?? '') === 'supprimer_maladie') {
             exit;
         }
 }
+//codes de secours a afficher (une seule fois)
+$codesSecours = $_SESSION['codes_secours_affiches'] ?? [];
+//nfaskhouhom mel session
+unset($_SESSION['codes_secours_affiches']);
+$nbCodesSecours = (new a2fC())->nombreCodesSecours($_SESSION['id_utilisateur']);
 ?>
 
 <!DOCTYPE html>
@@ -402,12 +430,18 @@ if (($_POST['form_type'] ?? '') === 'supprimer_maladie') {
                                     </small> 
                                 </div>
                                 <div class="profile-nav nav nav-pills flex-column" id="profile-nav" role="tablist">
-                                    <a href="#infos-perso" class="nav-link active" data-bs-toggle="pill" role="tab"
-                                        aria-selected="true">
-                                        <i class="bi bi-person" aria-hidden="true"></i> Informations personnelles
-                                    </a>
-                                    <?php if ($_SESSION['role'] === 'patient') { ?>
-    <a href="#dossier-medical" class="nav-link" data-bs-toggle="pill" role="tab">
+<a href="#infos-perso"
+   class="nav-link <?= !$ongletDossierActif ? 'active' : '' ?>"
+   data-bs-toggle="pill" role="tab"
+   aria-selected="<?= !$ongletDossierActif ? 'true' : 'false' ?>">
+    <i class="bi bi-person" aria-hidden="true"></i> Informations personnelles
+</a>
+
+<?php if ($_SESSION['role'] === 'patient') { ?>
+    <a href="#dossier-medical"
+       class="nav-link <?= $ongletDossierActif ? 'active' : '' ?>"
+       data-bs-toggle="pill" role="tab"
+       aria-selected="<?= $ongletDossierActif ? 'true' : 'false' ?>">
         <i class="bi bi-heart-pulse" aria-hidden="true"></i> Dossier médical
     </a>
 <?php } ?>
@@ -418,6 +452,12 @@ if (($_POST['form_type'] ?? '') === 'supprimer_maladie') {
                                             <i class="bi bi-briefcase" aria-hidden="true"></i> Informations professionnelles
                                         </a>
                                     <?php }?>
+                                    <a href="#demandes" class="nav-link" data-bs-toggle="pill" role="tab">
+                                        <i class="bi bi-chat-dots" aria-hidden="true"></i> Mes demandes
+                                        <?php if ($nbRepondus > 0): ?>
+                                            <span class="badge bg-danger rounded-pill ms-2" title="Demandes avec une réponse"><?= (int) $nbRepondus ?></span>
+                                        <?php endif; ?>
+                                    </a>
                                     <a href="#securite" class="nav-link" data-bs-toggle="pill" role="tab">
                                         <i class="bi bi-shield-lock" aria-hidden="true"></i> Sécurité
                                     </a>
@@ -454,7 +494,7 @@ if (($_POST['form_type'] ?? '') === 'supprimer_maladie') {
                               <?php } ?>
                         <div class="tab-content">
                             <!-- Informations personnelles -->
-                                <div class="tab-pane fade show active" id="infos-perso" role="tabpanel">
+                                <div class="tab-pane fade <?= !$ongletDossierActif ? 'show active' : '' ?>" id="infos-perso" role="tabpanel">
                                     <div class="contact-form-card">
                                         <h2>Informations personnelles</h2>
                                         <p>Ces informations sont visibles sur votre compte.</p>
@@ -613,7 +653,7 @@ if (($_POST['form_type'] ?? '') === 'supprimer_maladie') {
                                     </div>
                                 </div>
                                 <!-- Dossier médical -->
-<div class="tab-pane fade" id="dossier-medical" role="tabpanel">
+<div class="tab-pane fade <?= $ongletDossierActif ? 'show active' : '' ?>" id="dossier-medical" role="tabpanel">
 
     <div class="contact-form-card">
 
@@ -674,38 +714,77 @@ if (($_POST['form_type'] ?? '') === 'supprimer_maladie') {
                             value="<?= htmlspecialchars($dossier['vaccins'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                     </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label">Poids (kg)</label>
-                        <input type="text" step="0.01" min="0" class="form-control"
-                            name="poids" value="<?= htmlspecialchars($dossier['poids'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                    </div>
+<div class="col-md-6">
+    <label class="form-label">Poids (kg)</label>
+
+    <input type="text"
+        class="form-control <?= isset($erreursDossier['poids']) ? 'is-invalid' : '' ?>"
+        name="poids"
+        value="<?= htmlspecialchars($dossier['poids'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+
+    <?php if (isset($erreursDossier['poids'])): ?>
+        <div class="invalid-feedback" style="display:block; margin-top:0; margin-bottom:15px;">
+            <?= htmlspecialchars($erreursDossier['poids'], ENT_QUOTES, 'UTF-8') ?>
+        </div>
+    <?php endif; ?>
+</div>
 
                     <div class="col-md-6">
-                        <label class="form-label">Taille (cm)</label>
-                        <input type="text" step="0.01" min="0" class="form-control"
-                            name="taille" value="<?= htmlspecialchars($dossier['taille'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                    </div>
+    <label class="form-label">Taille (cm)</label>
+    <input type="text" step="0.01" min="0"
+        class="form-control <?= isset($erreursDossier['taille']) ? 'is-invalid' : '' ?>"
+        name="taille"
+        value="<?= htmlspecialchars($dossier['taille'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
-                    <div class="col-md-6">
-                        <label class="form-label">Tension artérielle</label>
-                        <input type="text" class="form-control" name="tension_arterielle"
-                            placeholder="Exemple : 12/8"
-                            value="<?= htmlspecialchars($dossier['tension_arterielle'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                    </div>
+    <?php if (isset($erreursDossier['taille'])): ?>
+        <div class="invalid-feedback" style="display:block; margin-top:0; margin-bottom:15px;">
+            <?= htmlspecialchars($erreursDossier['taille'], ENT_QUOTES, 'UTF-8') ?>
+        </div>
+    <?php endif; ?>
+</div>
 
-                    <div class="col-md-6">
-                        <label class="form-label">Glycémie</label>
-                        <input type="text" step="0.01" min="0" class="form-control"
-                            name="glycelie" value="<?= htmlspecialchars($dossier['glycelie'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                    </div>
+<div class="col-md-6">
+    <label class="form-label">Tension artérielle</label>
+    <input type="text"
+        class="form-control <?= isset($erreursDossier['tension_arterielle']) ? 'is-invalid' : '' ?>"
+        name="tension_arterielle"
+        placeholder="Exemple : 12/8"
+        value="<?= htmlspecialchars($dossier['tension_arterielle'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
-                    <div class="col-md-6">
-                        <label class="form-label">Fréquence cardiaque (bpm)</label>
-                        <input type="text" min="0" class="form-control"
-                            name="frequence_cardiaque"
-                            value="<?= htmlspecialchars($dossier['frequence_cardiaque'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                    </div>
+    <?php if (isset($erreursDossier['tension_arterielle'])): ?>
+        <div class="invalid-feedback" style="display:block; margin-top:0; margin-bottom:15px;">
+            <?= htmlspecialchars($erreursDossier['tension_arterielle'], ENT_QUOTES, 'UTF-8') ?>
+        </div>
+    <?php endif; ?>
+</div>
 
+<div class="col-md-6">
+    <label class="form-label">Glycémie</label>
+    <input type="text" step="0.01" min="0"
+        class="form-control <?= isset($erreursDossier['glycelie']) ? 'is-invalid' : '' ?>"
+        name="glycelie"
+        value="<?= htmlspecialchars($dossier['glycelie'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+
+    <?php if (isset($erreursDossier['glycelie'])): ?>
+        <div class="invalid-feedback" style="display:block; margin-top:0; margin-bottom:15px;">
+            <?= htmlspecialchars($erreursDossier['glycelie'], ENT_QUOTES, 'UTF-8') ?>
+        </div>
+    <?php endif; ?>
+</div>
+
+<div class="col-md-6">
+    <label class="form-label">Fréquence cardiaque (bpm)</label>
+    <input type="text" min="0"
+        class="form-control <?= isset($erreursDossier['frequence_cardiaque']) ? 'is-invalid' : '' ?>"
+        name="frequence_cardiaque"
+        value="<?= htmlspecialchars($dossier['frequence_cardiaque'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+
+    <?php if (isset($erreursDossier['frequence_cardiaque'])): ?>
+        <div class="invalid-feedback" style="display:block; margin-top:0; margin-bottom:15px;">
+            <?= htmlspecialchars($erreursDossier['frequence_cardiaque'], ENT_QUOTES, 'UTF-8') ?>
+        </div>
+    <?php endif; ?>
+</div>
                     <div class="col-12 mt-4">
                         <button type="submit" class="btn btn-submit px-5">
                             Enregistrer les modifications
@@ -1013,7 +1092,48 @@ if (($_POST['form_type'] ?? '') === 'supprimer_maladie') {
         </div>
     </div>
 </div>
+                            <!-- Mes demandes de contact -->
+                                <div class="tab-pane fade" id="demandes" role="tabpanel">
+                                    <div class="contact-form-card">
+                                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                            <h2 class="mb-0">Mes demandes</h2>
+                                            <a href="contact.php" class="btn btn-submit w-auto px-4">Nouvelle demande</a>
+                                        </div>
 
+                                        <?php if (empty($mesTickets)): ?>
+                                            <div class="alert alert-info mb-0">Vous n'avez envoyé aucune demande pour le moment.</div>
+                                        <?php else: ?>
+                                            <?php
+                                            $statutsTicket = [
+                                                'nouvelle' => ['Nouvelle', 'bg-secondary'],
+                                                'en_cours' => ['En cours', 'bg-warning text-dark'],
+                                                'resolue'  => ['Résolue', 'bg-success'],
+                                            ];
+                                            ?>
+                                            <div class="list-group">
+                                                <?php foreach ($mesTickets as $t): ?>
+                                                    <a href="suivi.php?token=<?= htmlspecialchars($t['token'], ENT_QUOTES, 'UTF-8') ?>"
+                                                        class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-3">
+                                                        <div class="text-start">
+                                                            <div class="<?= $t['non_lu_client'] ? 'fw-bold' : '' ?>">
+                                                                <?= htmlspecialchars($t['sujet'], ENT_QUOTES, 'UTF-8') ?>
+                                                            </div>
+                                                            <small class="text-secondary">
+                                                                Dernière activité le <?= date('d/m/Y à H:i', strtotime($t['date_activite'])) ?>
+                                                            </small>
+                                                        </div>
+                                                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                                            <?php if ($t['non_lu_client']): ?>
+                                                                <span class="badge bg-danger">Nouvelle réponse</span>
+                                                            <?php endif; ?>
+                                                            <span class="badge <?= $statutsTicket[$t['statut']][1] ?>"><?= $statutsTicket[$t['statut']][0] ?></span>
+                                                        </div>
+                                                    </a>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
                             <!-- Sécurité -->
                                 <div class="tab-pane fade" id="securite" role="tabpanel">
                                     <div class="contact-form-card">
@@ -1119,6 +1239,38 @@ if (($_POST['form_type'] ?? '') === 'supprimer_maladie') {
                                                 </button>
                                             </form>
                                         </div>
+                                        <?php if (!empty($user['a2f_actif'])): ?>
+                                            <!-- Codes de secours -->
+                                            <div class="contact-form-card mt-4">
+                                                <h2>Codes de secours</h2>
+                                                <?php if (!empty($codesSecours)): ?>
+                                                    <div class="alert alert-warning" role="alert">
+                                                        Notez ces codes dans un endroit sûr. Ils ne seront <strong>plus affichés</strong>
+                                                        et chacun ne peut être utilisé qu'une seule fois.
+                                                    </div>
+                                                    <div class="row g-2 mb-3">
+                                                        <?php foreach ($codesSecours as $c): ?>
+                                                            <div class="col-6 col-md-3">
+                                                                <code class="d-block text-center border rounded-2 py-2 fs-6 user-select-all"><?= htmlspecialchars($c, ENT_QUOTES, 'UTF-8') ?></code>
+                                                            </div>
+                                                        <?php endforeach; ?>
+                                                    </div>
+                                                <?php else: ?>
+                                                    <p>Utilisez un code de secours si vous n'avez plus accès à votre application ou à votre email.</p>
+                                                    <p>
+                                                        Il vous reste <strong><?= (int) $nbCodesSecours ?></strong> code(s) de secours.
+                                                        <?php if ($nbCodesSecours <= 2): ?>
+                                                            <span class="text-danger">Pensez à en générer de nouveaux.</span>
+                                                        <?php endif; ?>
+                                                    </p>
+                                                <?php endif; ?>
+                                                <form action="" method="post">
+                                                    <input type="hidden" name="form_type" value="codes_secours">
+                                                    <small class="text-secondary d-block mb-3">Générer de nouveaux codes remplace les anciens.</small>
+                                                    <button type="submit" class="btn btn-submit w-auto px-5">Générer de nouveaux codes</button>
+                                                </form>
+                                            </div>
+                                        <?php endif; ?>
                                 </div>
                             <!-- Zone de danger -->
                                 <div class="tab-pane fade" id="zone-danger" role="tabpanel">
@@ -1190,7 +1342,7 @@ if (($_POST['form_type'] ?? '') === 'supprimer_maladie') {
         }
     });
     </script>
-    <?php if (in_array($_POST['form_type'] ?? '', ['2fa', 'securite'], true)){ ?>
+    <?php if (in_array($_POST['form_type'] ?? '', ['2fa', 'securite', 'codes_secours'], true)){ ?>
     <script>
     document.addEventListener("DOMContentLoaded", function () {
         const lien = document.querySelector('a[href="#securite"]');

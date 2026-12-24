@@ -30,7 +30,7 @@ class pythonC{
 
     // dossier des scripts : <racine du projet>/python_rdv/
     private function dossier(): string{
-        return realpath(__DIR__ . '/../../python_rdv') . DIRECTORY_SEPARATOR;
+        return realpath(__DIR__ . '/../../python_sang') . DIRECTORY_SEPARATOR;
     }
 
     public function erreur(): string{
@@ -113,6 +113,7 @@ class pythonC{
     public function suggererUrgence(string $symptomes): ?array{
         return $this->executer('triage_urgence.py', [], $symptomes);
     }
+
 
     // ---------- Assistant IA sur le sang ----------
     public function assistantSang(string $question): string {

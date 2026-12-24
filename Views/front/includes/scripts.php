@@ -10,3 +10,8 @@
 
 <!-- Main JS File -->
 <script src="../assets/js/main.js"></script>
+<script src="../assets/js/position.js"></script>
+<script src="../assets/js/form-validation.js"></script>
+
+<!-- dark mode -->
+<script src="../assets/js/dark-mode.js"></script>

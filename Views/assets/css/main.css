@@ -6540,3 +6540,10 @@ zednehom a7na
     max-width: 100%;
   }
 }
+/* cartes de la page publique (pas cliquables) */
+.card-statique {
+  cursor: default;
+}
+.card-statique:hover {
+  transform: none;
+}

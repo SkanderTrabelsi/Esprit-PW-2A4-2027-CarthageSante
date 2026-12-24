@@ -49,6 +49,7 @@ $messages = [
     'modifie' => 'Rendez-vous modifié.',
     'annule' => 'Rendez-vous annulé.',
     'impossible' => 'Action impossible sur ce rendez-vous.',
+    'reporte' => 'Rendez-vous reporté : le médecin doit le confirmer à nouveau.',
     'trop_tard' => 'Annulation impossible : il faut annuler au moins 24 h avant le rendez-vous.',
 ];
 $msg = $messages[$_GET['msg'] ?? ''] ?? '';
@@ -154,6 +155,10 @@ $urgences = [
                                                 <?php if ($r['statut'] === 'en_attente' && !$expire) { ?> 
                                                     <a href="update_rdv.php?id=<?= $r['id_rendez_vous'] ?>" class="btn btn-sm btn-carthage-outline">Modifier</a>
                                                 <?php } ?>
+                                                 <!-- Reporter : rdv confirme, a plus de 24 h, jamais reporte (METIER 6) -->
+                                                <?php if ($ctrl->peutReporter($r)) { ?>
+                                                    <a href="report_rdv.php?id=<?= (int) $r['id_rendez_vous'] ?>" class="btn btn-sm btn-carthage-outline">Reporter</a>
+                                                <?php } ?>
 
                                                 <!-- Annuler : seulement si au moins 24 h avant (METIER 5) -->
                                                 <?php if ($ctrl->peutAnnuler($r)) { ?>
@@ -177,9 +182,9 @@ $urgences = [
                                                 <?php } ?>
                                                 <!-- Messagerie : seulement si le rdv est confirmé ou terminé -->
                                                 <?php if (in_array($r['statut'], ['confirme', 'termine'], true)) { ?>
-                                                    <a href="messagerie.php?id_medecin=<?= (int)$r['id_medecin'] ?>"
-                                                    class="btn btn-sm btn-outline-primary">
-                                                        Messagerie
+                                                   <a href="messagerie.php?id_medecin=<?= (int)$r['id_medecin'] ?>"
+                                                   class="btn btn-sm btn-carthage-outline text-nowrap">
+                                                    <i class="bi bi-chat-dots"></i> Messagerie
                                                     </a>
                                                 <?php } ?>
                                                 <!-- Consultation en ligne : lien du medecin, visible si le rdv est confirme -->

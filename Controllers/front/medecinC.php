@@ -18,7 +18,7 @@ class medecinC{
         $db = config::getConnexion();
         try{
             $sql = "SELECT m.id_medecin, m.specialite, m.adresse_cabinet, m.ville, m.horaires_travail,
-                           m.teleconsultation_active, u.nom, u.prenom, u.telephone, u.photo_profil_url
+                           m.teleconsultation_active, m.latitude, m.longitude, u.nom, u.prenom, u.telephone, u.photo_profil_url
                     FROM medecins m
                     JOIN utilisateurs u ON m.id_utilisateur = u.id_utilisateur
                     WHERE u.statut = 'actif'";

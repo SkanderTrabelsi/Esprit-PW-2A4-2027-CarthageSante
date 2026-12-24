@@ -3,6 +3,7 @@ $pageTitle = "Mon espace";
 $currentPage = "espace_medecin.php";
 require_once '../../Controllers/front/includes/session.php';
 require_once '../../Controllers/front/utilisateurC.php';
+require_once '../../Controllers/front/medecins/MedecinController.php';
 
 // compte conecter kahaw ichouf page 
 if (empty($_SESSION['id_utilisateur']) || $_SESSION['role'] !== 'medecin') {
@@ -13,13 +14,41 @@ if (empty($_SESSION['id_utilisateur']) || $_SESSION['role'] !== 'medecin') {
 //importation donne du compte
 $utilisateurCtrl = new utilisateurC();
 $user = $utilisateurCtrl->affUtilisateur($_SESSION['id_utilisateur']);
+$medecinModule = new MedecinController();
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+$messageUrgence = '';
+$erreurUrgence = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['maj_urgence'])) {
+    if (!hash_equals($_SESSION['csrf_token'], (string) ($_POST['csrf'] ?? ''))) {
+        $erreurUrgence = 'Session expirée. Rechargez la page.';
+    } else {
+        try {
+            $medecinModule->changerStatutUrgence(
+                (int) ($_POST['id_alerte'] ?? 0),
+                (int) $_SESSION['id_utilisateur'],
+                (string) ($_POST['statut'] ?? '')
+            );
+            $messageUrgence = 'Statut de l’urgence mis à jour.';
+        } catch (Throwable $e) {
+            $erreurUrgence = $e->getMessage();
+        }
+    }
+}
+try {
+    $urgencesAffectees = $medecinModule->mesUrgencesAffectees((int) $_SESSION['id_utilisateur']);
+} catch (Throwable $e) {
+    $urgencesAffectees = [];
+    $erreurUrgence = 'Impossible de charger les urgences. Vérifiez la migration SQL.';
+}
 
 //importation doonne pro
     //LEHNE IMPORTIE EL HAJET ELI HACHTEK BIHOM
 
 $erreurs = [];
 $succes = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['maj_urgence'])) {
     exit;
     //RIMESS LEHNE HOT CHNAWA ISIR KIF TAMEL TENZEL ALA BUTTON MTA FORMULAIRE
 }
@@ -112,6 +141,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
                     <!-- fin Contenu -->
                 </div>
+            </div>
+        </section>
+
+        <section id="urgences-affectees" class="section">
+            <div class="container">
+                <div class="section-title">
+                    <h2>Urgences qui me sont affectées</h2>
+                    <p>Consultez les alertes transmises par l’administration et mettez à jour leur traitement.</p>
+                </div>
+                <?php if ($erreurUrgence !== ''): ?><div class="alert alert-warning"><?= htmlspecialchars($erreurUrgence, ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?>
+                <?php if ($messageUrgence !== ''): ?><div class="alert alert-success"><?= htmlspecialchars($messageUrgence, ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?>
+                <?php if (empty($urgencesAffectees)): ?><div class="alert alert-light">Aucune urgence ne vous a encore été affectée.</div><?php endif; ?>
+                <?php foreach ($urgencesAffectees as $urgence): ?>
+                    <div class="card border-0 shadow-sm mb-3"><div class="card-body">
+                        <div class="d-flex justify-content-between flex-wrap gap-2">
+                            <h5>#<?= (int) $urgence['id_alerte'] ?> — <?= htmlspecialchars($urgence['titre'], ENT_QUOTES, 'UTF-8') ?></h5>
+                            <span class="badge bg-warning text-dark"><?= htmlspecialchars($urgence['statut_alerte'], ENT_QUOTES, 'UTF-8') ?></span>
+                        </div>
+                        <p class="mb-1"><strong>Patient :</strong> <?= htmlspecialchars($urgence['patient_prenom'] . ' ' . $urgence['patient_nom'], ENT_QUOTES, 'UTF-8') ?></p>
+                        <p class="mb-1"><strong>Type :</strong> <?= htmlspecialchars($urgence['type_urgence'], ENT_QUOTES, 'UTF-8') ?> · <strong>Priorité :</strong> <?= htmlspecialchars($urgence['niveau_priorite'], ENT_QUOTES, 'UTF-8') ?></p>
+                        <p class="mb-1"><strong>Localisation :</strong> <?= htmlspecialchars($urgence['localisation'], ENT_QUOTES, 'UTF-8') ?></p>
+                        <p><?= nl2br(htmlspecialchars($urgence['description'], ENT_QUOTES, 'UTF-8')) ?></p>
+                        <?php if (!in_array($urgence['statut_alerte'], ['traitee', 'annulee'], true)): ?>
+                            <form method="post" class="d-flex gap-2 flex-wrap">
+                                <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+                                <input type="hidden" name="id_alerte" value="<?= (int) $urgence['id_alerte'] ?>">
+                                <input type="hidden" name="maj_urgence" value="1">
+                                <select name="statut" class="form-select" style="max-width:220px">
+                                    <option value="en_cours">Prendre en charge</option>
+                                    <option value="traitee">Marquer comme traitée</option>
+                                </select>
+                                <button class="btn btn-primary" type="submit">Mettre à jour</button>
+                            </form>
+                        <?php else: ?>
+                            <p class="text-success mb-0">Cette urgence est clôturée.</p>
+                        <?php endif; ?>
+                    </div></div>
+                <?php endforeach; ?>
             </div>
         </section>
     </main>

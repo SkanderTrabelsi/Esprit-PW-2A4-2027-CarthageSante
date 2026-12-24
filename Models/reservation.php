@@ -8,14 +8,12 @@ class reservation{
     private string $prix_unitaire;
     private string $statut;
 
-    public function __construct(int $id_utilisateur,int $id_pharmacie, int $id_medicament, int $quantite,string $prix_unitaire,
-                                string $statut){
+    public function __construct(int $id_utilisateur,int $id_pharmacie, int $id_medicament, int $quantite,string $prix_unitaire){
         $this->id_utilisateur = $id_utilisateur;
         $this->id_pharmacie = $id_pharmacie;
         $this->id_medicament = $id_medicament;
         $this->quantite = $quantite;
         $this->prix_unitaire = $prix_unitaire;
-        $this->statut = $statut;
         
     }
 

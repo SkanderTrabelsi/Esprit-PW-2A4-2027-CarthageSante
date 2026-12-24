@@ -69,6 +69,12 @@ $header = __DIR__ . '/includes/header.php';
 if (file_exists($header)) {
     include $header;
 }
+if (file_exists(__DIR__ . '/includes/head.php')) {
+    include __DIR__ . '/includes/head.php';
+}
+if (file_exists(__DIR__ . '/includes/navbar.php')) {
+    include __DIR__ . '/includes/navbar.php';
+}
 ?>
 <div class="container py-5">
     <a href="forum.php" class="btn btn-sm btn-outline-secondary mb-4">&larr; Retour au forum</a>
@@ -190,4 +196,11 @@ if (file_exists($header)) {
 $footer = __DIR__ . '/includes/footer.php';
 if (file_exists($footer)) {
     include $footer;
+}
+
+if (file_exists(__DIR__ . '/includes/footer.php')) {
+    include __DIR__ . '/includes/footer.php';
+}
+if (file_exists(__DIR__ . '/includes/scripts.php')) {
+    include __DIR__ . '/includes/scripts.php';
 }

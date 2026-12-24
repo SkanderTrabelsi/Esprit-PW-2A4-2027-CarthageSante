@@ -8,7 +8,7 @@
  *   - il clique sur 👍 alors qu'il avait déjà 👍     → like retiré
  *   - il clique sur 👎 alors qu'il avait 👍           → passe de like à dislike
  */
-require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../db.php';
 
 class ReactionController
 {

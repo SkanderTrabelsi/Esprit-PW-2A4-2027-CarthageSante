@@ -1,0 +1,57 @@
+/*
+ * Correctif de mise en page du panneau administrateur Carthage Santé.
+ * La colonne du menu latéral reste fixe et le contenu occupe la colonne restante.
+ */
+@media (min-width: 992px) {
+    body.layout-fixed.sidebar-expand-lg .app-wrapper {
+        grid-template-columns: var(--lte-sidebar-width, 250px) minmax(0, 1fr);
+    }
+
+    body.layout-fixed.sidebar-expand-lg .app-sidebar {
+        grid-area: lte-app-sidebar;
+        width: var(--lte-sidebar-width, 250px);
+        min-width: var(--lte-sidebar-width, 250px);
+        max-width: var(--lte-sidebar-width, 250px);
+    }
+
+    body.layout-fixed.sidebar-expand-lg .app-header {
+        grid-area: lte-app-header;
+        min-width: 0;
+        width: 100%;
+    }
+
+    body.layout-fixed.sidebar-expand-lg .app-main {
+        grid-area: lte-app-main;
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+    }
+
+    body.layout-fixed.sidebar-expand-lg .app-main > .app-content,
+    body.layout-fixed.sidebar-expand-lg .app-main .container-fluid {
+        min-width: 0;
+        max-width: 100%;
+    }
+}
+
+/* Les statistiques supplémentaires restent dans la zone de contenu du dashboard. */
+.dashboard-extra-stats {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    clear: both;
+}
+
+.dashboard-extra-stats > .row {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.dashboard-extra-stats .card,
+.dashboard-extra-stats .table-responsive {
+    width: 100%;
+    max-width: 100%;
+}

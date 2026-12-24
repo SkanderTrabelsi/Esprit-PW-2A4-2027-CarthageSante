@@ -6,13 +6,8 @@ require_once '../../Controllers/front/medecinC.php';
 
 $ctrl = new medecinC();
 
-// 1) criteres de recherche (formulaire GET : nom + specialite)
-$nom = trim($_GET['nom'] ?? '');
-$specialite = trim($_GET['specialite'] ?? '');
-
-// 2) READ : medecins actifs (filtres appliques cote SQL) + specialites pour la liste deroulante
-$medecins = $ctrl->rechercherMedecins($nom, $specialite);
-$specialites = $ctrl->listeSpecialites();
+// READ : tous les medecins actifs
+$medecins = $ctrl->rechercherMedecins();
 
 // 3) fonctions d'affichage
 function h($t) {
@@ -44,7 +39,7 @@ function lienRdv($idMedecin) {
                     <div class="row d-flex justify-content-center text-center">
                         <div class="col-lg-8">
                             <h1 class="heading-title">Nos médecins</h1>
-                        </div>
+                        </div> 
                     </div>
                 </div>
             </div>
@@ -62,31 +57,8 @@ function lienRdv($idMedecin) {
         <section id="find-a-doctor" class="find-a-doctor section">
             <div class="container">
 
-                <!-- Barre de recherche -->
-                <div class="search-section">
-                    <form class="search-form" method="get" action="liste_medecins.php">
-                        <div class="search-input-group">
-                            <div class="input-wrapper">
-                                <i class="bi bi-person"></i>
-                                <input type="text" name="nom" class="form-control" placeholder="Saisissez le nom du médecin"
-                                    value="<?= h($nom) ?>" autocomplete="off">
-                            </div>
-                            <div class="select-wrapper">
-                                <i class="bi bi-heart-pulse"></i>
-                                <select name="specialite" class="form-select">
-                                    <option value="">Toutes les spécialités</option>
-                                    <?php foreach ($specialites as $sp) { ?>
-                                        <option value="<?= h($sp) ?>" <?= $sp === $specialite ? 'selected' : '' ?>><?= h($sp) ?></option>
-                                    <?php } ?>
-                                </select>
-                            </div>
-                            <button type="submit" class="search-btn">
-                                <i class="bi bi-search"></i> Trouver des médecins
-                            </button>
-                        </div>
-                    </form>
-                </div>
-
+               
+                
                 <!-- Legende de la pastille de statut -->
                 <div class="d-flex justify-content-center gap-4 mt-4 small text-muted">
                     <span><span class="d-inline-block rounded-circle me-1" style="width:10px;height:10px;background:#10b981"></span>Téléconsultation disponible</span>
@@ -102,6 +74,8 @@ function lienRdv($idMedecin) {
                             $photo = !empty($m['photo_profil_url']) ? $m['photo_profil_url'] : 'assets/uploads/default-avatar.svg';
                             $enLigne = (int) $m['teleconsultation_active'] === 1;
                             $nomComplet = 'Dr. ' . $m['prenom'] . ' ' . $m['nom'];
+                            // meme test que la pharmacie : coordonnees presentes et en Tunisie
+                            $surCarte = $m['latitude'] !== null && $m['longitude'] !== null && $m['latitude'] >= 30 && $m['latitude'] <= 38 && $m['longitude'] >= 7 && $m['longitude'] <= 12;
                         ?>
                             <div class="doctor-profile" data-aos="fade-up">
                                 <div class="profile-header">
@@ -128,7 +102,12 @@ function lienRdv($idMedecin) {
                                 <div class="action-buttons">
                                     <button type="button" class="btn-secondary" data-bs-toggle="modal"
                                         data-bs-target="#modalMedecin<?= (int) $m['id_medecin'] ?>">Voir les détails</button>
-                                    <a href="<?= h(lienRdv($m['id_medecin'])) ?>" class="btn-primary text-center text-decoration-none">Prenez rendez-vous dès maintenant</a>
+                                    <?php if ($surCarte) { ?>
+                                       <!-- meme bouton que la page pharmacie : ouvre la carte sur ce medecin -->
+                                          <a href="carte.php?medecin=<?= (int) $m['id_medecin'] ?>" class="btn-primary text-center text-decoration-none">
+                                         <i class="bi bi-map me-1"></i>Voir sur la carte
+                                         </a>
+                                    <?php } ?>
                                 </div>
                             </div>
 

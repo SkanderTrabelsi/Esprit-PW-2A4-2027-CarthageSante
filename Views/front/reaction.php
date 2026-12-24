@@ -1,3 +1,5 @@
+>
+
 <?php
 /**
  * Views/front/reaction.php
@@ -42,5 +44,34 @@ if (($_POST['retour'] ?? '') === 'post') {
     header('Location: post.php?id=' . (int) ($_POST['id_post'] ?? 0) . $ancre);
 } else {
     header('Location: forum.php' . $ancre);
+}
+
+
+if (file_exists(__DIR__ . '/includes/head.php')) {
+    include __DIR__ . '/includes/head.php';
+}
+if (file_exists(__DIR__ . '/includes/navbar.php')) {
+    include __DIR__ . '/includes/navbar.php';
+}
+
+if (file_exists(__DIR__ . '/includes/head.php')) {
+    include __DIR__ . '/includes/head.php';
+}
+if (file_exists(__DIR__ . '/includes/navbar.php')) {
+    include __DIR__ . '/includes/navbar.php';
+}
+
+if (file_exists(__DIR__ . '/includes/footer.php')) {
+    include __DIR__ . '/includes/footer.php';
+}
+if (file_exists(__DIR__ . '/includes/scripts.php')) {
+    include __DIR__ . '/includes/scripts.php';
+}
+
+if (file_exists(__DIR__ . '/includes/footer.php')) {
+    include __DIR__ . '/includes/footer.php';
+}
+if (file_exists(__DIR__ . '/includes/scripts.php')) {
+    include __DIR__ . '/includes/scripts.php';
 }
 exit;

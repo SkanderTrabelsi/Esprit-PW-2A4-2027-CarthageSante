@@ -203,5 +203,23 @@ class medicamentC{
             die("Error: " . $e->getMessage());
         }
     }
+
+    public function medicamentsParNom($nom){
+        $db = config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT m.id_medicament, m.nom, m.id_categorie, c.nom AS categorie
+                FROM medicaments m
+                INNER JOIN categories_medicament c ON m.id_categorie = c.id_categorie
+                WHERE m.nom LIKE :n
+                ORDER BY m.nom"
+            );
+            $req->execute([
+                ":n" => '%' . $nom . '%'
+            ]);
+            return $req->fetchAll();
+        }catch(Exception $e){
+            die("Erreur: ".$e->getMessage());
+        } 
+    }
 }
 ?>

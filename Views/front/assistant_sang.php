@@ -1,36 +1,55 @@
 <?php
-require __DIR__ . '/../../Controllers/front/pythonC.php';
-$q = trim($_POST['question'] ?? '');
-$r = ($q !== '' && mb_strlen($q) <= 500) ? (new pythonC())->assistantSang($q) : '';
+$pageTitle = "Assistant Don de sang";
+$currentPage = "assistant_sang";
+
+require_once '../../Controllers/front/includes/session.php';
+require_once '../../Controllers/front/pythonC.php';
+
+$question = trim((string) ($_POST['question'] ?? ''));
+$reponse = '';
+if ($question !== '' && strlen($question) <= 2000) {
+    $reponse = (new pythonC())->assistantSang($question);
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Assistant Don de Sang</title>
-  <style>
-    body{font-family:Arial,sans-serif;background:#f4f6f9;margin:0;padding:30px}
-    main{max-width:650px;margin:auto;background:#fff;padding:25px;border-radius:12px}
-    h1{color:#8b1e3f}
-    form{display:flex;gap:8px}
-    input{flex:1;padding:10px;border:1px solid #ccc;border-radius:6px}
-    button{background:#8b1e3f;color:#fff;border:0;padding:10px 18px;border-radius:6px}
-    .reponse{background:#f8eef1;padding:12px;border-radius:8px}
-  </style>
-</head>
-<body>
-<main>
-  <h1>Assistant Don de Sang</h1>
-  <form method="post">
-    <input name="question" maxlength="500" required placeholder="Ex : Qui peut recevoir du O+ ?">
-    <button>Envoyer</button>
-  </form>
-  <?php if ($r): ?>
-    <p><b>Vous :</b> <?= htmlspecialchars($q) ?></p>
-    <p class="reponse"><?= nl2br(htmlspecialchars($r)) ?></p>
-  <?php endif; ?>
-  <p><small>Informations générales, ne remplace pas un avis médical.</small></p>
-</main>
+
+<?php require_once './includes/head.php'; ?>
+
+<body class="index-page">
+    <?php require_once './includes/spinner.php'; ?>
+    <?php require_once './includes/navbar.php'; ?>
+
+    <main class="main">
+        <div class="page-title">
+            <div class="heading">
+                <div class="container text-center">
+                    <h1 class="heading-title">Assistant Don de sang</h1>
+                    <p class="mb-0">Posez vos questions sur le sang et le don de sang.</p>
+                </div>
+            </div>
+        </div>
+
+        <section class="section">
+            <div class="container" style="max-width: 750px;">
+                <form method="post" class="d-flex gap-2 mb-4">
+                    <input type="text" name="question" class="form-control" maxlength="500" required
+                           aria-label="Votre question" placeholder="Ex : Qui peut recevoir du O+ ?">
+                    <button type="submit" class="btn btn-danger">Envoyer</button>
+                </form>
+
+                <?php if ($reponse !== ''): ?>
+                    <p><strong>Vous :</strong> <?= htmlspecialchars($question) ?></p>
+                    <div class="alert" style="background:#d6d4d4; color:#4d0505;"><?= nl2br(htmlspecialchars($reponse)) ?></div>
+                <?php endif; ?>
+
+                <p><small>Informations générales, ne remplace pas un avis médical.</small></p>
+            </div>
+        </section>
+    </main>
+
+    <?php require_once './includes/footer.php'; ?>
+    <?php require_once './includes/scripts.php'; ?>
 </body>
+
 </html>

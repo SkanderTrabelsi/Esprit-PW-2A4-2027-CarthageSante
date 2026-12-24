@@ -14,6 +14,11 @@ $ctrl = new rendez_vousC();
 $medecins = $ctrl->listeMedecins();   // pour le <select>
 $erreurs = [];
 
+// METIER 11 : un patient avec 3 absences ne peut plus reserver
+if ($ctrl->patientBloque((int) $_SESSION['id_utilisateur'])) {
+    $erreurs[] = "Réservation bloquée : vous avez été absent à " . rendez_vousC::SEUIL_BLOCAGE . " rendez-vous confirmés. Contactez l'administration pour être débloqué.";
+}
+
 // 2) valeurs par defaut du formulaire (champs vides)
 $valeurs = [
     'id_medecin' => 0,
@@ -32,7 +37,7 @@ if (isset($_GET['id_medecin'])) {
 // 3) quand le formulaire est envoye
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $valeurs = array_merge($valeurs, $_POST);        // on garde ce que le patient a saisi
-    $erreurs = $ctrl->controleSaisie($_POST);        // controle de saisie
+    $erreurs = array_merge($erreurs, $ctrl->controleSaisie($_POST));   // controle de saisie (+ blocage)
 
     if (empty($erreurs)) {
         $rdv = $ctrl->postVersRdv((int) $_SESSION['id_utilisateur'], $_POST);   // objet rendez_vous
@@ -96,6 +101,7 @@ $texteBouton = "Réserver";
     <script src="../assets/js/rdv.js"></script>
     <script src="../assets/js/creneaux.js"></script>
     <script src="../assets/js/recherche_medecin.js"></script>
+    
 
 </body>
 
