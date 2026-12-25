@@ -3,12 +3,12 @@ $pageTitle = "Assistant Don de sang";
 $currentPage = "assistant_sang";
 
 require_once '../../Controllers/front/includes/session.php';
-require_once '../../Controllers/front/pythonC.php';
+require_once '../../Controllers/front/sangC.php';
 
 $question = trim((string) ($_POST['question'] ?? ''));
 $reponse = '';
 if ($question !== '' && strlen($question) <= 2000) {
-    $reponse = (new pythonC())->assistantSang($question);
+    $reponse = (new sangC())->assistantSang($question);
 }
 ?>
 <!DOCTYPE html>
