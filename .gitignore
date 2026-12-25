@@ -25,3 +25,4 @@ Views/assets/uploads/documents/*
 python_rdv/modele_triage.pkl
 __pycache__/
 *.pyc
+python_sang/cle_ia.txt
