@@ -26,3 +26,7 @@ python_rdv/modele_triage.pkl
 __pycache__/
 *.pyc
 python_sang/cle_ia.txt
+#lel chatbot
+ia_chatbot/.venv/
+__pycache__/
+*.pyc
