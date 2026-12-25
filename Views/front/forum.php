@@ -71,7 +71,7 @@ if (file_exists(__DIR__ . '/includes/navbar.php')) {
 ?>
 
 <div class="container py-5">
-    <h1 class="mb-4">Forum Carthage Santé</h1>
+    <h8 class="mb-4">Forum Carthage Santé</h8>
 
     <?php if ($flashOk): ?>
         <div class="alert alert-success"><?= $e($flashOk) ?></div>
