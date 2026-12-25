@@ -11,6 +11,7 @@ require_once '../../Controllers/front/includes/session.php';
 
 
 require_once '../../Controllers/front/messagerieC.php';
+require_once '../../Services/CorrectionTexte.php';
 
 // Vérifier que l'utilisateur est patient ou médecin
 $role = $_SESSION['role'] ?? '';
@@ -34,6 +35,8 @@ $idConversation = isset($_GET['id_conversation'])
 
 $listeMessages = [];
 $erreurMessage = '';
+$contenuSaisi = '';
+$resultatCorrection = null;
 
 // Ouvrir ou créer une conversation
 if (isset($_GET['id_patient']) && $role === 'medecin') {
@@ -95,30 +98,61 @@ if ($idConversation > 0) {
     )) {
 
         // Envoyer un message
-        if ($_SERVER['REQUEST_METHOD'] === 'POST'
-            && isset($_POST['contenu'])) {
+// Traitement des actions
+if ($_SERVER['REQUEST_METHOD'] === 'POST'
+    && isset($_POST['contenu'])) {
 
-            $contenu = trim($_POST['contenu']);
+    $contenu = trim($_POST['contenu']);
+    $action = $_POST['action'] ?? 'envoyer';
 
-            if ($contenu === '') {
-                $erreurMessage = 'Veuillez écrire un message.';
-            } else {
+    if ($contenu === '') {
 
-                $ok = $ctrl->envoyerMessage(
-                    $idConversation,
-                    $idUtilisateur,
-                    $contenu
-                );
-
-                if ($ok) {
-                    header('Location: messagerie.php?id_conversation=' . $idConversation);
-                    exit;
-                } else {
-                    $erreurMessage = "Impossible d'envoyer le message.";
-                }
-            }
+        if ($action === 'correction_ajax') {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => false,
+                'error' => 'Veuillez écrire un message.'
+            ]);
+            exit;
         }
 
+        $erreurMessage = 'Veuillez écrire un message.';
+
+    } elseif ($action === 'correction_ajax') {
+
+        $resultatCorrection = CorrectionTexte::corriger($contenu);
+
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($resultatCorrection, JSON_UNESCAPED_UNICODE);
+        exit;
+
+    } elseif ($action === 'corriger') {
+
+        $contenuSaisi = $contenu;
+        $resultatCorrection = CorrectionTexte::corriger($contenu);
+
+        if (empty($resultatCorrection['success'])) {
+            $erreurMessage = $resultatCorrection['error']
+                ?? 'Erreur pendant la correction.';
+        }
+
+    } elseif ($action === 'envoyer') {
+
+        $ok = $ctrl->envoyerMessage(
+            $idConversation,
+            $idUtilisateur,
+            $contenu
+        );
+
+        if ($ok) {
+            header('Location: messagerie.php?id_conversation=' . $idConversation);
+            exit;
+        } else {
+            $contenuSaisi = $contenu;
+            $erreurMessage = "Impossible d'envoyer le message.";
+        }
+    }
+}
         // Récupérer les messages
         $listeMessages = $ctrl->listeMessages(
             $idConversation,
@@ -170,7 +204,7 @@ $listeConversations = $ctrl->listeConversations(
 
         <div class="row g-4">
 
-            <!-- Liste des conversations -->
+ <!-- Liste des conversations -->
             <div class="col-lg-4">
                 <div class="card shadow-sm">
                     <div class="card-header">
@@ -241,7 +275,7 @@ $listeConversations = $ctrl->listeConversations(
                                             <div class="p-3 rounded"
                                                  style="max-width:75%; background:<?= $estMoi ? '#d1e7dd' : '#f1f1f1' ?>;">
 
-                                                <<strong>
+                                                <strong>
                                                 <?= $message['role'] === 'patient' ? 'Patient' : 'Médecin' ?> :
                                                 </strong>
 
@@ -268,25 +302,36 @@ $listeConversations = $ctrl->listeConversations(
 
                             </div>
 
-                            <!-- Formulaire d'envoi -->
-                            <form method="POST" action="messagerie.php?id_conversation=<?= $idConversation ?>">
+<!-- Formulaire d'envoi -->
+                           
+<form method="POST" action="messagerie.php?id_conversation=<?= $idConversation ?>">
 
-                                <div class="input-group">
-                                    <input
-                                        type="text"
-                                        name="contenu"
-                                        class="form-control"
-                                        placeholder="Écrire votre message..."
-                                        required
-                                    >
+    <div class="input-group">
+        <input
+            type="text"
+            name="contenu"
+            class="form-control"
+            placeholder="Écrire votre message..."
+            value="<?= htmlspecialchars($contenuSaisi, ENT_QUOTES, 'UTF-8') ?>"
+            required
+        >
 
-                                    <button type="submit" class="btn btn-primary">
-                                        <i class="bi bi-send"></i> Envoyer
-                                    </button>
-                                </div>
+<button
+    type="button"
+    id="btn-corriger"
+    class="btn btn-outline-secondary"
+    onclick="corrigerTexte()">
+    <i class="bi bi-robot"></i> Assistant intelligent
+</button>
 
-                            </form>
+        <button type="submit" name="action" value="envoyer"
+                class="btn btn-primary">
+            <i class="bi bi-send"></i> Envoyer
+        </button>
+    </div>
 
+</form>
+<div class="alert alert-info mt-2" id="suggestions-correction" style="display: none;"></div>
                         <?php } else { ?>
 
                             <div class="text-center text-muted py-5">
@@ -317,6 +362,116 @@ $listeConversations = $ctrl->listeConversations(
 
 <!-- Main JS File -->
 <script src="../assets/js/main.js"></script>
+
+<!-- Fonction de correction -->
+<script>
+function appliquerCorrection(debut, fin, suggestion) {
+    const champ = document.querySelector('input[name="contenu"]');
+
+    if (!champ) return;
+
+    const texte = champ.value;
+
+    champ.value =
+        texte.substring(0, debut) +
+        suggestion +
+        texte.substring(fin);
+
+    const difference = suggestion.length - (fin - debut);
+
+    document.querySelectorAll('.suggestion-correction').forEach(bouton => {
+        let d = Number(bouton.dataset.debut);
+        let f = Number(bouton.dataset.fin);
+
+        if (d === debut && f === fin) {
+            bouton.disabled = true;
+        } else if (d >= fin) {
+            bouton.dataset.debut = d + difference;
+            bouton.dataset.fin = f + difference;
+
+            bouton.setAttribute(
+                'onclick',
+                `appliquerCorrection(${d + difference}, ${f + difference}, ${JSON.stringify(bouton.textContent.trim())})`
+            );
+        }
+    });
+
+    champ.focus();
+}
+async function corrigerTexte() {
+    const champ = document.querySelector('input[name="contenu"]');
+    const zone = document.getElementById('suggestions-correction');
+
+    if (!champ || !zone) return;
+zone.style.display = 'block';
+zone.textContent = 'Correction en cours...';
+
+    const donnees = new FormData();
+    donnees.append('contenu', champ.value);
+    donnees.append('action', 'correction_ajax');
+
+    try {
+        const reponse = await fetch(window.location.href, {
+            method: 'POST',
+            body: donnees
+        });
+const texteReponse = await reponse.text();
+console.log(texteReponse);
+const resultat = JSON.parse(texteReponse);
+        
+
+        zone.innerHTML = '';
+
+        if (!resultat.success) {
+            zone.textContent = resultat.error || 'Erreur de correction.';
+            return;
+        }
+
+        if (!resultat.erreurs || resultat.erreurs.length === 0) {
+            zone.textContent = 'Aucune faute détectée !';
+            return;
+        }
+
+        const titre = document.createElement('strong');
+        titre.textContent = 'Suggestions de correction :';
+        zone.appendChild(titre);
+
+        resultat.erreurs.forEach(erreur => {
+            const ligne = document.createElement('div');
+            ligne.className = 'mt-2';
+
+            const message = document.createElement('span');
+            message.textContent = erreur.message;
+            ligne.appendChild(message);
+
+            (erreur.suggestions || []).forEach(suggestion => {
+                const bouton = document.createElement('button');
+                bouton.type = 'button';
+                bouton.className = 'btn btn-sm btn-outline-success ms-2';
+                bouton.textContent = suggestion;
+bouton.classList.add('suggestion-correction');
+bouton.dataset.debut = erreur.debut;
+bouton.dataset.fin = erreur.fin;
+
+bouton.addEventListener('click', () => {
+    appliquerCorrection(
+        Number(bouton.dataset.debut),
+        Number(bouton.dataset.fin),
+        suggestion
+    );
+});
+
+                ligne.appendChild(bouton);
+            });
+
+            zone.appendChild(ligne);
+        });
+
+    } catch (erreur) {
+        zone.textContent = 'Erreur pendant la correction.';
+    }
+}
+</script>
 
 </body>
 </html>
