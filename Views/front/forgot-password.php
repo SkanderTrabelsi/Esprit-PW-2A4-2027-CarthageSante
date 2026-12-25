@@ -8,7 +8,28 @@ require_once '../../Controllers/front/utilisateurC.php';
 $erreurs = [];
 $succes = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $erreurs = (new utilisateurC())->demanderReset($_POST);
+  $emailCle = strtolower(trim((string) ($_POST['email'] ?? '')));
+  $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+  $clefpswd = 'fpswd_' . md5($emailCle . '_' . $ip);
+  $bloqueJusqua = (int) ($_SESSION['fpswd_bloque_jusqua'][$clefpswd] ?? 0);
+  if ($bloqueJusqua > 0 && $bloqueJusqua <= time()) {
+    unset($_SESSION['fpswd_bloque_jusqua'][$clefpswd], $_SESSION['fpswd_rate'][$clefpswd]);
+    $bloqueJusqua = 0;
+  }
+
+    if ($bloqueJusqua > time()){
+        $erreurs = ['Trop de demandes. Réessayez dans quelques minutes.'];
+    }else{
+        $erreurs = (new utilisateurC())->demanderReset($_POST);
+        $essais = (int) ($_SESSION['fpswd_rate'][$clefpswd] ?? 0) + 1;
+        if ($essais >= 3) {
+            $_SESSION['fpswd_bloque_jusqua'][$clefpswd] = time() + 300;
+            $_SESSION['fpswd_rate'][$clefpswd] = 0;
+        } else {
+            $_SESSION['fpswd_rate'][$clefpswd] = $essais;
+        }
+    }
+
     if (empty($erreurs)) {
         $succes = "Si un compte existe avec cet email, un lien de réinitialisation vient d'être envoyé.";
     }
