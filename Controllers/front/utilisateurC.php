@@ -154,7 +154,7 @@ class utilisateurC{
                 $this->supprimerPhoto($userActuel['photo_profil_url']);
             }
             //mettre a jour info fel session si le compte qui a fais la modif et le meme connecter
-            if ($_SESSION['id_utilisateur'] === $id) {
+            if (isset($_SESSION['id_utilisateur']) && (int) $_SESSION['id_utilisateur'] === (int) $id){
                 $_SESSION['nom'] = $nom;
                 $_SESSION['prenom'] = $prenom;
                 $_SESSION['photo'] = $photo;
@@ -807,8 +807,14 @@ class utilisateurC{
             return $erreurs;
         }
 
+        if(!is_array($g) || empty($g['email'])){
+            $erreurs[] = "Echec de la connexion Google.";
+            return $erreurs;
+        }
+
         // 4) est ce que cet email existe deja dans notre base ?
-        $user = $this->emailexiste($g['email']);
+        $user = $this->emailexiste($g['email']);  
+
         if ($inscription && $user) {
             $erreurs[] = "Cet email a deja ete utilise pour creer un compte.";
             return $erreurs;

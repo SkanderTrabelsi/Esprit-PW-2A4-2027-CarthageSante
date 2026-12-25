@@ -6,38 +6,60 @@ require_once '../../Controllers/front/utilisateurC.php';
 
 $erreurs = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $utilisateurCtrl = new utilisateurC();
-    //on efface une ancienne inscription google non terminee
-    unset($_SESSION['google_inscription']);
-    // Google renvoie un champ 'credential', le formulaire normal non
-    if(isset($_POST['credential'])){//donc connexion avec google 
-      $erreurs = $utilisateurCtrl->connexionGoogle($_POST);
-    }else{//connexion normal maghir google
+  $emailCle = strtolower(trim((string) ($_POST['email'] ?? '')));
+  $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+  $cleLogin = 'login_' . md5($emailCle . '_' . $ip);
+  $bloqueJusqua = (int) ($_SESSION['login_bloque_jusqua'][$cleLogin] ?? 0);
+  if ($bloqueJusqua > 0 && $bloqueJusqua <= time()) {
+    unset($_SESSION['login_bloque_jusqua'][$cleLogin], $_SESSION['login_rate'][$cleLogin]);
+    $bloqueJusqua = 0;
+  }
+
+  $utilisateurCtrl = new utilisateurC();
+  //on efface une ancienne inscription google non terminee
+  unset($_SESSION['google_inscription']);
+  // Google renvoie un champ 'credential', le formulaire normal non
+  if(isset($_POST['credential'])){//donc connexion avec google 
+    $erreurs = $utilisateurCtrl->connexionGoogle($_POST);
+  }else{//connexion normal maghir google
+    if ($bloqueJusqua > time()){
+      $erreurs = ['Trop de tentatives. Réessayez dans quelques minutes.'];
+    }else{
       $erreurs = $utilisateurCtrl->connexion($_POST);
     }
-    if (empty($erreurs)) {
-      //si le compte google na pas de compte dans le site
-      if (!empty($_SESSION['google_inscription'])) {
-          header('Location: completer-inscription.php');
-          exit;
-      }
-      //ken fama methode de a2f actif
-      if (!empty($_SESSION['a2f_user_id'])) {
-          header('Location: verif-2fa.php');
-          exit;
-      }
-      $role = $_SESSION['role'] ?? '';
-      if($role === 'admin'){
-        header('Location: ../back/index.php');
-      }else if($role === 'medecin'){
-        header('Location: espace_medecin.php');
-      }else if($role === 'pharmacie'){
-        header('Location: espace_pharmacie.php');
-      }else{
-        header('Location: index.php');
-      }
-      exit; 
+  }
+  if (empty($erreurs)) {
+    //si le compte google na pas de compte dans le site
+    if (!empty($_SESSION['google_inscription'])) {
+        header('Location: completer-inscription.php');
+        exit;
     }
+    unset($_SESSION['login_rate'][$cleLogin], $_SESSION['login_bloque_jusqua'][$cleLogin]);
+    //ken fama methode de a2f actif
+    if (!empty($_SESSION['a2f_user_id'])) {
+        header('Location: verif-2fa.php');
+        exit;
+    }
+    $role = $_SESSION['role'] ?? '';
+    if($role === 'admin'){
+      header('Location: ../back/index.php');
+    }else if($role === 'medecin'){
+      header('Location: espace_medecin.php');
+    }else if($role === 'pharmacie'){
+      header('Location: espace_pharmacie.php');
+    }else{
+      header('Location: index.php');
+    }
+    exit; 
+  }else if (!isset($_POST['credential']) && $bloqueJusqua <= time()) {
+    $essais = (int) ($_SESSION['login_rate'][$cleLogin] ?? 0) + 1;
+    if ($essais >= 3) {
+      $_SESSION['login_bloque_jusqua'][$cleLogin] = time() + 300;
+      $_SESSION['login_rate'][$cleLogin] = 0;
+    } else {
+      $_SESSION['login_rate'][$cleLogin] = $essais;
+    }
+  }
 }
 ?>
 
