@@ -1,8 +1,8 @@
 <?php
 /**
  * Views/front/forum.php
- * Liste des posts du forum + formulaire de publication + suppression de ses propres posts
- * + 👍 / 👎 sur chaque post.
+ * Liste des posts du forum + formulaire de publication + analyse vocale / IA
+ * + suppression de ses propres posts + 👍 / 👎 sur chaque post.
  */
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -19,14 +19,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: login.php');
         exit;
     }
+
     $action = $_POST['action'] ?? '';
     if ($action === 'add') {
-        // addpost() retourne l'id du nouveau post, ou false si contenu vide / type invalide / erreur SQL
-        $id = $postCtrl->addpost($idUser, $_POST['contenu'] ?? '', $_POST['type'] ?? '');
-        if ($id !== false) {
-            $_SESSION['flash_ok'] = "Votre post a été publié.";
-        } else {
-            $_SESSION['flash_error'] = "Publication impossible : le message est vide ou le type est invalide.";
+        try {
+            $id = $postCtrl->addpost($idUser, $_POST['contenu'] ?? '', $_POST['type'] ?? '');
+            if ($id !== false) {
+                $_SESSION['flash_ok'] = "Votre post a été publié.";
+            } else {
+                $_SESSION['flash_error'] = "Publication impossible : le message est vide ou le type est invalide.";
+            }
+        } catch (InvalidArgumentException $e) {
+            $_SESSION['flash_error'] = $e->getMessage();
+        } catch (Throwable $e) {
+            $_SESSION['flash_error'] = "Publication impossible : une erreur inattendue est survenue.";
         }
     } elseif ($action === 'delete') {
         $ok = $postCtrl->removepost((int) ($_POST['id_post'] ?? 0), $idUser);
@@ -36,6 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['flash_error'] = "Suppression impossible.";
         }
     }
+
     header('Location: forum.php');
     exit;
 }
@@ -52,20 +59,16 @@ if (!in_array($type, ['question', 'information'], true)) {
 }
 $posts = $postCtrl->liste_posts($type, $idUser);
 
-$header = __DIR__ . '/includes/header.php';
-if (file_exists($header)) {
-    include $header;
-}
-
-
 if (file_exists(__DIR__ . '/includes/head.php')) {
     include __DIR__ . '/includes/head.php';
+}
+if (file_exists(__DIR__ . '/includes/header.php')) {
+    include __DIR__ . '/includes/header.php';
 }
 if (file_exists(__DIR__ . '/includes/navbar.php')) {
     include __DIR__ . '/includes/navbar.php';
 }
 ?>
-
 
 <div class="container py-5">
     <h1 class="mb-4">Forum Carthage Santé</h1>
@@ -86,8 +89,9 @@ if (file_exists(__DIR__ . '/includes/navbar.php')) {
 
     <!-- Nouveau post -->
     <?php if ($idUser): ?>
-        <form method="post" action="forum.php" class="card card-body mb-5">
+        <form method="post" action="forum.php" class="card card-body mb-5" id="form-new-post">
             <input type="hidden" name="action" value="add">
+
             <div class="mb-3">
                 <label for="type" class="form-label">Type</label>
                 <select name="type" id="type" class="form-select" required>
@@ -95,10 +99,30 @@ if (file_exists(__DIR__ . '/includes/navbar.php')) {
                     <option value="information">Information</option>
                 </select>
             </div>
+
             <div class="mb-3">
                 <label for="contenu" class="form-label">Votre message</label>
-                <textarea name="contenu" id="contenu" rows="4" class="form-control" required></textarea>
+
+                <div class="js-voice-widget mb-2"
+                     data-contexte="post"
+                     data-target-textarea="#contenu"
+                     data-target-type="#type">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary js-btn-voice">
+                            🎤 Analyse vocale
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-success js-btn-ai" disabled>
+                            ✨ Analyser &amp; rédiger par IA
+                        </button>
+                        <small class="text-muted js-voice-status"></small>
+                    </div>
+                    <div class="alert alert-warning mt-2 d-none js-ai-notice" role="alert"></div>
+                </div>
+
+                <textarea name="contenu" id="contenu" rows="4" class="form-control"
+                          placeholder="Cliquez sur Analyse vocale et parlez, ou saisissez votre message..." required></textarea>
             </div>
+
             <button type="submit" class="btn btn-primary">Publier</button>
         </form>
     <?php else: ?>
@@ -155,8 +179,10 @@ if (file_exists(__DIR__ . '/includes/navbar.php')) {
         </div>
     <?php endforeach; ?>
 </div>
-<?php
 
+<script src="../assets/js/forum-voice-ai.js"></script>
+
+<?php
 if (file_exists(__DIR__ . '/includes/footer.php')) {
     include __DIR__ . '/includes/footer.php';
 }

@@ -2,7 +2,7 @@
 /**
  * Views/front/post.php?id=XX
  * Détail d'un post + ses réponses (ajouter / modifier / supprimer ses propres réponses)
- * + 👍 / 👎 sur le post et sur chaque réponse.
+ * + analyse vocale / IA pour rédiger une réponse + 👍 / 👎 sur le post et sur chaque réponse.
  */
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -29,21 +29,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: login.php');
         exit;
     }
+
     $action = $_POST['action'] ?? '';
     if ($action === 'add_reponse') {
-        // addreponse() retourne l'id de la réponse, ou false (message vide, post modéré, erreur SQL)
-        $id = $repCtrl->addreponse($idPost, $idUser, $_POST['contenu'] ?? '');
-        if ($id !== false) {
-            $_SESSION['flash_ok'] = "Votre réponse a été publiée.";
-        } else {
-            $_SESSION['flash_error'] = "Réponse impossible : le message est vide ou le post n'est plus accessible.";
+        try {
+            $id = $repCtrl->addreponse($idPost, $idUser, $_POST['contenu'] ?? '');
+            if ($id !== false) {
+                $_SESSION['flash_ok'] = "Votre réponse a été publiée.";
+            } else {
+                $_SESSION['flash_error'] = "Réponse impossible : le message est vide ou le post n'est plus accessible.";
+            }
+        } catch (InvalidArgumentException $e) {
+            $_SESSION['flash_error'] = $e->getMessage();
+        } catch (Throwable $e) {
+            $_SESSION['flash_error'] = "Réponse impossible : une erreur inattendue est survenue.";
         }
     } elseif ($action === 'edit_reponse') {
-        $ok = $repCtrl->modifyreponse((int) ($_POST['id_reponse_post'] ?? 0), $idUser, $_POST['contenu'] ?? '');
-        if ($ok) {
-            $_SESSION['flash_ok'] = "Réponse modifiée.";
-        } else {
-            $_SESSION['flash_error'] = "Modification impossible.";
+        try {
+            $ok = $repCtrl->modifyreponse((int) ($_POST['id_reponse_post'] ?? 0), $idUser, $_POST['contenu'] ?? '');
+            if ($ok) {
+                $_SESSION['flash_ok'] = "Réponse modifiée.";
+            } else {
+                $_SESSION['flash_error'] = "Modification impossible.";
+            }
+        } catch (InvalidArgumentException $e) {
+            $_SESSION['flash_error'] = $e->getMessage();
         }
     } elseif ($action === 'delete_reponse') {
         $ok = $repCtrl->removereponse((int) ($_POST['id_reponse_post'] ?? 0), $idUser);
@@ -53,6 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['flash_error'] = "Suppression impossible.";
         }
     }
+
     header('Location: post.php?id=' . $idPost);
     exit;
 }
@@ -65,12 +76,11 @@ unset($_SESSION['flash_ok'], $_SESSION['flash_error']);
 $reponses = $repCtrl->liste_reponses($idPost, $idUser);
 $editId   = (int) ($_GET['edit'] ?? 0); // ?edit=ID_REPONSE → affiche le formulaire de modification
 
-$header = __DIR__ . '/includes/header.php';
-if (file_exists($header)) {
-    include $header;
-}
 if (file_exists(__DIR__ . '/includes/head.php')) {
     include __DIR__ . '/includes/head.php';
+}
+if (file_exists(__DIR__ . '/includes/header.php')) {
+    include __DIR__ . '/includes/header.php';
 }
 if (file_exists(__DIR__ . '/includes/navbar.php')) {
     include __DIR__ . '/includes/navbar.php';
@@ -179,25 +189,42 @@ if (file_exists(__DIR__ . '/includes/navbar.php')) {
 
     <!-- Nouvelle réponse -->
     <?php if ($idUser): ?>
-        <form method="post" action="post.php?id=<?= $idPost ?>" class="card card-body mt-4">
+        <form method="post" action="post.php?id=<?= $idPost ?>" class="card card-body mt-4" id="form-new-reponse">
             <input type="hidden" name="action" value="add_reponse">
             <input type="hidden" name="id_post" value="<?= $idPost ?>">
+
             <div class="mb-3">
-                <label for="contenu" class="form-label">Votre réponse</label>
-                <textarea name="contenu" id="contenu" rows="3" class="form-control" required></textarea>
+                <label for="contenu_reponse" class="form-label">Votre réponse</label>
+
+                <div class="js-voice-widget mb-2"
+                     data-contexte="reponse"
+                     data-target-textarea="#contenu_reponse">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary js-btn-voice">
+                            🎤 Analyse vocale
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-success js-btn-ai" disabled>
+                            ✨ Analyser &amp; rédiger par IA
+                        </button>
+                        <small class="text-muted js-voice-status"></small>
+                    </div>
+                    <div class="alert alert-warning mt-2 d-none js-ai-notice" role="alert"></div>
+                </div>
+
+                <textarea name="contenu" id="contenu_reponse" rows="3" class="form-control"
+                          placeholder="Cliquez sur Analyse vocale et parlez, ou rédigez votre réponse..." required></textarea>
             </div>
+
             <button type="submit" class="btn btn-primary">Répondre</button>
         </form>
     <?php else: ?>
         <p class="alert alert-info mt-4"><a href="login.php">Connectez-vous</a> pour répondre.</p>
     <?php endif; ?>
 </div>
-<?php
-$footer = __DIR__ . '/includes/footer.php';
-if (file_exists($footer)) {
-    include $footer;
-}
 
+<script src="../assets/js/forum-voice-ai.js"></script>
+
+<?php
 if (file_exists(__DIR__ . '/includes/footer.php')) {
     include __DIR__ . '/includes/footer.php';
 }

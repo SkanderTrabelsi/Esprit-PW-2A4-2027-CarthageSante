@@ -87,6 +87,7 @@ class campagneDonC{
         $org = trim($post['organisateur'] ?? '');
         $nb = trim($post['nb_places'] ?? '');
         $statut = trim($post['statut'] ?? 'prevue');
+       
 
         if ($titre === '') {
             $erreurs[] = "Le titre est obligatoire.";
