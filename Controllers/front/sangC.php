@@ -11,7 +11,7 @@ class sangC{
         $commande = ['python', '-X', 'utf8', $dossier . 'assistant_sang.py'];
         $flux = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
 
-        // Lance le script
+        // Lance le script 
         $processus = @proc_open($commande, $flux, $tubes, $dossier, null, ['bypass_shell' => true]);
         if (!is_resource($processus)) {
             return 'Erreur : Python introuvable.';
