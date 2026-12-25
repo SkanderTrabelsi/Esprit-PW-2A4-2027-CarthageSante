@@ -12,7 +12,7 @@ DB_CONFIG = {
     "charset": "utf8mb4",
 }
 
-UPLOAD_DIR = r"C:\xampp\htdocs\Esprit-PW-2A4-2027-CarthageSante\Views\assets\uploads\medicaments"
+UPLOAD_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PREFIX = "assets/uploads/medicaments/"
 VALID_EXTS = (".jpg", ".jpeg", ".png", ".webp", ".gif")
 
