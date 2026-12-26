@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : 127.0.0.1
--- Généré le : ven. 25 déc. 2026 à 15:22
+-- Généré le : sam. 26 déc. 2026 à 23:04
 -- Version du serveur : 10.4.32-MariaDB
 -- Version de PHP : 8.2.12
 
@@ -296,6 +296,24 @@ INSERT INTO `equipements_urgence` (`id_equipement`, `id_alerte`, `type_besoin`, 
 -- --------------------------------------------------------
 
 --
+-- Structure de la table `historique_dossier`
+--
+
+CREATE TABLE `historique_dossier` (
+  `id_historique` int(11) NOT NULL,
+  `id_dossier` int(11) NOT NULL,
+  `id_medecin` int(11) NOT NULL,
+  `id_maladie` int(11) DEFAULT NULL,
+  `type_element` enum('dossier','maladie') NOT NULL,
+  `action` enum('ajout','modification','suppression') NOT NULL,
+  `donnees_avant` longtext DEFAULT NULL,
+  `donnees_apres` longtext DEFAULT NULL,
+  `date_action` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Structure de la table `historique_reclamations`
 --
 
@@ -460,7 +478,7 @@ INSERT INTO `medicaments` (`id_medicament`, `id_categorie`, `nom`, `description`
 (46, 1, 'Doliprane 500 mg', 'Paracétamol 500 mg, boîte de 16 comprimés. Antalgique et antipyrétique.', 'Adulte et enfant > 50 kg : 1 comprimé de 500 mg toutes les 6 h si besoin (max 6 comprimés/24 h).'),
 (47, 1, 'Efferalgan 500 mg', 'Paracétamol 500 mg, boîte de 16 comprimés effervescents contre la douleur et la fièvre.', 'Adulte et enfant > 50 kg : 1 comprimé effervescent dans un grand verre d\'eau toutes les 6 h (max 6/jour).'),
 (48, 2, 'Nurofen 400 mg', 'Ibuprofène 400 mg, boîte de 12 comprimés. Anti-inflammatoire non stéroïdien.', 'Adulte et enfant > 30 kg : 1 comprimé de 400 mg toutes les 6 h au cours d\'un repas (max 3 comprimés/24 h).'),
-(49, 2, 'Advil 200 mg', 'Ibuprofène 200 mg, boîte de 20 comprimés enrobés. Douleurs et inflammations légères à modérées.', 'Adulte et enfant > 20 kg : 1 comprimé de 200 mg toutes les 6 h pendant les repas (max 6 comprimés/24 h).'),
+(49, 2, 'Advil 200 mg', 'Ibuprofène 200 mg, boîte de 20 comprimés enrobés. Douleurs et inflammations légères à modérées.', ''),
 (50, 3, 'Amoxicilline 1 g', 'Antibiotique de la famille des pénicillines, boîte de 12 comprimés dispersibles.', 'Selon prescription médicale : généralement 1 g 2 à 3 fois par jour pendant la durée indiquée.'),
 (51, 3, 'Augmentin 1 g', 'Amoxicilline et acide clavulanique, boîte de 12 sachets-doses. Antibiotique à large spectre.', 'Selon prescription médicale : généralement 1 sachet de 1 g 2 à 3 fois par jour au début des repas.'),
 (52, 4, 'Spasfon', 'Phloroglucinol, boîte de 30 comprimés. Antispasmodique contre les douleurs digestives et spasmodiques.', 'Adulte : 2 comprimés au moment de la crise, à renouveler si besoin après au moins 2 h (max 6 comprimés/24 h).'),
@@ -1520,11 +1538,11 @@ CREATE TABLE `utilisateurs` (
 --
 
 INSERT INTO `utilisateurs` (`id_utilisateur`, `nom`, `prenom`, `email`, `mot_de_passe_hash`, `telephone`, `photo_profil_url`, `role`, `statut`, `date_creation`, `derniere_connexion`, `token_souvenir`, `token_expiration`, `token_reset`, `reset_expiration`, `a2f_actif`, `a2f_email`, `a2f_totp`, `a2f_secret`, `a2f_code_hash`, `a2f_code_expiration`, `a2f_codes_secours`) VALUES
-(1, 'Skander', 'TRABELSI', 'skander.trabelsi@esprit.tn', '$2y$10$aF1BWnPxCOSr0UDvoT5wauafcLKigMqZyJfPJgjc/gz8gEzhnTp4K', '93524523', 'assets/uploads/profils/87b6e216f4c79ef9429a3fcf46778b25.jpg', 'admin', 'actif', '2026-11-24 14:34:32', '2026-12-25 15:01:53', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(1, 'Skander', 'TRABELSI', 'skander.trabelsi@esprit.tn', '$2y$10$aF1BWnPxCOSr0UDvoT5wauafcLKigMqZyJfPJgjc/gz8gEzhnTp4K', '93524523', 'assets/uploads/profils/87b6e216f4c79ef9429a3fcf46778b25.jpg', 'admin', 'actif', '2026-11-24 14:34:32', '2026-12-26 22:52:46', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (2, 'Louay', 'CHOKKI', 'louay.chokki@esprit.tn', '$2y$10$XVgMmeUQmXTW5JF3X17/3OY./CuXZqAvMOi2YsBzDFJ8JnPXtiP96', '25000111', 'assets/uploads/default-avatar.svg', 'admin', 'actif', '2026-11-24 14:35:22', '2026-12-07 15:18:26', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (3, 'Nour', 'AZZABI', 'ps4ghostps3@gmail.com', '$2y$10$8fdlejevQmZD42M5WjtBh.hqA3WE2t18.H6xUHtCyJxSBfUTfvAFi', '52111000', 'assets/uploads/default-avatar.svg', 'pharmacie', 'actif', '2026-11-24 14:37:56', '2026-12-25 14:52:45', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (4, 'Khelifi', 'Abed El Malek', 'dr.khelifi.tunis@carthagesante.tn', '$2y$10$93iVOUY5MVhB49YxN52RueAHBoakhJobDsp3znAIvrmK7X2WIxEvy', '71200104', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-11-22 14:41:21', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
-(5, 'Rimess', 'BenROMDHANE', 'rimes.benromdhane@esprit.tn', '$2y$10$Hi9crxmqPlZyzn85KNkJwuH74Pejs7uklxJF1zm7jRdkEry18s1eS', '98010101', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-11-24 14:42:45', '2026-12-25 13:57:22', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(5, 'Rimess', 'BenROMDHANE', 'rimes.benromdhane@esprit.tn', '$2y$10$Hi9crxmqPlZyzn85KNkJwuH74Pejs7uklxJF1zm7jRdkEry18s1eS', '98010101', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-11-24 14:42:45', '2026-12-25 20:55:54', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (6, 'Bechir', 'BRAHMI', 'bechir.brahmi@esprit.tn', '$2y$10$KjB8AJ8hVeoPRViIBBWAdusRhjL32prvcVZ4tFyWAYqye7YTkrfgy', '92030405', 'assets/uploads/default-avatar.svg', 'patient', 'suspendu', '2026-11-24 14:44:01', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (7, 'validation1', 'validation 1', 'valid1@esprit.tn', '$2y$10$tWpJC9z2cyez7SJkjyp3L.CO2.GCL67dd7UZbEZUjDXwIjiAKx0QS', '93524523', 'assets/uploads/profils/4f50d29f5167dbf46f679e2093fe616a.jpg', 'patient', 'actif', '2026-11-24 15:39:56', '2026-12-08 14:36:00', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (8, 'Gharbi', 'Hatim', 'dr.gharbi.ennasr@carthagesante.tn', '$2y$10$jsYdajlL240L5.fyjmNP.u10o5oWw4.jT71Dn7pzV1QhCrS/mzC6C', '71200108', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-11-24 15:46:04', '2026-12-08 13:57:27', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
@@ -1547,7 +1565,7 @@ INSERT INTO `utilisateurs` (`id_utilisateur`, `nom`, `prenom`, `email`, `mot_de_
 (25, 'Ferchichi', 'Yassine', 'dr.ferchichi.sousse@carthagesante.tn', '$2y$10$kgy2cm2p1s0nDXACXoFI3OY1LlXegbIBnFpnV6DlTUoc49It5bqw2', '73200125', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-12-01 02:31:24', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (26, 'Haddad', 'Olfa', 'dr.haddad.hammamet@carthagesante.tn', '$2y$10$kgy2cm2p1s0nDXACXoFI3OY1LlXegbIBnFpnV6DlTUoc49It5bqw2', '72200126', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-12-01 02:31:24', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (27, 'ben othmen', 'lina', 'benothmenlina54@gmail.com', '$2y$10$02VP7HUsLbXKaVPp8bcF4OyJkCzKDW8RQybGVW9R2DG/EpNnWBoKm', '26548097', 'assets/uploads/default-avatar.svg', 'medecin', 'actif', '2026-12-02 14:21:49', '2026-12-25 14:23:36', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
-(28, 'br', 'patient', 'benromdhanerimess@gmail.com', '$2y$10$47ou4TVizOw.piyeKMRFlezOxtGA7pTSqVggkPbX0BtcEVnRx6LmW', '53232987', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-01 02:03:34', '2026-12-24 18:36:14', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
+(28, 'br', 'patient', 'benromdhanerimess@gmail.com', '$2y$10$47ou4TVizOw.piyeKMRFlezOxtGA7pTSqVggkPbX0BtcEVnRx6LmW', '53232987', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-01 02:03:34', '2026-12-25 20:51:02', NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (29, 'ati', 'aziz', 'aziz@gmail.com', '$2y$10$Q.RGR9tY/tZNoSLuM/yohuM8WwS1GHTkPhI0/t4n.NXxflkhTigzK', '95386714', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-08 11:53:17', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (30, 'ati', 'aziz', 'azizati@gmail.com', '$2y$10$G.itLK2HNwDG0HLHCZRsuOk8fm2.4CgdPZBN0crtLLzRJGdTcal1q', '95386714', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-08 11:53:54', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
 (31, 'atiiiiii', 'azizaaaa', 'azizati15@gmail.com', '$2y$10$LrWMEv7X9Ca/ZYF1BFc/3./VKOZ5WqZ6k/72ywjaXwQgxmfGWCzQ2', '95386714', 'assets/uploads/default-avatar.svg', 'patient', 'actif', '2026-12-08 11:55:25', NULL, NULL, NULL, NULL, NULL, 0, 0, 0, NULL, NULL, NULL, NULL),
@@ -1669,6 +1687,16 @@ ALTER TABLE `dossier`
 ALTER TABLE `equipements_urgence`
   ADD PRIMARY KEY (`id_equipement`),
   ADD KEY `idx_equipement_alerte` (`id_alerte`);
+
+--
+-- Index pour la table `historique_dossier`
+--
+ALTER TABLE `historique_dossier`
+  ADD PRIMARY KEY (`id_historique`),
+  ADD KEY `idx_dossier` (`id_dossier`),
+  ADD KEY `idx_maladie` (`id_maladie`),
+  ADD KEY `idx_date` (`date_action`),
+  ADD KEY `fk_historique_medecin` (`id_medecin`);
 
 --
 -- Index pour la table `historique_reclamations`
@@ -1903,6 +1931,12 @@ ALTER TABLE `equipements_urgence`
   MODIFY `id_equipement` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
+-- AUTO_INCREMENT pour la table `historique_dossier`
+--
+ALTER TABLE `historique_dossier`
+  MODIFY `id_historique` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT pour la table `historique_reclamations`
 --
 ALTER TABLE `historique_reclamations`
@@ -2068,6 +2102,12 @@ ALTER TABLE `dossier`
 --
 ALTER TABLE `equipements_urgence`
   ADD CONSTRAINT `fk_equipement_alerte_migration` FOREIGN KEY (`id_alerte`) REFERENCES `alertes_urgence` (`id_alerte`) ON DELETE CASCADE;
+
+--
+-- Contraintes pour la table `historique_dossier`
+--
+ALTER TABLE `historique_dossier`
+  ADD CONSTRAINT `fk_historique_medecin` FOREIGN KEY (`id_medecin`) REFERENCES `medecins` (`id_medecin`);
 
 --
 -- Contraintes pour la table `historique_reclamations`

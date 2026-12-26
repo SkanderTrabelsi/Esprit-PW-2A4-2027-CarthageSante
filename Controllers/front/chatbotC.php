@@ -1,0 +1,433 @@
+<?php
+require_once __DIR__ . '/../../db.php';
+require_once __DIR__ . '/pharmacieC.php';
+require_once __DIR__ . '/rechercheC.php';
+
+class chatbotC{
+    private $modele = [];
+    private $marques = null;
+    private $villes = null;
+
+    //nal9aw el modele (fichier json eli 3mellou python)
+    public function __construct(){
+        $chemin = __DIR__ . '/../../ia_chatbot/modele_chatbot.json';
+        if (!file_exists($chemin)) {
+            die("Modele introuvable : lancez reentrainer.bat dans ia_chatbot");
+        }
+        $this->modele = json_decode(file_get_contents($chemin), true);
+    }
+
+    public function getTests(){
+        return $this->modele['tests'];
+    }
+
+    //meme normalisation que normaliser.py : minuscules, sans accents, tout sauf a-z et 0-9 devient espace
+    public function normaliser($texte){
+        $accents = [
+            "à" => "a", "â" => "a", "ä" => "a",
+            "é" => "e", "è" => "e", "ê" => "e", "ë" => "e",
+            "î" => "i", "ï" => "i",
+            "ô" => "o", "ö" => "o",
+            "ù" => "u", "û" => "u", "ü" => "u",
+            "ç" => "c", "œ" => "oe", "æ" => "ae"
+        ];
+        $t = strtr(mb_strtolower($texte, 'UTF-8'), $accents);
+        $t = preg_replace('/[^a-z0-9]+/', ' ', $t);
+        return trim($t);
+    }
+
+    //decoupe en morceaux de 2 a 4 lettres
+    public function morceaux($texte){
+        $min = $this->modele['ngrammes'][0];
+        $max = $this->modele['ngrammes'][1];
+        $liste = [];
+        $mots = preg_split('/\s+/', $this->normaliser($texte), -1, PREG_SPLIT_NO_EMPTY);
+        foreach ($mots as $mot) {
+            $mot = ' ' . $mot . ' ';
+            for ($n = $min; $n <= $max; $n++) {
+                for ($debut = 0; $debut + $n <= strlen($mot); $debut++) {
+                    $liste[] = substr($mot, $debut, $n);
+                }
+            }
+        }
+        return $liste;
+    }
+
+    //retourne la classe (intention) et la probabilite
+    public function predireIntention($question){
+        //compter les morceaux connus
+        $compte = [];
+        foreach ($this->morceaux($question) as $m) {
+            if (isset($this->modele['vocabulaire'][$m])) {
+                $i = $this->modele['vocabulaire'][$m];
+                $compte[$i] = ($compte[$i] ?? 0) + 1;
+            }
+        }
+        if (empty($compte)) {
+            return ['classe' => 'inconnu', 'proba' => 0.0];
+        }
+
+        //poids de chaque morceau
+        $poids = [];
+        $somme = 0.0;
+        foreach ($compte as $i => $nombre) {
+            $poids[$i] = (1 + log($nombre)) * $this->modele['idf'][$i];
+            $somme += $poids[$i] * $poids[$i];
+        }
+        $norme = sqrt($somme);
+        foreach ($poids as $i => $p) {
+            $poids[$i] = $p / $norme;
+        }
+
+        //score de chaque intention
+        $scores = [];
+        foreach ($this->modele['classes'] as $k => $classe) {
+            $s = $this->modele['intercept'][$k];
+            foreach ($poids as $i => $p) {
+                $s += $this->modele['coef'][$k][$i] * $p;
+            }
+            $scores[$k] = $s;
+        }
+
+        //softmax : on enleve le plus grand score avant exp() pour eviter les nombres trop grands
+        $maxi = max($scores);
+        $exps = [];
+        $total = 0.0;
+        foreach ($scores as $k => $s) {
+            $exps[$k] = exp($s - $maxi);
+            $total += $exps[$k];
+        }
+
+        //la meilleure intention
+        $meilleure = array_search(max($exps), $exps);
+        $proba = $exps[$meilleure] / $total;
+        $classe = ($proba >= $this->modele['seuil']) ? $this->modele['classes'][$meilleure] : 'inconnu';
+        return ['classe' => $classe, 'proba' => $proba];
+    }
+
+    //njibou les donnee mel bd mara bark
+    public function chargerVocabulaire(){
+        if($this->marques !== null && $this->villes !== null){
+            return;
+        }
+        //ken marque dwe fer8a
+        if($this->marques === null){
+            $db = config::getConnexion();
+            try{
+                $this->marques = [];
+                $req = $db->query("SELECT nom FROM medicaments");
+                foreach($req->fetchAll() as $ligne){
+                    if (empty($ligne['nom'])){
+                        continue;
+                    }
+                    $affichage = explode(' ', $ligne['nom'])[0];
+                    $norm = $this->normaliser($affichage);
+                    if (!isset($this->marques[$norm])) {
+                        $this->marques[$norm] = $affichage;
+                    }
+                }
+            }catch(Exception $e){
+                die("Erreur: ".$e->getMessage());
+            } 
+        }
+        //ken ville fer8a
+        if($this->villes === null){
+            $db = config::getConnexion();
+            try{
+                $this->villes = [];
+                $req = $db->query("SELECT ville FROM pharmacies UNION SELECT ville FROM medecins UNION SELECT ville FROM campagnes_don");
+                foreach($req->fetchAll() as $ligne){
+                    if (empty($ligne['ville'])){
+                        continue;
+                    }
+                    $affichage = $ligne['ville'];
+                    $norm = $this->normaliser($affichage);
+                    if (!isset($this->villes[$norm])) {
+                        $this->villes[$norm] = $affichage;
+                    }
+                }
+            }catch(Exception $e){
+                die("Erreur: ".$e->getMessage());
+            } 
+        }
+    }
+
+    //nalkaw el user ala ema dwe yahki
+    public function trouverMarque($question){
+        $this->chargerVocabulaire();
+
+        $mots = preg_split('/\s+/', $this->normaliser($question), -1, PREG_SPLIT_NO_EMPTY);
+        $meilleure = null;
+        $meilleureDistance = 99;
+
+        foreach ($mots as $mot){
+            if (strlen($mot) < 4){
+                continue;
+            }
+            foreach ($this->marques as $norm => $affichage){
+                if ($mot[0] !== $norm[0]){ 
+                    continue; 
+                }
+                $d = levenshtein($mot, $norm);
+                $tolerance = (strlen($norm) >= 8) ? 2 : 1;
+                if($d <= $tolerance && $d < $meilleureDistance){
+                    $meilleure = $affichage;
+                    $meilleureDistance = $d;
+                }
+            }
+        }
+        return $meilleure;
+    }
+
+    //nalkaw user ala ema pharmacie yahki
+    public function trouverVille($question){
+        $this->chargerVocabulaire();
+
+        $q = ' ' . $this->normaliser($question) . ' ';
+        $mots = preg_split('/\s+/', $q, -1, PREG_SPLIT_NO_EMPTY);
+        $meilleure = null;
+        $meilleureDistance = 99;
+
+        foreach ($this->villes as $norm => $affichage){
+            if (strpos($norm, ' ') !== false){
+                if(strpos($q, ' ' . $norm . ' ') !== false){
+                    return $affichage;
+                }
+            }else{
+                $tolerance = (strlen($norm) >= 5) ? 1 : 0;
+                foreach ($mots as $mot){
+                    if (strlen($mot) < 4){
+                        continue;
+                    }
+                    $d = levenshtein($mot, $norm);
+                    if($d <= $tolerance && $d < $meilleureDistance){
+                        $meilleure = $affichage;
+                        $meilleureDistance = $d;
+                    }
+                }
+            }
+        }
+        return $meilleure;
+    }
+
+    //fnc pour savoir el user yahki ala chnawa
+    public function repondre($question){
+        $res = $this->predireIntention($question);
+        $classe = $res['classe'];
+
+        switch ($classe) {
+            case 'salutation':
+                return $this->reponseSalutation();
+            case 'merci':
+                return $this->reponseMerci();
+            case 'pharmacie_ouverte':
+                return $this->reponsePharmacie($question);
+            case 'medicament_dispo':
+                return $this->reponseDisponibilite($question);
+            case 'posologie':
+                return $this->reponsePosologie($question);
+            case 'don_sang':
+                return $this->reponseDon($question);
+            default:
+                return $this->reponseNonComprise($classe);
+        }   
+    }
+
+    private function reponseSalutation(){
+        return[
+            'intention' => 'salutation',
+            'texte' => "Bonjour ! Je suis l'assistant de Carthage Santé. Je peux vous aider à trouver une pharmacie ouverte, un médicament, sa posologie ou une campagne de don de sang.",
+            'liens' => []
+        ];
+    }
+
+    private function reponseMerci(){
+        return [
+            'intention' => 'merci',
+            'texte' => "Avec plaisir ! N'hésitez pas si vous avez d'autres questions.",
+            'liens' => []
+        ];
+    }
+
+    private function reponsePharmacie($question){
+        $ville = $this->trouverVille($question);    
+        $pc = new pharmacieC();
+        $toute = $pc->ouvertesProches(null, null, 50);
+        $liste = [];
+        if($toute !== null){
+            foreach($toute as $p){
+                if($this->normaliser($p['ville']) !== $this->normaliser($ville)){
+                    continue ;
+                }
+                $liste[] = $p ;
+            }
+        }
+        $liste = array_slice($liste, 0, 5);
+        $LaVille = ($ville !== null) ? " à {$ville}" : "";
+
+        if(empty($liste)){
+            return [
+                'intention' => 'pharmacie_ouverte',
+                'texte' => "Aucune pharmacie n'est ouverte en ce moment{$LaVille}.",
+                'liens' => [
+                    ['texte' => 'Voir la carte', 'url' => 'carte.php']
+                ]
+            ];
+        }else{
+            $lignes = ["Pharmacies ouvertes en ce moment{$LaVille} :"];
+            $liens = [];
+
+            foreach ($liste as $p) {
+                $nom = $p['nom_officine'] ?? '';
+                $villeP = $p['ville'] ?? '';
+                $horaires = $p['horaires_ouverture'] ?? '';
+
+                $lignes[] = "- {$nom} ({$villeP}) — {$horaires}";
+                $liens[] = [
+                    'texte' => $nom,
+                    'url' => 'pharmacie.php?id=' . ($p['id_pharmacie'] ?? '')
+                ];
+            }
+
+            $liens[] = ['texte' => 'Voir la carte', 'url' => 'carte.php'];
+
+            return [
+                'intention' => 'pharmacie_ouverte',
+                'texte' => implode("\n", $lignes),
+                'liens' => $liens
+            ];
+        }
+    }
+
+    private function reponseDisponibilite($question){
+        $marque = $this->trouverMarque($question);
+
+        if($marque === null){
+            return [
+                'intention' => 'medicament_dispo',
+                'texte' => "De quel médicament parlez-vous ? Écrivez ou verifiez son nom!",
+                'liens' => []
+            ];
+        }
+
+        $rc = new rechercheC();
+        $toute = $rc->medicaments($marque);
+        $liste = [];
+        if($toute !== null){
+            foreach($toute as $p){
+                if($p['nb_pharmacies'] <= 0){
+                    continue ;
+                }
+                $liste[] = $p ;
+            }
+        }
+        
+        $liste = array_slice($liste, 0, 4);
+        if(empty($liste)){
+            return [
+                'intention' => 'pharmacie_ouverte',
+                'texte' => "{$marque} n'est actuellement disponible dans aucune pharmacie.",
+                'liens' => [
+                    ['texte' => 'Voir des alternatives', 'url' => 'recherche_medicament.php?nom=' . urlencode($marque)]
+                ]
+            ];
+        }else{
+            $lignes = ["Disponibilité pour {$marque} :"];
+            $liens = [];
+
+            foreach ($liste as $m) {
+                $nom = $m['nom'] ?? '';
+                $nb = (int) ($m['nb_pharmacies'] ?? 0);
+                $prix = number_format((float) ($m['prix_min'] ?? 0), 3, ',', ' ');
+
+                $lignes[] = "- {$nom} : à partir de {$prix} DT dans {$nb} pharmacie(s)";
+                $liens[] = [
+                    'texte' => "Voir les pharmacies : {$nom}",
+                    'url' => 'recherche_medicament.php?nom=' . urlencode($nom)
+                ];
+            }
+            return [
+                'intention' => 'medicament_dispo',
+                'texte' => implode("\n", $lignes),
+                'liens' => $liens
+            ];
+        }
+    }
+
+    private function reponsePosologie($question){
+        $marque = $this->trouverMarque($question);
+
+        if($marque === null){
+            return [
+                'intention' => 'posologie',
+                'texte' => "De quel médicament voulez-vous connaître la posologie ? Écrivez ou verifiez son nom!",
+                'liens' => []
+            ];
+        }
+
+        $db = config::getConnexion();
+        try{
+            $req = $db->prepare("SELECT nom, posologie FROM medicaments WHERE nom LIKE :n ORDER BY nom" );
+            $req->execute([
+                ":n" => $marque . '%'
+            ]);
+            $liste = $req->fetchAll();
+        }catch(Exception $e){
+            die("Error: ".$e->getMessage());
+        }
+
+        $liste = array_slice($liste, 0, 4);
+        if(empty($liste)){
+            return [
+                'intention' => 'posologie',
+                'texte' => "Je n'ai pas trouvé {$marque} dans notre catalogue.",
+                'liens' => []
+            ];
+        }
+
+        foreach ($liste as $m) {
+            $nom = $m['nom'] ?? '';
+            $poso = trim($m['posologie']);
+
+            if(empty($poso)){
+                $lignes[] = "- {$nom} : la posologie n'est pas encore renseignée. Demandez conseil à votre pharmacien ou à votre médecin.";
+            }else{
+                $lignes[] = "- {$nom} : {$poso}";
+            }
+
+            $liens[] = [
+                'texte' => "Voir les pharmacies : {$nom}",
+                'url' => 'recherche_medicament.php?nom=' . urlencode($nom)
+            ];
+        }
+        if(!empty($poso)){
+                $lignes[] = "- Ces informations sont données à titre indicatif : suivez l'avis de votre médecin ou de votre pharmacien, surtout pour un enfant, une femme enceinte ou en cas de traitement en cours.";
+            }
+        return [
+            'intention' => 'posologie',
+            'texte' => implode("\n", $lignes),
+            'liens' => $liens
+        ];
+
+        
+
+    }
+
+    private function reponseDon($question){
+        return [
+            'intention' => 'don_sang',
+            'texte' => "(bientôt) campagnes de don de sang",
+            'liens' => []
+        ];
+    }
+
+    private function reponseNonComprise($intention = 'inconnu'){
+        return [
+            'intention' => $intention,
+            'texte' => "Je n'ai pas bien compris votre question. Voici ce que je sais faire : trouver une pharmacie ouverte, savoir si un médicament est disponible, donner sa posologie, ou vous parler des campagnes de don de sang.",
+            'liens' => []
+        ];
+    }
+
+}
+?>
