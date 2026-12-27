@@ -212,6 +212,11 @@ class chatbotC{
 
     //fnc pour savoir el user yahki ala chnawa
     public function repondre($question){
+        //keni urgence fama njewbou bel urgence w nkosou
+        if ($this->estUrgence($question)) {
+            return $this->reponseUrgence();
+        }
+
         $res = $this->predireIntention($question);
         $classe = $res['classe'];
 
@@ -231,6 +236,41 @@ class chatbotC{
             default:
                 return $this->reponseNonComprise($classe);
         }   
+    }
+
+    //nchoufou ken fama urgence fel quest
+    private function estUrgence($question){
+        $q = ' ' . $this->normaliser($question) . ' ';
+
+        $signes = [
+            'urgence',
+            'urgent',
+            'samu',
+            'ambulance',
+            'empoisonnement',
+            'surdose',
+            'overdose',
+            'intoxication',
+            'avale trop',
+            'douleur poitrine',
+            'mal a la poitrine',
+            'ne respire plus',
+            'difficulte a respirer',
+            'perdu connaissance',
+            'inconscient',
+            'convulsion',
+            'hemorragie',
+            'saigne beaucoup',
+            'suicide'
+        ];
+
+        foreach ($signes as $signe) {
+            if (strpos($q, ' ' . $signe . ' ') !== false) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function reponseSalutation(){
@@ -256,8 +296,8 @@ class chatbotC{
         $liste = [];
         if($toute !== null){
             foreach($toute as $p){
-                if($this->normaliser($p['ville']) !== $this->normaliser($ville)){
-                    continue ;
+                if ($ville !== null && $this->normaliser($p['ville']) !== $this->normaliser($ville)) {
+                    continue;
                 }
                 $liste[] = $p ;
             }
@@ -414,10 +454,61 @@ class chatbotC{
     }
 
     private function reponseDon($question){
+        $ville = $this->trouverVille($question);
+        $rc = new rechercheC();
+        $toute = $rc->campagnes('');
+        $liste = [];
+
+        foreach($toute as $c){
+            if($ville !== null){
+                if($this->normaliser($c['ville']) !== $this->normaliser($ville)){
+                    continue ;
+                }
+            }
+            $liste[] = $c;
+        }
+        $liste = array_slice($liste, 0, 3);
+        $LaVille = ($ville !== null) ? " à {$ville}" : "";
+
+        if(empty($liste)){
+            return [
+                'intention' => 'don_sang',
+                'texte' => "Aucune campagne de don de sang n'est prévue pour le moment{$LaVille}",
+                'liens' => [
+                    ['texte' => "Voir les campagnes",
+                    'url' => 'campagnes_don.php']
+                ]
+            ];
+        }
+
+        $lignes = ["Campagne de don de sang prévue pour le moment{$LaVille} :"];
+        $liens = [];
+
+        foreach ($liste as $c){
+            $nom = $c['titre'] ?? '';
+            $villeP = $c['ville'] ?? '';
+            $lieu = $c['lieu'] ?? '';
+            $place = max(0, $c['nb_places'] - $c['nb_inscrits']);
+            $date = date('d/m/Y', strtotime($c['date_campagne']));
+            $deb = substr($c['heure_debut'], 0, 5);
+            $fin = substr($c['heure_fin'], 0, 5);
+
+
+            $lignes[] = "- {$nom} — {$lieu} — ({$villeP}) — le {$date} de {$deb} à {$fin} — {$place} place(s) restante(s)";
+            if($place > 0){
+                $liens[] = [
+                    'texte' => "S'inscrire : $nom",
+                    'url' => 'inscription_don.php?id_campagne=' . ($c['id_campagne'] ?? '')
+                ];
+            }
+        }
+
+        $liens[] = ['texte' => 'Toutes les campagnes', 'url' => 'campagnes_don.php'];
+
         return [
             'intention' => 'don_sang',
-            'texte' => "(bientôt) campagnes de don de sang",
-            'liens' => []
+            'texte' => implode("\n", $lignes),
+            'liens' => $liens
         ];
     }
 
@@ -425,6 +516,14 @@ class chatbotC{
         return [
             'intention' => $intention,
             'texte' => "Je n'ai pas bien compris votre question. Voici ce que je sais faire : trouver une pharmacie ouverte, savoir si un médicament est disponible, donner sa posologie, ou vous parler des campagnes de don de sang.",
+            'liens' => []
+        ];
+    }
+
+    private function reponseUrgence(){
+        return [
+            'intention' => 'urgence',
+            'texte' => "Si vous ou une autre personne êtes en danger, appelez immédiatement le 190 (SAMU) ou rendez-vous aux urgences les plus proches. Je suis un assistant du site et je ne peux pas évaluer une situation médicale.",
             'liens' => []
         ];
     }
