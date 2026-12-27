@@ -3,7 +3,7 @@
     <i class="bi bi-chat-dots-fill" aria-hidden="true"></i>
 </button>
 
-<section id="chatbot-fenetre" class="chatbot-fenetre" role="dialog" aria-label="Assistant Carthage Santé" hidden>
+<div id="chatbot-fenetre" class="chatbot-fenetre" role="dialog" aria-label="Assistant Carthage Santé" hidden>
     <header class="chatbot-entete">
         <div class="chatbot-avatar"><i class="bi bi-heart-pulse-fill" aria-hidden="true"></i></div>
         <div class="chatbot-titre">
@@ -31,4 +31,4 @@
         </button>
     </form>
     <p class="chatbot-avis">Assistant automatique : il ne remplace pas un avis médical. Urgence : 190.</p>
-</section>
+</div>

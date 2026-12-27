@@ -122,6 +122,9 @@ class chatbotC{
                     }
                     $affichage = explode(' ', $ligne['nom'])[0];
                     $norm = $this->normaliser($affichage);
+                    if ($norm === '') {
+                        continue;
+                    }
                     if (!isset($this->marques[$norm])) {
                         $this->marques[$norm] = $affichage;
                     }
@@ -142,6 +145,9 @@ class chatbotC{
                     }
                     $affichage = $ligne['ville'];
                     $norm = $this->normaliser($affichage);
+                    if ($norm === '') {
+                        continue;
+                    }
                     if (!isset($this->villes[$norm])) {
                         $this->villes[$norm] = $affichage;
                     }
@@ -261,7 +267,15 @@ class chatbotC{
             'convulsion',
             'hemorragie',
             'saigne beaucoup',
-            'suicide'
+            'suicide',
+            'urgences',
+            'douleur a la poitrine',
+            'douleurs poitrine',
+            'crise cardiaque',
+            'arret cardiaque',
+            'n arrive pas a respirer',
+            'etouffe',
+            'se suicider'
         ];
 
         foreach ($signes as $signe) {
@@ -365,7 +379,7 @@ class chatbotC{
         $liste = array_slice($liste, 0, 4);
         if(empty($liste)){
             return [
-                'intention' => 'pharmacie_ouverte',
+                'intention' => 'medicament_dispo',
                 'texte' => "{$marque} n'est actuellement disponible dans aucune pharmacie.",
                 'liens' => [
                     ['texte' => 'Voir des alternatives', 'url' => 'recherche_medicament.php?nom=' . urlencode($marque)]
@@ -425,9 +439,11 @@ class chatbotC{
             ];
         }
 
+        $lignes = [];
+        $liens = [];
         foreach ($liste as $m) {
             $nom = $m['nom'] ?? '';
-            $poso = trim($m['posologie']);
+            $poso = trim($m['posologie'] ?? '');
 
             if(empty($poso)){
                 $lignes[] = "- {$nom} : la posologie n'est pas encore renseignée. Demandez conseil à votre pharmacien ou à votre médecin.";
@@ -473,7 +489,7 @@ class chatbotC{
         if(empty($liste)){
             return [
                 'intention' => 'don_sang',
-                'texte' => "Aucune campagne de don de sang n'est prévue pour le moment{$LaVille}",
+                'texte' => "Aucune campagne de don de sang n'est prévue pour le moment{$LaVille}.",
                 'liens' => [
                     ['texte' => "Voir les campagnes",
                     'url' => 'campagnes_don.php']
@@ -481,7 +497,7 @@ class chatbotC{
             ];
         }
 
-        $lignes = ["Campagne de don de sang prévue pour le moment{$LaVille} :"];
+        $lignes = ["Campagnes de don de sang prévues pour le moment{$LaVille} :"];
         $liens = [];
 
         foreach ($liste as $c){
