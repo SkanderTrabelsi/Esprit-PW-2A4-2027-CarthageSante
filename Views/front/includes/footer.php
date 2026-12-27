@@ -105,7 +105,7 @@ if (in_array(basename($_SERVER['SCRIPT_NAME']), $pagesSang, true)):
 </a>
 <style>
     #bulle-ia {
-        position: fixed; right: 20px; bottom: 90px; z-index: 1050;
+        position: fixed; left: 20px; bottom: 90px; z-index: 1050;
         width: 62px; height: 62px; border-radius: 50%;
         display: flex; align-items: center; justify-content: center;
         background: #dc3545; color: #fff; font-size: 28px;
