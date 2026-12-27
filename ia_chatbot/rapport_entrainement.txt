@@ -27,4 +27,4 @@ salutation           0   0   0   0   0   0   4
 
 Phrases du test manuel mal comprises : 0
 
-Modele final : 1226 phrases, 5280 morceaux de mots, 7 intentions
+Modele final : 1215 phrases, 5478 morceaux de mots, 7 intentions
