@@ -292,38 +292,6 @@ function lienRdvAccueil($idMedecin) {
       </section>
     <!-- /Carte -->
 
-    <!-- ===== PHARMACIES OUVERTES : les 6 plus proches (donnees de la base) ===== -->
-      <section id="pharmacies-ouvertes" class="find-a-doctor section">
-
-        <div class="container section-title" data-aos="fade-up">
-          <h2>Pharmacies ouvertes en ce moment</h2>
-          <p id="pharmacies-message">Partagez votre position pour voir les pharmacies ouvertes les plus proches de vous. Elle n'est ni enregistrée ni partagée.</p>
-        </div>
-
-        <div class="container" data-aos="fade-up" data-aos-delay="100">
-
-          <div class="text-center mb-4">
-            <button type="button" id="btn-position" class="btn-site d-none">
-              <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>Autour de moi
-            </button>
-          </div>
-
-          <!-- cartes : le JS remplace le contenu quand la position est connue -->
-          <div id="pharmacies-liste">
-            <?php require_once './includes/cartes_pharmacies.php'; ?>
-          </div>
-
-          <div class="text-center mt-5">
-            <a href="liste_pharmacie.php" class="btn-view-all">
-              Voir toutes les pharmacies
-              <i class="bi bi-arrow-right"></i>
-            </a>
-          </div>
-
-        </div>
-      </section>
-    <!-- /Pharmacies ouvertes -->
-
     <!-- ===== TROUVER UN MEDECIN : recherche + 6 medecins (donnees de la base) ===== -->
       <section id="find-a-doctor" class="find-a-doctor section">
 
@@ -443,6 +411,38 @@ function lienRdvAccueil($idMedecin) {
         </div>
       </section>
     <!-- /Trouver un medecin -->
+
+    <!-- ===== PHARMACIES OUVERTES : les 6 plus proches (donnees de la base) ===== -->
+      <section id="pharmacies-ouvertes" class="find-a-doctor section">
+
+        <div class="container section-title" data-aos="fade-up">
+          <h2>Pharmacies ouvertes en ce moment</h2>
+          <p id="pharmacies-message">Partagez votre position pour voir les pharmacies ouvertes les plus proches de vous. Elle n'est ni enregistrée ni partagée.</p>
+        </div>
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+          <div class="text-center mb-4">
+            <button type="button" id="btn-position" class="btn-site d-none">
+              <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>Autour de moi
+            </button>
+          </div>
+
+          <!-- cartes : le JS remplace le contenu quand la position est connue -->
+          <div id="pharmacies-liste">
+            <?php require_once './includes/cartes_pharmacies.php'; ?>
+          </div>
+
+          <div class="text-center mt-5">
+            <a href="liste_pharmacie.php" class="btn-view-all">
+              Voir toutes les pharmacies
+              <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+
+        </div>
+      </section>
+    <!-- /Pharmacies ouvertes -->
 
     <!-- ===== APPEL A L'ACTION + points forts ===== -->
       <section id="call-to-action" class="call-to-action section light-background">
