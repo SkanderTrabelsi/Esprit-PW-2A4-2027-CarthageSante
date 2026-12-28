@@ -51,6 +51,7 @@ def analyser_evolution(donnees):
 
 
 # Détection statistique des variations inhabituelles
+
 def detecter_variations_inhabituelles(donnees):
 
     parametres = [
@@ -63,6 +64,15 @@ def detecter_variations_inhabituelles(donnees):
 
     alertes = {}
 
+    # Seuils de variation à vérifier par paramètre
+    seuils = {
+        "poids": 5,
+        "tension_systolique": 20,
+        "tension_diastolique": 15,
+        "glycemie": 0.3,
+        "frequence_cardiaque": 20
+    }
+
     for parametre in parametres:
 
         valeurs = [
@@ -71,38 +81,21 @@ def detecter_variations_inhabituelles(donnees):
             if ligne.get(parametre) is not None
         ]
 
-        # Il faut au moins 6 mesures pour comparer
-        if len(valeurs) < 6:
+        # Il faut au moins 2 mesures
+        if len(valeurs) < 2:
             alertes[parametre] = {
                 "statut": "historique_insuffisant",
                 "variation_recente": None
             }
             continue
 
-        # Calculer les variations entre mesures successives
-        variations = [
-            valeurs[i] - valeurs[i - 1]
-            for i in range(1, len(valeurs))
-        ]
+        # Comparer les deux dernières mesures
+        ancienne_valeur = valeurs[-2]
+        derniere_valeur = valeurs[-1]
 
-        variations_precedentes = variations[:-1]
-        variation_recente = variations[-1]
+        variation = derniere_valeur - ancienne_valeur
 
-        # Calculer la médiane des variations précédentes
-        reference = median(variations_precedentes)
-
-        # Calculer la déviation absolue médiane (MAD)
-        ecarts = [
-            abs(v - reference)
-            for v in variations_precedentes
-        ]
-
-        mad = median(ecarts)
-
-        # Comparer la dernière variation à l'historique
-        seuil = 3 * 1.4826 * mad
-
-        inhabituelle = abs(variation_recente - reference) > seuil
+        inhabituelle = abs(variation) >= seuils[parametre]
 
         alertes[parametre] = {
             "statut": (
@@ -110,11 +103,13 @@ def detecter_variations_inhabituelles(donnees):
                 if inhabituelle
                 else "variation_habituelle"
             ),
-            "variation_recente": round(variation_recente, 2),
-            "variation_reference": round(reference, 2)
+            "ancienne_valeur": ancienne_valeur,
+            "derniere_valeur": derniere_valeur,
+            "variation_recente": round(variation, 2)
         }
 
     return alertes
+
 
 
 if __name__ == "__main__":
