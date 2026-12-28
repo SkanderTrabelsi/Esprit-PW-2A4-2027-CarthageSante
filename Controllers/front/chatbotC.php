@@ -2,11 +2,13 @@
 require_once __DIR__ . '/../../db.php';
 require_once __DIR__ . '/pharmacieC.php';
 require_once __DIR__ . '/rechercheC.php';
+require_once __DIR__ . '/chatbotQuestionC.php';
 
 class chatbotC{
     private $modele = [];
     private $marques = null;
     private $villes = null;
+    private $specialites = null;
 
     //nal9aw el modele (fichier json eli 3mellou python)
     public function __construct(){
@@ -15,10 +17,6 @@ class chatbotC{
             die("Modele introuvable : lancez reentrainer.bat dans ia_chatbot");
         }
         $this->modele = json_decode(file_get_contents($chemin), true);
-    }
-
-    public function getTests(){
-        return $this->modele['tests'];
     }
 
     //meme normalisation que normaliser.py : minuscules, sans accents, tout sauf a-z et 0-9 devient espace
@@ -107,7 +105,7 @@ class chatbotC{
 
     //njibou les donnee mel bd mara bark
     public function chargerVocabulaire(){
-        if($this->marques !== null && $this->villes !== null){
+        if($this->marques !== null && $this->villes !== null && $this->specialites !== null){
             return;
         }
         //ken marque dwe fer8a
@@ -150,6 +148,29 @@ class chatbotC{
                     }
                     if (!isset($this->villes[$norm])) {
                         $this->villes[$norm] = $affichage;
+                    }
+                }
+            }catch(Exception $e){
+                die("Erreur: ".$e->getMessage());
+            } 
+        }
+        //ken specialliter fer8a
+        if($this->specialites === null){
+            $db = config::getConnexion();
+            try{
+                $this->specialites = [];
+                $req = $db->query("SELECT DISTINCT specialite FROM medecins");
+                foreach($req->fetchAll() as $ligne){
+                    if (empty($ligne['specialite'])){
+                        continue;
+                    }
+                    $affichage = $ligne['specialite'];
+                    $norm = $this->normaliser($affichage);
+                    if ($norm === '') {
+                        continue;
+                    }
+                    if (!isset($this->specialites[$norm])) {
+                        $this->specialites[$norm] = $affichage;
                     }
                 }
             }catch(Exception $e){
@@ -216,6 +237,59 @@ class chatbotC{
         return $meilleure;
     }
 
+    //nalkaw user ala ema spacialite yahki
+    public function trouverSpecialite($question){
+        $this->chargerVocabulaire();
+
+        $exclus = ['medecine', 'medecin', 'docteur'];  
+        $synonymes = [
+            'dentiste'       => 'dentaire',
+            'dentaire'       => 'dentaire',
+            'generaliste'    => 'generale',
+            'pediatre'       => 'pediatrie',
+            'dermatologue'   => 'dermatologie',
+            'gynecologue'    => 'gynecologie',
+            'obstetricien'   => 'obstetrique',
+            'orthopediste'   => 'orthopedie',
+            'traumatologue'  => 'traumatologie',
+            'urologue'       => 'urologie',
+            'psychiatre'     => 'psychiatrie',
+            'endocrinologue' => 'endocrinologie',
+            'nephrologue'    => 'nephrologie',
+            'chirurgien'     => 'chirurgie',
+            'orl'            => 'oto',
+            'kine'           => 'readaptation',
+            'kinesitherapeute' => 'readaptation',
+            'tbib'           => 'generale',
+            'tabib'          => 'generale'
+        ];
+        $mots = preg_split('/\s+/', $this->normaliser($question), -1, PREG_SPLIT_NO_EMPTY);
+
+        foreach ($mots as $mot){
+            if (isset($synonymes[$mot])) {
+                $mot = $synonymes[$mot];
+            }
+            if (strlen($mot) < 5 || in_array($mot, $exclus, true)){
+                continue;
+            }
+            $prefixeMot = substr($mot, 0, 5);
+
+            foreach ($this->specialites as $norm => $affichage){
+                $motsSpecialite = preg_split('/\s+/', $norm, -1, PREG_SPLIT_NO_EMPTY);
+
+                foreach ($motsSpecialite as $motSpec) {
+                    if (strlen($motSpec) < 5 || in_array($motSpec, $exclus, true)) {
+                        continue;
+                    }
+                    if ($prefixeMot === substr($motSpec, 0, 5)) {
+                        return $affichage;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     //fnc pour savoir el user yahki ala chnawa
     public function repondre($question){
         //keni urgence fama njewbou bel urgence w nkosou
@@ -225,6 +299,11 @@ class chatbotC{
 
         $res = $this->predireIntention($question);
         $classe = $res['classe'];
+
+        //nsajlou les quest eli el model mafhemhomch w bad el admin inajem irenih alihom
+        if (($classe === 'inconnu' || $classe === 'hors_sujet') && $this->normaliser($question) !== '') {
+            (new chatbotQuestionC())->enregistrer($question, $this->normaliser($question), $classe, $res['proba']);
+        }
 
         switch ($classe) {
             case 'salutation':
@@ -239,6 +318,8 @@ class chatbotC{
                 return $this->reponsePosologie($question);
             case 'don_sang':
                 return $this->reponseDon($question);
+            case 'medecin':
+                return $this->reponseMedecin($question);
             default:
                 return $this->reponseNonComprise($classe);
         }   
@@ -290,7 +371,7 @@ class chatbotC{
     private function reponseSalutation(){
         return[
             'intention' => 'salutation',
-            'texte' => "Bonjour ! Je suis l'assistant de Carthage Santé. Je peux vous aider à trouver une pharmacie ouverte, un médicament, sa posologie ou une campagne de don de sang.",
+            'texte' => "Bonjour ! Je suis l'assistant de Carthage Santé. Je peux vous aider à trouver une pharmacie ouverte, un medecin, un médicament, sa posologie ou une campagne de don de sang.",
             'liens' => []
         ];
     }
@@ -316,7 +397,7 @@ class chatbotC{
                 $liste[] = $p ;
             }
         }
-        $liste = array_slice($liste, 0, 5);
+        $liste = array_slice($liste, 0, 3);
         $LaVille = ($ville !== null) ? " à {$ville}" : "";
 
         if(empty($liste)){
@@ -531,8 +612,73 @@ class chatbotC{
     private function reponseNonComprise($intention = 'inconnu'){
         return [
             'intention' => $intention,
-            'texte' => "Je n'ai pas bien compris votre question. Voici ce que je sais faire : trouver une pharmacie ouverte, savoir si un médicament est disponible, donner sa posologie, ou vous parler des campagnes de don de sang.",
+            'texte' => "Je n'ai pas bien compris votre question. Voici ce que je sais faire : trouver une pharmacie ouverte ou un medecin, savoir si un médicament est disponible, donner sa posologie, ou vous parler des campagnes de don de sang.",
             'liens' => []
+        ];
+    }
+
+    private function reponseMedecin($question){
+        $ville = $this->trouverVille($question);
+        $spec = $this->trouverSpecialite($question);
+
+        if($ville === null && $spec === null){
+            return [
+                'intention' => 'medecin',
+                'texte' => "Quelle spécialité cherchez-vous ?",
+                'liens' => [
+                    ['texte' => 'Voir tous les médecins', 'url' => 'liste_medecins.php']
+                ]
+            ];
+        }
+
+        $rc = new rechercheC();
+        $toute = $rc->medecins($spec ?? '');
+        $liste = [];
+        if($toute !== null){
+            foreach($toute as $m){
+                if ($ville !== null && $this->normaliser($m['ville']) !== $this->normaliser($ville)) {
+                    continue;
+                }
+                $liste[] = $m ;
+            }
+        }
+        $liste = array_slice($liste, 0, 3);
+        $LaVille = ($ville !== null) ? " à {$ville}" : "";
+
+        if(empty($liste)){
+            return [
+                'intention' => 'medecin',
+                'texte' => "Aucun médecin trouvé pour cette recherche{$LaVille}.",
+                'liens' => [
+                    ['texte' => 'Voir tous les médecins', 'url' => 'liste_medecins.php']
+                ]
+            ];
+        }
+
+        $lignes = ["Médecin trouvé pour cette recherche{$LaVille} :"];
+        $liens = [];
+
+        foreach ($liste as $m) {
+            $nom = $m['nom'] ?? '';
+            $pnom = $m['prenom'] ?? '';
+            $spe = $m['specialite'] ?? '';
+            $villeP = $m['ville'] ?? '';
+            $horaires = $m['horaires_travail'] ?? '';
+
+            $lignes[] = "- Dr. {$pnom} {$nom}, {$spe}, {$villeP} — {$horaires}";
+            $liens[] = [
+                'texte' => 'Réserver : Dr ' . $nom,
+                'url' => 'add_rdv.php?id_medecin=' . ($m['id_medecin'] ?? '')
+            ];
+        }
+
+        $urlListe = $spec !== null ? 'liste_medecins.php?specialite=' . urlencode($spec) : 'liste_medecins.php';
+        $liens[] = ['texte' => 'Voir tous les médecins', 'url' => $urlListe];
+
+        return [
+            'intention' => 'medecin',
+            'texte' => implode("\n", $lignes),
+            'liens' => $liens
         ];
     }
 
@@ -543,6 +689,5 @@ class chatbotC{
             'liens' => []
         ];
     }
-
 }
 ?>

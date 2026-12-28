@@ -59,7 +59,8 @@ class medecinC{
         $db = config::getConnexion();
         try{
             $req = $db->prepare("INSERT INTO medecins 
-            VALUES(NULL,:idu,:s,:n,:a,:v,:la,:lo,:h,DEFAULT)" );
+            (id_utilisateur, specialite, num_ordre_medecin, adresse_cabinet, ville, latitude, longitude, horaires_travail, teleconsultation_active, disponible)
+            VALUES(:idu,:s,:n,:a,:v,:la,:lo,:h,DEFAULT,DEFAULT)" );
             $req->execute([
                 ":idu" => $m->id_utilisateur ,
                 ":s" => $m->specialite,

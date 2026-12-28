@@ -1,4 +1,3 @@
-//assistant carthage sante : tout est dans une fonction pour ne pas entrer en conflit avec les autres scripts
 (function () {
     const boutonOuvrir = document.getElementById("chatbot-ouvrir");
     const fenetre = document.getElementById("chatbot-fenetre");
@@ -17,7 +16,7 @@
     let enCours = false;       //vrai tant qu'on attend une reponse (evite le double envoi)
     let historique = [];       //les messages de la conversation (gardes dans le navigateur)
 
-    //enregistrer la conversation pour qu'elle survive au changement de page
+    //enregistrer la conversation bech tokod hata kid  nbadlou el page
     function sauvegarder() {
         try {
             sessionStorage.setItem(CLE_HISTORIQUE, JSON.stringify(historique));
@@ -84,6 +83,7 @@
         if (historique.length === 0) {
             ajouterMessage("bot", "Bonjour ! Je suis l'assistant de Carthage Santé. Que puis-je faire pour vous ?", []);
         }
+        zoneMessages.scrollTop = zoneMessages.scrollHeight;
         champ.focus();
     }
 

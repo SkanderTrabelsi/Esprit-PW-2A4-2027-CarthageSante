@@ -243,3 +243,7 @@
     border-radius: 0;
   }
 }
+
+.chatbot-fenetre[hidden] {
+  display: none !important;
+}
