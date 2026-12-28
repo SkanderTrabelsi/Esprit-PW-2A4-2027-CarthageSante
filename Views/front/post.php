@@ -13,6 +13,8 @@ require_once __DIR__ . '/../../controllers/front/ReponsePostController.php';
 $postCtrl = new PostController();
 $repCtrl  = new ReponsePostController();
 $idUser   = isset($_SESSION['id_utilisateur']) ? (int) $_SESSION['id_utilisateur'] : null;
+$pageTitle   = "Discussion";
+$currentPage = "forum";
 $e        = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 
 // ---------- Le post doit exister et être public ----------
@@ -76,18 +78,43 @@ unset($_SESSION['flash_ok'], $_SESSION['flash_error']);
 $reponses = $repCtrl->liste_reponses($idPost, $idUser);
 $editId   = (int) ($_GET['edit'] ?? 0); // ?edit=ID_REPONSE → affiche le formulaire de modification
 
-if (file_exists(__DIR__ . '/includes/head.php')) {
-    include __DIR__ . '/includes/head.php';
-}
-if (file_exists(__DIR__ . '/includes/header.php')) {
-    include __DIR__ . '/includes/header.php';
-}
-if (file_exists(__DIR__ . '/includes/navbar.php')) {
-    include __DIR__ . '/includes/navbar.php';
-}
 ?>
-<div class="container py-5">
-    <a href="forum.php" class="btn btn-sm btn-outline-secondary mb-4">&larr; Retour au forum</a>
+<!DOCTYPE html>
+<html lang="fr">
+
+<?php require_once __DIR__ . '/includes/head.php'; ?>
+
+<body class="index-page">
+<link href="../assets/css/forum.css" rel="stylesheet">
+<?php require_once __DIR__ . '/includes/spinner.php'; ?>
+<?php require_once __DIR__ . '/includes/navbar.php'; ?>
+
+<main class="main forum-page">
+    <!-- Titre de la page -->
+    <div class="page-title page-title-compact">
+        <div class="heading">
+            <div class="container">
+                <div class="row d-flex justify-content-center text-center">
+                    <div class="col-lg-8">
+                        <h1 class="heading-title">Discussion</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <nav class="breadcrumbs">
+            <div class="container">
+                <ol>
+                    <li><a href="index.php">Home</a></li>
+                    <li><a href="forum.php">Forum</a></li>
+                    <li class="current">Discussion</li>
+                </ol>
+            </div>
+        </nav>
+    </div>
+
+    <section class="find-a-doctor section">
+        <div class="container">
+    <a href="forum.php" class="btn btn-sm btn-forum-outline mb-4">&larr; Retour au forum</a>
 
     <?php if ($flashOk): ?>
         <div class="alert alert-success"><?= $e($flashOk) ?></div>
@@ -97,7 +124,7 @@ if (file_exists(__DIR__ . '/includes/navbar.php')) {
     <?php endif; ?>
 
     <!-- Le post -->
-    <div class="card mb-4" id="post-<?= (int) $post['id_post'] ?>">
+    <div class="card forum-card mb-4" id="post-<?= (int) $post['id_post'] ?>">
         <div class="card-body">
             <div class="d-flex justify-content-between">
                 <h4 class="card-title mb-1">
@@ -123,7 +150,7 @@ if (file_exists(__DIR__ . '/includes/navbar.php')) {
             ?>
 
             <?php if ($idUser === (int) $post['id_utilisateur']): ?>
-                <a href="edit_post.php?id=<?= (int) $post['id_post'] ?>" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                <a href="edit_post.php?id=<?= (int) $post['id_post'] ?>" class="btn btn-sm btn-forum-outline">Modifier</a>
             <?php endif; ?>
         </div>
     </div>
@@ -133,7 +160,7 @@ if (file_exists(__DIR__ . '/includes/navbar.php')) {
 
     <?php foreach ($reponses as $r): ?>
         <?php $mine = ($idUser === (int) $r['id_utilisateur']); ?>
-        <div class="card mb-2" id="reponse-<?= (int) $r['id_reponse_post'] ?>">
+        <div class="card forum-card mb-2" id="reponse-<?= (int) $r['id_reponse_post'] ?>">
             <div class="card-body">
                 <div class="d-flex justify-content-between">
                     <strong>
@@ -153,8 +180,8 @@ if (file_exists(__DIR__ . '/includes/navbar.php')) {
                         <input type="hidden" name="id_post" value="<?= $idPost ?>">
                         <input type="hidden" name="id_reponse_post" value="<?= (int) $r['id_reponse_post'] ?>">
                         <textarea name="contenu" rows="3" class="form-control mb-2" required><?= $e($r['contenu']) ?></textarea>
-                        <button type="submit" class="btn btn-sm btn-primary">Enregistrer</button>
-                        <a href="post.php?id=<?= $idPost ?>" class="btn btn-sm btn-outline-secondary">Annuler</a>
+                        <button type="submit" class="btn btn-sm btn-forum">Enregistrer</button>
+                        <a href="post.php?id=<?= $idPost ?>" class="btn btn-sm btn-forum-outline">Annuler</a>
                     </form>
                 <?php else: ?>
                     <p class="mt-2 mb-2"><?= nl2br($e($r['contenu'])) ?></p>
@@ -173,7 +200,7 @@ if (file_exists(__DIR__ . '/includes/navbar.php')) {
 
                     <?php if ($mine): ?>
                         <a href="post.php?id=<?= $idPost ?>&edit=<?= (int) $r['id_reponse_post'] ?>"
-                           class="btn btn-sm btn-outline-secondary">Modifier</a>
+                           class="btn btn-sm btn-forum-outline">Modifier</a>
                         <form method="post" action="post.php?id=<?= $idPost ?>" class="d-inline"
                               onsubmit="return confirm('Supprimer cette réponse ?');">
                             <input type="hidden" name="action" value="delete_reponse">
@@ -189,7 +216,7 @@ if (file_exists(__DIR__ . '/includes/navbar.php')) {
 
     <!-- Nouvelle réponse -->
     <?php if ($idUser): ?>
-        <form method="post" action="post.php?id=<?= $idPost ?>" class="card card-body mt-4" id="form-new-reponse">
+        <form method="post" action="post.php?id=<?= $idPost ?>" class="card forum-card card-body mt-4" id="form-new-reponse">
             <input type="hidden" name="action" value="add_reponse">
             <input type="hidden" name="id_post" value="<?= $idPost ?>">
 
@@ -200,10 +227,10 @@ if (file_exists(__DIR__ . '/includes/navbar.php')) {
                      data-contexte="reponse"
                      data-target-textarea="#contenu_reponse">
                     <div class="d-flex flex-wrap align-items-center gap-2">
-                        <button type="button" class="btn btn-sm btn-outline-primary js-btn-voice">
+                        <button type="button" class="btn btn-sm btn-forum-outline js-btn-voice">
                             🎤 Analyse vocale
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-success js-btn-ai" disabled>
+                        <button type="button" class="btn btn-sm btn-forum-outline js-btn-ai" disabled>
                             ✨ Analyser &amp; rédiger par IA
                         </button>
                         <small class="text-muted js-voice-status"></small>
@@ -215,19 +242,19 @@ if (file_exists(__DIR__ . '/includes/navbar.php')) {
                           placeholder="Cliquez sur Analyse vocale et parlez, ou rédigez votre réponse..." required></textarea>
             </div>
 
-            <button type="submit" class="btn btn-primary">Répondre</button>
+            <button type="submit" class="btn btn-forum">Répondre</button>
         </form>
     <?php else: ?>
         <p class="alert alert-info mt-4"><a href="login.php">Connectez-vous</a> pour répondre.</p>
     <?php endif; ?>
-</div>
+        </div>
+    </section>
+</main>
 
+<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php require_once __DIR__ . '/includes/scripts.php'; ?>
 <script src="../assets/js/forum-voice-ai.js"></script>
 
-<?php
-if (file_exists(__DIR__ . '/includes/footer.php')) {
-    include __DIR__ . '/includes/footer.php';
-}
-if (file_exists(__DIR__ . '/includes/scripts.php')) {
-    include __DIR__ . '/includes/scripts.php';
-}
+</body>
+
+</html>

@@ -11,6 +11,8 @@ require_once __DIR__ . '/../../controllers/front/PostController.php';
 
 $postCtrl = new PostController();
 $idUser   = isset($_SESSION['id_utilisateur']) ? (int) $_SESSION['id_utilisateur'] : null;
+$pageTitle   = "Forum";
+$currentPage = "forum";
 $e        = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 
 // ---------- Actions (POST) : ajouter / supprimer ----------
@@ -59,20 +61,42 @@ if (!in_array($type, ['question', 'information'], true)) {
 }
 $posts = $postCtrl->liste_posts($type, $idUser);
 
-if (file_exists(__DIR__ . '/includes/head.php')) {
-    include __DIR__ . '/includes/head.php';
-}
-if (file_exists(__DIR__ . '/includes/header.php')) {
-    include __DIR__ . '/includes/header.php';
-}
-if (file_exists(__DIR__ . '/includes/navbar.php')) {
-    include __DIR__ . '/includes/navbar.php';
-}
 ?>
+<!DOCTYPE html>
+<html lang="fr">
 
-<div class="container py-5">
-    <h1 class="mb-4">Forum Carthage Santé</h1>
+<?php require_once __DIR__ . '/includes/head.php'; ?>
 
+<body class="index-page">
+<link href="../assets/css/forum.css" rel="stylesheet">
+<?php require_once __DIR__ . '/includes/spinner.php'; ?>
+<?php require_once __DIR__ . '/includes/navbar.php'; ?>
+
+<main class="main forum-page">
+    <!-- Titre de la page -->
+    <div class="page-title page-title-compact">
+        <div class="heading">
+            <div class="container">
+                <div class="row d-flex justify-content-center text-center">
+                    <div class="col-lg-8">
+                        <h1 class="heading-title">Forum Carthage Santé</h1>
+                        <p class="mb-0">Posez vos questions et partagez des informations sur la santé</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <nav class="breadcrumbs">
+            <div class="container">
+                <ol>
+                    <li><a href="index.php">Home</a></li>
+                    <li class="current">Forum</li>
+                </ol>
+            </div>
+        </nav>
+    </div>
+
+    <section class="find-a-doctor section">
+        <div class="container">
     <?php if ($flashOk): ?>
         <div class="alert alert-success"><?= $e($flashOk) ?></div>
     <?php endif; ?>
@@ -81,15 +105,15 @@ if (file_exists(__DIR__ . '/includes/navbar.php')) {
     <?php endif; ?>
 
     <!-- Filtres -->
-    <div class="mb-4">
-        <a href="forum.php" class="btn btn-sm <?= $type === null ? 'btn-primary' : 'btn-outline-primary' ?>">Tous</a>
-        <a href="forum.php?type=question" class="btn btn-sm <?= $type === 'question' ? 'btn-primary' : 'btn-outline-primary' ?>">Questions</a>
-        <a href="forum.php?type=information" class="btn btn-sm <?= $type === 'information' ? 'btn-primary' : 'btn-outline-primary' ?>">Informations</a>
+    <div class="forum-filters mb-5">
+        <a href="forum.php" class="btn <?= $type === null ? 'btn-forum' : 'btn-forum-outline' ?>">Tous</a>
+        <a href="forum.php?type=question" class="btn <?= $type === 'question' ? 'btn-forum' : 'btn-forum-outline' ?>">Questions</a>
+        <a href="forum.php?type=information" class="btn <?= $type === 'information' ? 'btn-forum' : 'btn-forum-outline' ?>">Informations</a>
     </div>
 
     <!-- Nouveau post -->
     <?php if ($idUser): ?>
-        <form method="post" action="forum.php" class="card card-body mb-5" id="form-new-post">
+        <form method="post" action="forum.php" class="card forum-card card-body mb-5" id="form-new-post">
             <input type="hidden" name="action" value="add">
 
             <div class="mb-3">
@@ -108,10 +132,10 @@ if (file_exists(__DIR__ . '/includes/navbar.php')) {
                      data-target-textarea="#contenu"
                      data-target-type="#type">
                     <div class="d-flex flex-wrap align-items-center gap-2">
-                        <button type="button" class="btn btn-sm btn-outline-primary js-btn-voice">
+                        <button type="button" class="btn btn-sm btn-forum-outline js-btn-voice">
                             🎤 Analyse vocale
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-success js-btn-ai" disabled>
+                        <button type="button" class="btn btn-sm btn-forum-outline js-btn-ai" disabled>
                             ✨ Analyser &amp; rédiger par IA
                         </button>
                         <small class="text-muted js-voice-status"></small>
@@ -123,7 +147,7 @@ if (file_exists(__DIR__ . '/includes/navbar.php')) {
                           placeholder="Cliquez sur Analyse vocale et parlez, ou saisissez votre message..." required></textarea>
             </div>
 
-            <button type="submit" class="btn btn-primary">Publier</button>
+            <button type="submit" class="btn btn-forum">Publier</button>
         </form>
     <?php else: ?>
         <p class="alert alert-info">
@@ -137,7 +161,7 @@ if (file_exists(__DIR__ . '/includes/navbar.php')) {
     <?php endif; ?>
 
     <?php foreach ($posts as $p): ?>
-        <div class="card mb-3" id="post-<?= (int) $p['id_post'] ?>">
+        <div class="card forum-card mb-3" id="post-<?= (int) $p['id_post'] ?>">
             <div class="card-body">
                 <div class="d-flex justify-content-between">
                     <h5 class="card-title mb-1">
@@ -162,12 +186,12 @@ if (file_exists(__DIR__ . '/includes/navbar.php')) {
                 include __DIR__ . '/includes/reaction_buttons.php';
                 ?>
 
-                <a href="post.php?id=<?= (int) $p['id_post'] ?>" class="btn btn-sm btn-outline-primary">
+                <a href="post.php?id=<?= (int) $p['id_post'] ?>" class="btn btn-sm btn-forum-outline">
                     <?= (int) $p['nb_reponses'] ?> réponse(s) — Voir
                 </a>
 
                 <?php if ($idUser === (int) $p['id_utilisateur']): ?>
-                    <a href="edit_post.php?id=<?= (int) $p['id_post'] ?>" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                    <a href="edit_post.php?id=<?= (int) $p['id_post'] ?>" class="btn btn-sm btn-forum-outline">Modifier</a>
                     <form method="post" action="forum.php" class="d-inline"
                           onsubmit="return confirm('Supprimer ce post et toutes ses réponses ?');">
                         <input type="hidden" name="action" value="delete">
@@ -178,14 +202,14 @@ if (file_exists(__DIR__ . '/includes/navbar.php')) {
             </div>
         </div>
     <?php endforeach; ?>
-</div>
+        </div>
+    </section>
+</main>
 
+<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php require_once __DIR__ . '/includes/scripts.php'; ?>
 <script src="../assets/js/forum-voice-ai.js"></script>
 
-<?php
-if (file_exists(__DIR__ . '/includes/footer.php')) {
-    include __DIR__ . '/includes/footer.php';
-}
-if (file_exists(__DIR__ . '/includes/scripts.php')) {
-    include __DIR__ . '/includes/scripts.php';
-}
+</body>
+
+</html>
