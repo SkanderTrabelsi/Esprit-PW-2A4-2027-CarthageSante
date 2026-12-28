@@ -4,6 +4,36 @@ require_once __DIR__ . '/../../db.php';
 
 class historiqueC {
 
+    public static $exe = 'python';
+    private $derniereErreur = '';
+
+    private static function executable(): string {
+        $env = getenv('PYTHON_EXE');
+        if ($env && is_file($env)) {
+            return $env;
+        }
+        foreach (glob('C:\\Users\\*\\AppData\\Local\\Programs\\Python\\Python*\\python.exe') ?: [] as $chemin) {
+            if (is_file($chemin)) {
+                return $chemin;
+            }
+        }
+        foreach ([
+            'C:\\Program Files\\Python313\\python.exe',
+            'C:\\Program Files\\Python312\\python.exe',
+            'C:\\Python315\\python.exe',
+            'C:\\Python314\\python.exe',
+            'C:\\Python313\\python.exe',
+            'C:\\Python312\\python.exe',
+            'C:\\Python311\\python.exe',
+            'C:\\Python310\\python.exe',
+        ] as $chemin) {
+            if (is_file($chemin)) {
+                return $chemin;
+            }
+        }
+        return self::$exe;
+    }
+ 
     // Ajouter une action dans l'historique
     public function ajouterHistorique(
         $idDossier,
@@ -144,7 +174,7 @@ public function analyserAvecPython($idDossier) {
     $donnees = $this->donneesEvolution($idDossier);
 
     // 2. Définir les chemins Python et du script
-    $python = 'C:\\Program Files\\Python313\\python.exe';
+    $python = self::executable();
 
     $script = dirname(__DIR__, 2)
         . DIRECTORY_SEPARATOR
@@ -168,11 +198,13 @@ public function analyserAvecPython($idDossier) {
         2 => ["pipe", "w"]
     ];
 
-    $processus = proc_open(
+    $processus = @proc_open(
         $commande,
         $descripteurs,
         $pipes,
-        dirname(__DIR__, 2)
+        dirname(__DIR__, 2),
+        null,
+        ['bypass_shell' => true]
     );
 
     if (!is_resource($processus)) {

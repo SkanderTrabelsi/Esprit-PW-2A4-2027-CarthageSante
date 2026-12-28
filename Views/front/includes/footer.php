@@ -40,7 +40,10 @@
                 <h6>Services</h6>
                 <nav class="footer-nav">
                   <a href="liste_medecins.php">Medecin</a>
-                  <a href="#!">Pharmacies</a>
+                  <a href="liste_pharmacie.php">Pharmacies</a>
+                  <a href="recherche_medicament.php">Medicaments</a>
+                  <a href="don_sang.php">Don de sang</a>
+                  <a href="liste_medecins.php">Medecin</a>
                 </nav>
               </div>
             </div>
@@ -51,7 +54,7 @@
                 <nav class="footer-nav">
                   <a href="register.php">Créer un compte</a>
                   <a href="login.php">Se connecter</a>
-                  <a href="#!">Rejoindre la newsletter</a>
+                  <a href="carte.php">Nous contacter</a>
                 </nav>
               </div>
             </div>
@@ -105,7 +108,7 @@ if (in_array(basename($_SERVER['SCRIPT_NAME']), $pagesSang, true)):
 </a>
 <style>
     #bulle-ia {
-        position: fixed; right: 20px; bottom: 90px; z-index: 1050;
+        position: fixed; left: 20px; bottom: 90px; z-index: 1050;
         width: 62px; height: 62px; border-radius: 50%;
         display: flex; align-items: center; justify-content: center;
         background: #dc3545; color: #fff; font-size: 28px;
