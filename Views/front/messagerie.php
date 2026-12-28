@@ -362,6 +362,7 @@ $listeConversations = $ctrl->listeConversations(
 
 <!-- Main JS File -->
 <script src="../assets/js/main.js"></script>
+<script src="../assets/js/dark-mode.js"></script>   
 
 <!-- Fonction de correction -->
 <script>

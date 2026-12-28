@@ -2,7 +2,19 @@ import json
 import re
 import sys
 from pygrammalecte import grammalecte_text
+from spellchecker import SpellChecker
 
+_SPELL_FR = SpellChecker(language="fr")
+
+def _suggestions_fr(mot: str, limite: int = 8) -> list[str]:
+    nettoye = re.sub(r"[^A-Za-zÀ-ÿ'-]", "", mot).lower()
+    if not nettoye:
+        return []
+    candidats = _SPELL_FR.candidates(nettoye) or set()
+    return sorted(
+        candidats,
+        key=lambda c: (0 if c.startswith(nettoye[:2]) else 1, len(c), c),
+    )[:limite]
 
 def corriger_texte(texte):
     erreurs = []
@@ -31,6 +43,8 @@ def corriger_texte(texte):
         debut = getattr(erreur, "start", 0)
         fin = getattr(erreur, "end", 0)
         ligne = getattr(erreur, "line", texte.count("\n", 0, debut) + 1)
+        if not suggestions:
+            suggestions = _suggestions_fr(texte[debut:fin])
 
         erreurs.append({
             "ligne": ligne,

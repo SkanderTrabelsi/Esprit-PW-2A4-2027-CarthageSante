@@ -3,6 +3,45 @@
 
 class CorrectionTexte
 {
+    private static function trouverPython(string $racine): ?string
+    {
+        $env = getenv('PYTHON_EXE');
+        if ($env && is_file($env)) {
+            return $env;
+        }
+
+        $candidats = [
+            $racine . DIRECTORY_SEPARATOR . '.venv' . DIRECTORY_SEPARATOR . 'Scripts' . DIRECTORY_SEPARATOR . 'python.exe',
+            $racine . DIRECTORY_SEPARATOR . '.venv' . DIRECTORY_SEPARATOR . 'bin' . DIRECTORY_SEPARATOR . 'python',
+        ];
+
+        if (DIRECTORY_SEPARATOR === '\\') {
+            foreach (glob('C:\\Users\\*\\AppData\\Local\\Programs\\Python\\Python*\\python.exe') ?: [] as $chemin) {
+                $candidats[] = $chemin;
+            }
+            foreach ([
+                'C:\\Program Files\\Python313\\python.exe',
+                'C:\\Program Files\\Python312\\python.exe',
+                'C:\\Python313\\python.exe',
+                'C:\\Python312\\python.exe',
+            ] as $chemin) {
+                $candidats[] = $chemin;
+            }
+        } else {
+            $candidats[] = '/usr/bin/python3';
+            $candidats[] = '/usr/local/bin/python3';
+        }
+
+        foreach (array_unique($candidats) as $chemin) {
+            if (is_file($chemin)) {
+                return $chemin;
+            }
+        }
+
+        return null;
+    }
+
+
     public static function corriger(string $texte): array
     {
         $texte = trim($texte);
@@ -23,17 +62,29 @@ class CorrectionTexte
 
         $racine = dirname(__DIR__);
 
-        $python = $racine . '/.venv/Scripts/python.exe';
-        $script = $racine . '/python.dossier/correction_fr.py';
+        $python = self::trouverPython($racine);
 
-        if (!is_file($python) || !is_file($script)) {
+        $scriptsCandidats = [
+            $racine . DIRECTORY_SEPARATOR . 'python.dossier' . DIRECTORY_SEPARATOR . 'correction_fr.py',
+            $racine . DIRECTORY_SEPARATOR . 'python.dossier' . DIRECTORY_SEPARATOR . 'correction_fr_2.py',
+        ];
+        $script = null;
+        foreach ($scriptsCandidats as $candidat) {
+            if (is_file($candidat)) {
+                $script = $candidat;
+                break;
+            }
+        }
+
+        if ($python === null || $script === null) {
             return [
                 'success' => false,
                 'error' => 'Python ou le script de correction est introuvable.'
             ];
         }
 
-        $commande = [$python, $script];
+        $commande = [$python, '-X', 'utf8', $script];
+        $options = DIRECTORY_SEPARATOR === '\\' ? ['bypass_shell' => true] : [];
 
         $descripteurs = [
             0 => ['pipe', 'r'],
@@ -45,7 +96,9 @@ class CorrectionTexte
             $commande,
             $descripteurs,
             $pipes,
-            $racine
+            $racine,
+            null,
+            $options
         );
 
         if (!is_resource($processus)) {
