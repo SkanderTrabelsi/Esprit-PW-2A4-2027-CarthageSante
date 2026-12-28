@@ -1,16 +1,11 @@
-
-import sys
 import json
+import re
+import sys
 from pygrammalecte import grammalecte_text
-from grammalecte.graphspell.spellchecker import SpellChecker
-
-correcteur_orthographique = SpellChecker("fr")
 
 
 def corriger_texte(texte):
     erreurs = []
-    # Détection simple de "a" au lieu de "à"
-    import re
 
     for match in re.finditer(r"\ba\b(?=\s+(?:mal|la|le|les|tête|maison|l'école))", texte, re.IGNORECASE):
         debut = match.start()
@@ -28,26 +23,20 @@ def corriger_texte(texte):
         })
 
     for erreur in grammalecte_text(texte):
-  
+        suggestions = getattr(erreur, "suggestions", None)
+        if not isinstance(suggestions, list):
+            suggestions = [] if suggestions is None else [suggestions]
 
-        suggestions = getattr(erreur, "suggestions", [])
         type_erreur = getattr(erreur, "type", "autre")
-
-        if "Mot inconnu" in erreur.message and not suggestions:
-            mot = texte[erreur.start:erreur.end]
-            suggestions = list(correcteur_orthographique.suggest(mot))
-
-            if suggestions and isinstance(suggestions[0], list):
-                suggestions = suggestions[0]
-
-        debut = erreur.start
-        fin = erreur.end
+        debut = getattr(erreur, "start", 0)
+        fin = getattr(erreur, "end", 0)
+        ligne = getattr(erreur, "line", texte.count("\n", 0, debut) + 1)
 
         erreurs.append({
-            "ligne": erreur.line,
+            "ligne": ligne,
             "debut": debut,
             "fin": fin,
-            "message": erreur.message,
+            "message": getattr(erreur, "message", ""),
             "type": type_erreur,
             "mot_detecte": texte[debut:fin],
             "position_debut": debut,

@@ -1,3 +1,17 @@
+<?php
+//el bull ma todhorch fel les page hedhom
+$pagesSansChatbot = [
+    'login.php',
+    'register.php',
+    'completer-inscription.php',
+    'forgot-password.php',
+    'verif-2fa.php',
+];
+
+if (in_array(basename($_SERVER['SCRIPT_NAME']), $pagesSansChatbot, true)) {
+    return;
+}
+?>
 <!-- assistant Carthage Santé : bulle affichee sur toutes les pages du front -->
 <button type="button" id="chatbot-ouvrir" class="chatbot-bouton" aria-label="Ouvrir l'assistant Carthage Santé" aria-expanded="false">
     <i class="bi bi-chat-dots-fill" aria-hidden="true"></i>

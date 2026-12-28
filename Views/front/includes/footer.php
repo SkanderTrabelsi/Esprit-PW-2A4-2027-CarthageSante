@@ -40,7 +40,10 @@
                 <h6>Services</h6>
                 <nav class="footer-nav">
                   <a href="liste_medecins.php">Medecin</a>
-                  <a href="#!">Pharmacies</a>
+                  <a href="liste_pharmacie.php">Pharmacies</a>
+                  <a href="recherche_medicament.php">Medicaments</a>
+                  <a href="don_sang.php">Don de sang</a>
+                  <a href="liste_medecins.php">Medecin</a>
                 </nav>
               </div>
             </div>
@@ -51,7 +54,7 @@
                 <nav class="footer-nav">
                   <a href="register.php">Créer un compte</a>
                   <a href="login.php">Se connecter</a>
-                  <a href="#!">Rejoindre la newsletter</a>
+                  <a href="carte.php">Nous contacter</a>
                 </nav>
               </div>
             </div>

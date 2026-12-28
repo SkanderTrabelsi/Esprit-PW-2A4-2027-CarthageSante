@@ -233,6 +233,12 @@ function navActive($page, $currentPage) {
                 <i class="nav-icon bi bi-headset"></i><p>Demandes support</p>
               </a>
             </li>
+          <!--chatbot-->
+            <li class="nav-item">
+              <a href="liste_questions_chatbot.php" class="nav-link <?= navActive('liste_questions_chatbot', $currentPage) ?>">
+                <i class="nav-icon bi bi-robot"></i><p>Questions du chatbot</p>
+              </a>
+            </li>
           <!--begin: forum-->
           <li class="nav-item">
             <a href="stats_forum.php" class="nav-link <?= navActive('stats_forum', $currentPage) ?>">

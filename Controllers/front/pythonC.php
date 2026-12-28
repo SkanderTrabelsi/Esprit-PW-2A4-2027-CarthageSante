@@ -9,7 +9,7 @@ class pythonC{
     public static $exe = 'python';
     //fonction pour trouver python fi aya pc 
     private static function executable(): string {
-        $env = getenv('PYTHON_EXE');
+        $env = getenv('PYTHON_EXE'); 
         if ($env && is_file($env)) {
             return $env;
         }

@@ -10,17 +10,20 @@ with open("donnees/vocabulaire.json", encoding="utf-8") as f:
     vocab = json.load(f)
 MEDS = vocab["marques"] + vocab["medicaments"]
 VILLES = vocab["villes"]
+SPECS = vocab["specialites"] + ["medecin", "docteur", "tabib", "generaliste", "dentiste", "pediatre", "cardiologue", "dermatologue"]
 
-# {med} = un medicament, {ville} = une ville ;
+# {med} = un medicament, {ville} = une ville, {SPECS} = une specialite ;
 MODELES = {
     "salutation": [
         "bonjour", "salut", "bonsoir", "salam", "slm", "ahla", "aslema", "3aslema", "hello", "coucou", "bjr",
         "hey", "marhba", "ahla w sahla", "salam alaykom", "bonjour a vous", "salut ca va", "bonjour j ai besoin d aide",
-        "bonsoir quelqu un peut m aider", "hi", "cc", "bonjour le chatbot"],
+        "bonsoir quelqu un peut m aider", "hi", "cc", "bonjour le chatbot"
+    ],
     "merci": [
         "merci", "merci beaucoup", "thanks", "choukran", "shokran", "barakallah ou fik", "c est bon merci",
         "parfait merci", "super merci", "ok merci", "mrc", "thx", "merci pour l aide", "merci bcp", "ok c est bon",
-        "aychek", "3aychek", "rabi khalik", "mrgl", "jawek behi", "jwk bh", "merci infiniment"],
+        "aychek", "3aychek", "rabi khalik", "mrgl", "jawek behi", "jwk bh", "merci infiniment"
+    ],
     "pharmacie_ouverte": [
         "une pharmacie ouverte maintenant", "ya une pharmacie ouverte", "pharmacie de nuit", "pharmacie de garde",
         "pharmacie ouverte {ville}", "ou trouver une pharmacie ouverte a {ville}", "pharmacie de nuit a {ville}",
@@ -30,14 +33,16 @@ MODELES = {
         "fama pharmacie mahloula fi {ville}", "wein nlaouej 3la pharmacie ouverte", "pharmacie de garde fi {ville}",
         "pharmacie nuit {ville}", "ou est la pharmacie ouverte", "pharmacie ouverte 24h", "pharmacie ouverte tard",
         "pharmacie ouverte aujourd hui", "pharmacie de garde lyoum", "aatini pharmacie mahloula", "pharmacie ouverte pres de {ville}",
-        "hajti bi pharmacie kribetli", "akreb pharmacie laya", "pharmacie bahdheya tawa mahloula", "pharmacie mahloula taw"], 
+        "hajti bi pharmacie kribetli", "akreb pharmacie laya", "pharmacie bahdheya tawa mahloula", "pharmacie mahloula taw"
+    ], 
     "medicament_dispo": [
         "{med} disponible", "est ce que vous avez du {med}", "prix du {med}", "ou acheter {med}", "{med} en stock",
         "quelle pharmacie a du {med}", "je cherche {med}", "ou trouver {med}", "{med} prix", "avez vous {med}",
         "combien coute {med}", "{med} dispo", "je veux acheter {med}", "disponibilite de {med}", "fama {med}",
         "fama {med} fi pharmacie", "9adech {med}", "{med} mawjoud", "wein nlaouej 3la {med}", "pharmacie qui vend {med}",
         "stock de {med}", "{med} disponible a {ville}", "ou trouver {med} a {ville}", "{med} ya t il", "je voudrais reserver {med}",
-        "reserver {med}", "est ce que {med} est disponible", "{med} fama fi {ville}", "fama {med} bahdheya", "win nalka {med} tawa"],
+        "reserver {med}", "est ce que {med} est disponible", "{med} fama fi {ville}", "fama {med} bahdheya", "win nalka {med} tawa"
+    ],
     "posologie": [
         "posologie du {med}", "dose de {med}", "comment prendre {med}", "combien de comprimes de {med} par jour",
         "quelle dose de {med} pour un adulte", "{med} posologie", "mode d emploi {med}", "combien de {med} je peux prendre",
@@ -45,7 +50,8 @@ MODELES = {
         "quelle est la dose de {med}", "{med} combien de fois par jour", "kifech nakhou {med}", "9adech men {med} fel nhar",
         "dose mta3 {med}", "posologie {med} adulte", "je peux prendre combien de {med}", "quand prendre {med} matin ou soir",
         "{med} pour bebe quelle dose", "posologie de {med} pour un enfant", "la dose maximale de {med}", "kifech nochrobou el {med}",
-        "kifech nochrob {med}"],
+        "kifech nochrob {med}"
+    ],
     "don_sang": [
         "campagne de don de sang", "je veux donner mon sang", "ou donner du sang", "prochain don de sang",
         "inscription don de sang", "don de sang {ville}", "campagne de don a {ville}", "ou puis je donner mon sang",
@@ -53,7 +59,8 @@ MODELES = {
         "conditions pour donner son sang", "tabarra3 bel dem", "campagne tabarou3 bel dem", "don du sang",
         "ou faire un don de sang a {ville}", "y a t il une campagne de don de sang", "je veux m inscrire a une campagne de don",
         "banque de sang", "don de sang cette semaine", "tabarra3 bel dem fi {ville}", "je veux donner du sang a {ville}",
-        "nheb netbara3", "nheb nati dam", "nheb netbara3 bel dam", "hamlet tabaro3"],
+        "nheb netbara3", "nheb nati dam", "nheb netbara3 bel dam", "hamlet tabaro3"
+    ],
     "hors_sujet": [
         "quel temps fait il", "raconte moi une blague", "qui a gagne le match", "comment faire une pizza",
         "quelle est la capitale de la france", "je m ennuie", "donne moi une recette de couscous", "resultat du foot",
@@ -64,7 +71,21 @@ MODELES = {
         "la meteo de la semaine", "il pleut a tunis", "quel est le meilleur telephone", "dis moi une histoire drole",
         "recette de gateau", "ou manger a tunis", "comment apprendre l anglais", "qui est le plus grand joueur de foot",
         "donne moi des nouvelles du monde", "comment installer un logiciel", "c est quoi l intelligence artificielle",
-        "quel jour sommes nous", "parle moi de toi", "chante une chanson"],
+        "quel jour sommes nous", "parle moi de toi", "chante une chanson"
+    ],
+    "medecin": [
+        "je cherche un {spec}", "un {spec} a {ville}", "{spec} {ville}", "trouver un medecin", "je veux consulter un {spec}",
+        "besoin d un {spec}", "liste des medecins", "rendez vous chez un {spec}", "fama {spec} fi {ville}", "nheb tabib {spec}",
+        "wein nlaouej 3la tabib", "tabib {spec} 9rib menni", "medecin {spec} disponible", "quel medecin pour {spec}", "hajti bi tbib",
+        "tbib krib laya", "prendre rendez vous avec un {spec}", "je veux un rdv chez un {spec} a {ville}", "est ce qu il y a un {spec} a {ville}",
+        "ou consulter un {spec} a {ville}", "cabinet {spec} {ville}", "un bon {spec} a {ville}", "docteur {spec} ouvert aujourd hui", 
+        "consultation {spec} en ligne", "teleconsultation {spec} disponible", "horaires d un {spec} a {ville}", "adresse d un {spec} a {ville}",
+        "je voudrais voir un {spec} rapidement", "recommander un {spec} a {ville}", "cherche docteur {spec} pres de moi", "specialiste {spec} {ville}",
+        "nheb naamel rdv m3a {spec}", "nheb nemchi l {spec} fi {ville}", "chkoun ahsen {spec} fi {ville}", "win nal9a cabinet {spec} fi {ville}",
+        "fama {spec} mahloul lyoum", "tbib {spec} yekhdem tawa", "3andkom {spec} fi {ville}", "kifech ne5ou rdv m3a {spec}", "nheb nchouf docteur {spec}",
+        "warini les medecins fi {ville}", "chkoun fama {spec} bahdheya", "lazemni {spec} lyoum fi {ville}", "nheb nkalem {spec}",
+        "a3tini nom mta3 {spec} fi {ville}", "fama tbib {spec} yekhdem bel rdv"
+    ],
 }
 PREFIXES = ["", "", "", "svp ", "s il vous plait ", "stp ", "bonjour ", "salam ", "excusez moi "]
 SUFFIXES = ["", "", "", "", " svp", " stp", " merci", " ?", " please"]
@@ -95,7 +116,7 @@ for intention, modeles in MODELES.items():
     for modele in modeles:
         # chaque modele est utilise avec plusieurs noms differents
         for _ in range(7 if "{" in modele else 3):
-            phrase = modele.format(med=random.choice(MEDS), ville=random.choice(VILLES)) if "{" in modele else modele
+            phrase = modele.format(med=random.choice(MEDS), ville=random.choice(VILLES), spec=random.choice(SPECS) ) if "{" in modele else modele
             phrase = random.choice(PREFIXES) + phrase + random.choice(SUFFIXES)
             lignes.add((intention, phrase.lower().strip()))
             if random.random() < 0.4:
