@@ -242,6 +242,7 @@
     "Chirurgie générale",
     "Dermatologie",
     "Endocrinologie",
+    "Generaliste",
     "Gynécologie-obstétrique",
     "Médecine dentaire",
     "Médecine générale",
@@ -251,7 +252,8 @@
     "Oto-Rhino-Laryngologie (ORL)",
     "Psychiatrie",
     "Pédiatrie",
-    "Urologie"
+    "Urologie",
+    "generaliste"
   ],
   "villes": [
     "Ariana",
@@ -262,6 +264,7 @@
     "Le Bardo",
     "Manouba",
     "Sousse",
-    "Tunis"
+    "Tunis",
+    "tunis"
   ]
 }
