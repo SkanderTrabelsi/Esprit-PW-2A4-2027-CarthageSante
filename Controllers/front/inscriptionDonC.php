@@ -16,6 +16,7 @@ class inscriptionDonC{
         'proche'     => 'Don pour un proche',
         'urgence'    => 'Don en urgence'
     ];
+    
     // statut => [libelle, couleur bootstrap]
     public static array $statuts = [
         'en_attente' => ['En attente', 'warning'],
@@ -179,7 +180,7 @@ class inscriptionDonC{
                                  $dateRdv, substr($heureRdv, 0, 5) . ':00', $dejaDonne,
                                  $dateDernier === '' ? null : $dateDernier,
                                  $lieuDernier === '' ? null : $lieuDernier);
-        return [[], $i];
+                                 return [[], $i];
     }
 
     // ---------- ECRITURE ----------

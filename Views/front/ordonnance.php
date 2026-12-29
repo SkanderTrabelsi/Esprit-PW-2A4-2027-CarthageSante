@@ -4,7 +4,7 @@ $currentPage = "rdv_medecin";
 require_once '../../Controllers/front/includes/session.php';
 require_once '../../Controllers/front/rendez_vousC.php';
 require_once '../../Controllers/front/ordonnanceC.php';
-
+require_once '../../Controllers/front/securiteOrdonnanceC.php';   // METIER : verification allergies / interactions
 // 1) seul un medecin connecte peut voir cette page
 if (($_SESSION['role'] ?? '') !== 'medecin') {
     header('Location: ./login.php');
@@ -58,13 +58,25 @@ if ($ordEdit) {
     $valeurs = ['diagnostic' => '', 'contenu' => '', 'bilan_demande' => ''];   // creation
 }
 $erreurs = [];
-
+$alertes = [];   // alertes de securite (remplies si le formulaire est envoye)
+$secu = new securiteOrdonnanceC();
 // 7) formulaire ENREGISTRER envoye (creation ou modification)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['supprimer'])) {
     $valeurs = array_merge($valeurs, $_POST);              // on garde ce qui a ete saisi
     $erreurs = $ordCtrl->controleSaisie($_POST);           // controle de saisie
 
+    // SECURITE : allergies / interactions. Une alerte bloquante refuse l'enregistrement sauf si le medecin coche "Je confirme"
+    $secuBloque = false;
     if (empty($erreurs)) {
+        $alertes = $secu->verifier($idRdv, $_POST['contenu']);
+        $secuBloque = $secu->aBloquante($alertes) && ($_POST['forcer'] ?? '') !== '1';
+    }
+
+    if (empty($erreurs) && !$secuBloque) {
+        // alerte bloquante ignoree volontairement par le medecin : on la note dans le journal (METIER 13)
+        if ($secu->aBloquante($alertes)) {
+            $rdvCtrl->journaliser($rdv, null, 'alerte_ordonnance', 'medecin', 'Ordonnance enregistree malgre une alerte de securite');
+        }
         $objet = $ordCtrl->postVersOrdonnance($idRdv, $_POST);
         if ($ordEdit) {
             $ordCtrl->updateOrdonnance((int) $ordEdit['id_ordonnance'], $objet);   // UPDATE
@@ -173,7 +185,7 @@ $msg = $messages[$_GET['msg'] ?? ''] ?? '';
                             </div>
                         <?php } ?>
 
-                        <form action="" method="post" id="formOrdonnance" novalidate>
+                                 <form action="" method="post" id="formOrdonnance" data-rdv="<?= $idRdv ?>" novalidate>
 
                                                             <div class="mb-3">
                                 <label for="diagnostic" class="form-label">Diagnostic</label>
@@ -198,7 +210,12 @@ $msg = $messages[$_GET['msg'] ?? ''] ?? '';
                                 <textarea name="bilan_demande" id="bilan_demande" rows="2"
                                     class="form-control"><?= htmlspecialchars($valeurs['bilan_demande'], ENT_QUOTES, 'UTF-8') ?></textarea>
                             </div>
+                                                        </div>
 
+                            <!-- SECURITE : alertes allergies / interactions (mises a jour en direct par ordonnance_securite.js) -->
+                            <div id="alertes_secu" class="mb-3"><?= !empty($alertes) ? $secu->html($alertes) : '' ?></div>
+
+                            
                             <button type="submit" class="btn btn-carthage"><?= $ordEdit ? 'Enregistrer' : 'Créer l\'ordonnance' ?></button>
                             <?php if ($ordEdit) { ?>
                                 <a href="ordonnance.php?id_rdv=<?= $idRdv ?>" class="btn btn-carthage-outline">Annuler</a>
@@ -218,6 +235,7 @@ $msg = $messages[$_GET['msg'] ?? ''] ?? '';
     <script src="../assets/js/ordonnance.js"></script>
     <script src="../assets/js/cim10.js"></script>
     <script src="../assets/js/dictee.js"></script>
+    <script src="../assets/js/ordonnance_securite.js"></script>
 </body>
 
 </html>

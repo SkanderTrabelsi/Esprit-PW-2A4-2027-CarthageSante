@@ -5,6 +5,24 @@
 //   $entete  : (facultatif) infos medecin + patient ; sinon on les lit dans $o
 $e = isset($entete) ? $entete : $o;
 $h = function ($t) { return htmlspecialchars((string) $t, ENT_QUOTES, 'UTF-8'); };
+// Rend cliquable chaque nom de medicament du catalogue : le lien ouvre la page "Medicaments" avec ce nom dans la recherche
+if (!function_exists('lierMedicaments')) {
+    function lierMedicaments($texte) {
+        static $mots = null;   // la liste est lue une seule fois
+        if ($mots === null) {
+            $mots = (new ordonnanceC())->motsMedicaments();
+        }
+        $propre = htmlspecialchars((string) $texte, ENT_QUOTES, 'UTF-8');   // on securise d'abord le texte
+        if (empty($mots)) {
+            return $propre;
+        }
+        // un seul motif "Doliprane|Efferalgan|..." : mot entier, majuscules ou minuscules
+        $motif = '/(?<![\p{L}\p{N}&])(' . implode('|', array_map(function ($m) { return preg_quote($m, '/'); }, $mots)) . ')(?![\p{L}])/iu';
+        return preg_replace_callback($motif, function ($t) {
+            return '<a href="recherche_medicament.php?nom=' . urlencode($t[1]) . '" class="lien-medicament" title="Où trouver ce médicament ?">' . $t[1] . '</a>';
+        }, $propre);
+    }
+}
 ?>
 
 <?php if (!defined('STYLE_ORDONNANCE')) { define('STYLE_ORDONNANCE', 1); ?>
@@ -24,6 +42,8 @@ $h = function ($t) { return htmlspecialchars((string) $t, ENT_QUOTES, 'UTF-8'); 
         .ordo-rp .rp { font-size: 2.4rem; line-height: 1; color: #104840; font-family: serif; }
         .ordo-contenu { flex: 1; font-size: 1.05rem; line-height: 1.9;
             background-image: repeating-linear-gradient(transparent, transparent 1.9em, #e7e2d6 1.9em, #e7e2d6 calc(1.9em + 1px)); }
+        .lien-medicament { color: #104840; font-weight: 700; text-decoration: underline dotted; text-underline-offset: 3px; }
+        .lien-medicament:hover { color: #C09868; }
         .ordo-bilan { border-left: 3px solid #C09868; padding-left: 12px; margin: 14px 0; }
         .ordo-pied { display: flex; justify-content: flex-end; margin-top: 34px; }
         .ordo-signature { width: 230px; text-align: center; font-size: .85rem; color: #5b6068; border-top: 1px solid #9aa0a6; padding-top: 6px; }
@@ -73,7 +93,7 @@ $h = function ($t) { return htmlspecialchars((string) $t, ENT_QUOTES, 'UTF-8'); 
     <!-- Prescription : le symbole Rp/ puis le contenu sur des lignes -->
     <div class="ordo-rp">
         <span class="rp">&#8478;</span>
-        <div class="ordo-contenu"><?= nl2br($h($o['contenu'])) ?></div>
+        <div class="ordo-contenu"><?= nl2br(lierMedicaments($o['contenu'])) ?></div>
     </div>
 
     <?php if (!empty($o['bilan_demande'])) { ?>

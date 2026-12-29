@@ -100,7 +100,24 @@ class ordonnanceC{
             die("Error: " . $e->getMessage());
         }
     }
-
+        // ---------- READ : le 1er mot de chaque medicament du catalogue ("Doliprane 500 mg" -> "Doliprane") ----------
+    // sert a rendre les noms de medicaments cliquables dans l'ordonnance (voir modele_ordonnance.php)
+    public function motsMedicaments(){
+        $db = config::getConnexion();
+        try{
+            $mots = [];
+            foreach ($db->query("SELECT nom FROM medicaments") as $l) {
+                $premier = trim(strtok($l['nom'], ' '));
+                // on ignore les mots trop courts ou faits de chiffres
+                if (mb_strlen($premier) >= 4 && !ctype_digit($premier)) {
+                    $mots[mb_strtolower($premier)] = $premier;
+                }
+            }
+            return array_values($mots);
+        }catch(Exception $e){
+            return [];   // en cas de probleme l'ordonnance s'affiche sans liens
+        }
+    }
     // ---------- Contrôle de saisie côté serveur (add ET update) ----------
     public function controleSaisie(array $post): array{
         $erreurs = [];

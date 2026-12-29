@@ -1,0 +1,34 @@
+Precision sur 20 % des phrases generees (jamais vues) : 99.7 %
+Precision sur les phrases ecrites a la main (test_manuel.csv) : 95.3 %
+
+                   precision    recall  f1-score   support
+
+         don_sang       1.00      1.00      1.00         5
+       hors_sujet       1.00      1.00      1.00         5
+          medecin       1.00      0.71      0.83         7
+ medicament_dispo       0.88      1.00      0.93         7
+            merci       1.00      1.00      1.00         3
+pharmacie_ouverte       1.00      1.00      1.00         6
+        posologie       0.86      1.00      0.92         6
+       salutation       1.00      1.00      1.00         4
+
+         accuracy                           0.95        43
+        macro avg       0.97      0.96      0.96        43
+     weighted avg       0.96      0.95      0.95        43
+
+Matrice de confusion (lignes = intention reelle, colonnes = intention predite)
+Ordre : don_sang, hors_sujet, medecin, medicament_dispo, merci, pharmacie_ouverte, posologie, salutation
+don_sang             5   0   0   0   0   0   0   0
+hors_sujet           0   5   0   0   0   0   0   0
+medecin              0   0   5   1   0   0   1   0
+medicament_dispo     0   0   0   7   0   0   0   0
+merci                0   0   0   0   3   0   0   0
+pharmacie_ouverte    0   0   0   0   0   6   0   0
+posologie            0   0   0   0   0   0   6   0
+salutation           0   0   0   0   0   0   0   4
+
+Phrases du test manuel mal comprises : 2
+  "kifech ne5ou maw3ed" : attendu medecin, predit posologie
+  "win nal9a el toba" : attendu medecin, predit medicament_dispo
+
+Modele final : 1635 phrases, 6239 morceaux de mots, 8 intentions

@@ -18,7 +18,7 @@ class medecinC{
         $db = config::getConnexion();
         try{
             $sql = "SELECT m.id_medecin, m.specialite, m.adresse_cabinet, m.ville, m.horaires_travail,
-                           m.teleconsultation_active, u.nom, u.prenom, u.telephone, u.photo_profil_url
+                           m.teleconsultation_active, m.latitude, m.longitude, u.nom, u.prenom, u.telephone, u.photo_profil_url
                     FROM medecins m
                     JOIN utilisateurs u ON m.id_utilisateur = u.id_utilisateur
                     WHERE u.statut = 'actif'";
@@ -59,7 +59,8 @@ class medecinC{
         $db = config::getConnexion();
         try{
             $req = $db->prepare("INSERT INTO medecins 
-            VALUES(NULL,:idu,:s,:n,:a,:v,:la,:lo,:h,DEFAULT)" );
+            (id_utilisateur, specialite, num_ordre_medecin, adresse_cabinet, ville, latitude, longitude, horaires_travail, teleconsultation_active, disponible)
+            VALUES(:idu,:s,:n,:a,:v,:la,:lo,:h,DEFAULT,DEFAULT)" );
             $req->execute([
                 ":idu" => $m->id_utilisateur ,
                 ":s" => $m->specialite,

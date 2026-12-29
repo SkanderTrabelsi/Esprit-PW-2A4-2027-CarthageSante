@@ -11,13 +11,24 @@ if (empty($_SESSION['google_inscription']) || time() - ($_SESSION['google_inscri
     exit;
 }
 $google = $_SESSION['google_inscription'];
+if (empty($_SESSION['completer_form_time'])) {
+    $_SESSION['completer_form_time'] = time();
+}
 
 $erreurs = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $utilisateurCtrl = new utilisateurC();
-    $erreurs = $utilisateurCtrl->inscriptionGoogle($_POST, $_FILES);
+    $stw = trim((string) ($_POST['site_web'] ?? ''));
+    $ecoule = time() - (int) ($_SESSION['completer_form_time'] ?? 0);
+    if ($stw !== "" || $ecoule < 3){
+        $erreurs = ['vous ete un bot ??'];
+        $_SESSION['completer_form_time'] = time();
+    }else{
+        $utilisateurCtrl = new utilisateurC();
+        $erreurs = $utilisateurCtrl->inscriptionGoogle($_POST, $_FILES);
+    }
     if (empty($erreurs)) {
-        if (($_POST['role'] ?? '') === 'patient') {
+        unset($_SESSION['completer_form_time']);
+        if (($_POST['role'] ?? '') === 'patient'){
             header("Location: index.php");
         } else {
             header("Location: login.php?inscrit=1");
@@ -233,6 +244,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                      </div>
 
                     <!--begin::Row-->
+                    <div class="hp-field" aria-hidden="true">
+                        <label for="siteWebHp">Site web</label>
+                        <input type="text" id="siteWebHp" name="site_web" tabindex="-1" autocomplete="off">
+                    </div>
                     <div class="row">
                         <div class="col-8">
                             <span class="err "></span>

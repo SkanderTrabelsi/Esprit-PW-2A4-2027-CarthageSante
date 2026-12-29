@@ -59,15 +59,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         exit;
     }
-    //code faux : 5 essais maximum
+    //code faux : 3 essais maximum
     $_SESSION['a2f_essais'] = ($_SESSION['a2f_essais'] ?? 0) + 1;
-    if ($_SESSION['a2f_essais'] >= 5) {
+    if ($_SESSION['a2f_essais'] >= 3) {
         unset($_SESSION['a2f_user_id'], $_SESSION['a2f_souvenir'], $_SESSION['a2f_debut'],
               $_SESSION['a2f_essais'], $_SESSION['a2f_login_email_envoye']);
         header('Location: login.php');  
         exit;
     }
-    $erreurs[] = "Code incorrect ou expiré.";
+    $erreurs[] = "Code incorrect, expiré ou trop de tentatives.";
 }
 ?>
 

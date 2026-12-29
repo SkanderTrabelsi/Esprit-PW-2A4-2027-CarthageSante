@@ -5,6 +5,9 @@ require_once '../../Controllers/front/includes/session.php';
 require_once '../../Controllers/front/utilisateurC.php';
 
 $erreurs = [];
+if (empty($_SESSION['register_form_time'])) {
+    $_SESSION['register_form_time'] = time();
+}
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $utilisateurCtrl = new utilisateurC();
     if (isset($_POST['credential'])) { //inscription avec le btn google
@@ -16,12 +19,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
     }else{//inscription noraml maghir google
+        $stw = trim((string) ($_POST['site_web'] ?? ''));
+        if ($stw !== "" || time() - (int) $_SESSION['register_form_time'] < 3){
+            $erreurs = ['tes un bot!!!!'];
+            $_SESSION['register_form_time'] = time();
+        }else{
             $erreurs = $utilisateurCtrl->inscription($_POST, $_FILES,false);
             if (empty($erreurs)) {
                 header("Location: login.php?inscrit=1");
                 exit;
             }
         }
+    }
 }
 ?>
 
@@ -259,6 +268,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
                     <!--begin::Row-->
+                    <div class="hp-field" aria-hidden="true">
+                        <label for="siteWebHp">Site web</label>
+                        <input type="text" id="siteWebHp" name="site_web" tabindex="-1" autocomplete="off">
+                    </div>
                     <div class="row">
                         <div class="col-8">
                             <span class="err "></span>

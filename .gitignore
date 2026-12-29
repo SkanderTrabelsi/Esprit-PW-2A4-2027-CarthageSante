@@ -19,9 +19,15 @@ Views/assets/uploads/medicaments/*
 Views/assets/uploads/documents/*
 #nkhaliw les dossier vide
 !Views/assets/uploads/profils/.gitkeep
-!Views/assets/uploads/medicaments/.gitkeep
+!Views/assets/uploads/medicaments/script-img.py
+!Views/assets/uploads/medicaments/telecharger_photo.bat
 !Views/assets/uploads/documents/.gitkeep
 # Python : modele genere automatiquement et caches
 python_rdv/modele_triage.pkl
+__pycache__/
+*.pyc
+python_sang/cle_ia.txt
+#lel chatbot
+ia_chatbot/.venv/
 __pycache__/
 *.pyc

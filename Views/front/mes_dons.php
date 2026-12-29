@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id_annuler'])) {
     exit;
 }
 
-$liste = $inscriptionCtrl->listeParUtilisateur($_SESSION['id_utilisateur'])->fetchAll();
+$liste = $inscriptionCtrl->listeParUtilisateur($_SESSION['id_utilisateur']);
 $h = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 ?>
 
@@ -151,6 +151,8 @@ $h = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
     <?php require_once './includes/footer.php'; ?>
     <?php require_once './includes/scripts.php'; ?>
     <script src="../assets/js/don_mes_dons.js"></script>
+    
+    
 </body>
 
 </html>

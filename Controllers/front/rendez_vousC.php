@@ -6,7 +6,7 @@ require_once __DIR__ . '/rdvMailC.php';   // emails du module rendez-vous
 // ============ CONTROLLER : tout le SQL de rendez_vous est ici ============
 class rendez_vousC{
 
-    // METIER 11 : nombre de rdv manques a partir duquel le patient est bloque
+   
     const SEUIL_BLOCAGE = 3;
         // METIER 4 : delai minimum entre la reservation et le rendez-vous (en heures)
     const DELAI_MIN_HEURES = 2;
@@ -227,6 +227,11 @@ class rendez_vousC{
     // ---------- UPDATE du statut par le medecin (confirmer / refuser / terminer) ----------
     // Retourne true si le changement est permis et fait, false sinon.
     public function changerStatut($id, $nouveauStatut, $id_medecin){
+        // METIER 11 : le bouton "Patient absent" du medecin passe par ici
+        if ($nouveauStatut === 'absent') {
+            return $this->marquerAbsent($id, $id_medecin);
+        } // <--- manquait ici
+
         // transitions permises : statut actuel => statuts possibles
         $permis = [
             'en_attente' => ['confirme', 'annule'],
@@ -882,53 +887,67 @@ public function patientAutorise($idRdv, $idMedecin) {
         }
     }
 
-    // ================= METIER 11 : blocage apres 3 rdv manques =================
+        // ================= METIER 11 : blocage apres 3 absences =================
 
-    // Nombre de rdv manques d'un patient depuis son dernier deblocage
-    // = rdv deja supprimes (notes "manque" dans le journal) + rdv en attente dont la date est passee
+    // Le MEDECIN signale qu'un patient ne s'est pas presente a son rdv confirme (date passee, aucune ordonnance redigee)
+    // -> le rdv passe a "annule" et le journal note l'evenement "absent" (c'est lui qui est compte pour le blocage)
+    public function marquerAbsent($id, $idMedecin): bool{
+        $rdv = $this->affRdv($id);
+        // le rdv doit exister et appartenir a CE medecin
+        if (!$rdv || (int) $rdv['id_medecin'] !== (int) $idMedecin) {
+            return false;
+        }
+        // seulement un rdv confirme (ou deja termine automatiquement) dont la date est passee
+        if (!in_array($rdv['statut'], ['confirme', 'termine'], true) || strtotime($rdv['date_rendez_vous']) > time()) {
+            return false;
+        }
+        $db = config::getConnexion();
+        try{
+            // si une ordonnance existe, la consultation a bien eu lieu : le patient n'etait pas absent
+            $req = $db->prepare("SELECT COUNT(*) FROM ordonnances WHERE id_rendez_vous = :id");
+            $req->execute([":id" => $id]);
+            if ((int) $req->fetchColumn() > 0) {
+                return false;
+            }
+            $req = $db->prepare("UPDATE rendez_vous SET statut = 'annule' WHERE id_rendez_vous = :id");
+            $req->execute([":id" => $id]);
+            $this->journaliser($rdv, $rdv['statut'], 'absent', 'medecin', 'Patient absent signale par le medecin');
+            return true;
+        }catch(Exception $e){
+            return false;
+        }
+    }
+
+    // Nombre d'absences d'un patient depuis son dernier deblocage (evenements "absent" du journal)
     public function nbManquesPatient($idPatient){
         $db = config::getConnexion();
         try{
-            // date du dernier deblocage par l'admin (les manques avant ne comptent plus)
+            // date du dernier deblocage par l'admin (les absences avant ne comptent plus)
             $req = $db->prepare("SELECT MAX(date_action) FROM rdv_historique
                                  WHERE id_patient = :p AND nouveau_statut = 'deblocage'");
             $req->execute([":p" => $idPatient]);
             $depuis = $req->fetchColumn() ?: '1970-01-01 00:00:00';
 
-            // manques deja supprimes (journal)
             $req = $db->prepare("SELECT COUNT(*) FROM rdv_historique
-                                 WHERE id_patient = :p AND nouveau_statut = 'manque' AND date_rdv > :d");
+                                 WHERE id_patient = :p AND nouveau_statut = 'absent' AND date_action > :d");
             $req->execute([":p" => $idPatient, ":d" => $depuis]);
-            $nbJournal = (int) $req->fetchColumn();
-
-            // manques encore dans la table (en attente et date passee)
-            $req = $db->prepare("SELECT COUNT(*) FROM rendez_vous
-                                 WHERE id_patient = :p AND statut = 'en_attente'
-                                 AND date_rendez_vous < :maintenant AND date_rendez_vous > :d");
-            $req->execute([":p" => $idPatient, ":maintenant" => date('Y-m-d H:i:s'), ":d" => $depuis]);
-            $nbTable = (int) $req->fetchColumn();
-
-            return $nbJournal + $nbTable;
+            return (int) $req->fetchColumn();
         }catch(Exception $e){
             return 0;   // en cas de probleme on ne bloque personne
         }
     }
 
-    // Le patient est-il bloque ? (3 rdv manques ou plus)
+    // Le patient est-il bloque ? (3 absences ou plus)
     public function patientBloque($idPatient): bool{
         return $this->nbManquesPatient($idPatient) >= self::SEUIL_BLOCAGE;
     }
 
-    // READ (admin) : les patients qui ont au moins 1 rdv manque, avec leur compteur
+    // READ (admin) : les patients qui ont au moins 1 absence, avec leur compteur
     public function patientsSurveilles(): array{
         $db = config::getConnexion();
         try{
-            $req = $db->prepare("SELECT id_patient FROM rdv_historique WHERE nouveau_statut = 'manque'
-                                 UNION
-                                 SELECT id_patient FROM rendez_vous
-                                 WHERE statut = 'en_attente' AND date_rendez_vous < :maintenant");
-            $req->execute([":maintenant" => date('Y-m-d H:i:s')]);
-            $ids = $req->fetchAll(PDO::FETCH_COLUMN);
+            $ids = $db->query("SELECT DISTINCT id_patient FROM rdv_historique WHERE nouveau_statut = 'absent'")
+                      ->fetchAll(PDO::FETCH_COLUMN);
 
             $liste = [];
             $u = $db->prepare("SELECT id_utilisateur, nom, prenom, email FROM utilisateurs WHERE id_utilisateur = :id");

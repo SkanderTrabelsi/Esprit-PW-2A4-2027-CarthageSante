@@ -1,5 +1,5 @@
 <!--JS -->
-
+<?php require_once __DIR__ . '/chatbot_bulle.php'; ?>
 <!-- Vendor JS Files -->
 <script src="../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 <script src="../assets/vendor/php-email-form/validate.js"></script>
@@ -15,3 +15,4 @@
 
 <!-- dark mode -->
 <script src="../assets/js/dark-mode.js"></script>
+<script src="../assets/js/chatbot.js"></script>

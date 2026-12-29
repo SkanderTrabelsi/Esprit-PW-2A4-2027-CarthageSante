@@ -31,16 +31,25 @@ class a2fC{
 
     //verifie le code a 6 chiffres (on accepte 30s avant et 30s apres)
     public function verifierTotp($secret, $code){
+        $cle = 'totp_' . ($_SESSION['a2f_user_id'] ?? 'profil');
+        if ($this->limite2FA($cle, 'verifier')) {
+            return false;
+        }
+
+
         $code = preg_replace('/\s+/', '', (string) $code);
         if (!preg_match('/^\d{6}$/', $code)) {
+            $this->limite2FA($cle, 'echec');
             return false;
         }
         $maintenant = time();
         for ($decalage = -1; $decalage <= 1; $decalage++) {
             if (hash_equals($this->codeTotp($secret, $maintenant + $decalage * 30), $code)) {
+                $this->limite2FA($cle, 'reset');
                 return true;
             }
         }
+        $this->limite2FA($cle, 'echec');
         return false;
     }
 
@@ -109,6 +118,11 @@ class a2fC{
     }
 
     public function verifierCodeEmail($id, $code){
+        $cle = 'email_' . (int) $id;
+        if ($this->limite2FA($cle, 'verifier')) {
+            return false;
+        }
+
         $code = preg_replace('/\s+/', '', (string) $code);
         $db = config::getConnexion();
         try{
@@ -120,14 +134,17 @@ class a2fC{
             die("Erreur ".$e->getMessage());
         }
         if (!$ligne || $ligne['a2f_code_hash'] === null) {
+            $this->limite2FA($cle, 'echec');
             return false;
         }
         if (!hash_equals($ligne['a2f_code_hash'], hash('sha256', $code))) {
+            $this->limite2FA($cle, 'echec');
             return false;
         }
         //code bon : on l'efface (utilisable une seule fois)
         $this->executer("UPDATE utilisateurs SET a2f_code_hash = NULL, a2f_code_expiration = NULL
             WHERE id_utilisateur = :id", [":id" => $id]);
+        $this->limite2FA($cle, 'reset');
         return true;
     }
 
@@ -202,8 +219,7 @@ class a2fC{
             WHERE id_utilisateur = :id", [":id" => $id]);
 
         $_SESSION['a2f_attente'] = $attente;
-        return $erreurs;
-
+        
         //codes de secours : generes quand la 2FA passe de inactive a active, supprimes quand elle est desactivee
         $apres = (new utilisateurC())->affUtilisateur($id);
         if (empty($user['a2f_actif']) && !empty($apres['a2f_actif'])) {
@@ -211,6 +227,8 @@ class a2fC{
         } elseif (!empty($user['a2f_actif']) && empty($apres['a2f_actif'])) {
             $this->supprimerCodesSecours($id);
         }
+
+        return $erreurs;
     }
 
     // ============ CODES DE SECOURS ============
@@ -239,9 +257,14 @@ class a2fC{
 
     //verifie un code de secours : s'il est bon, on le supprime (utilisable une seule fois)
     public function verifierCodeSecours($id, $code){
+        $cle = 'secours_' . (int) $id;
+        if ($this->limite2FA($cle, 'verifier')) {
+            return false;
+        }
         //on enleve espaces et tirets, on met en majuscules
         $code = strtoupper(preg_replace('/[\s-]+/', '', (string) $code));
         if ($code === '') {
+            $this->limite2FA($cle, 'echec');
             return false;
         }
         $db = config::getConnexion();
@@ -254,14 +277,17 @@ class a2fC{
             die("Erreur ".$e->getMessage());
         }
         if (!$ligne || $ligne['a2f_codes_secours'] === null) {
+            $this->limite2FA($cle, 'echec');
             return false;
         }
         $hashs = json_decode($ligne['a2f_codes_secours'], true);
         if (!is_array($hashs)) {
+            $this->limite2FA($cle, 'echec');
             return false;
         }
         $position = array_search(hash('sha256', $code), $hashs, true);
         if ($position === false) {
+            $this->limite2FA($cle, 'echec');
             return false;
         }
         //code bon : on le retire de la liste
@@ -271,6 +297,7 @@ class a2fC{
             ":c" => json_encode(array_values($hashs)),
             ":id" => $id
         ]);
+        $this->limite2FA($cle, 'reset');
         return true;
     }
 
@@ -296,6 +323,44 @@ class a2fC{
     public function supprimerCodesSecours($id){
         $this->executer("UPDATE utilisateurs SET a2f_codes_secours = NULL
             WHERE id_utilisateur = :id", [":id" => $id]);
+    }
+
+    private function limite2FA($cle, $action = 'verifier'){
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
+        }
+        $maxEssais = 3;
+        $dureeBlocage = 300; // 5 minutes
+        $maintenant = time();
+        $bloques = $_SESSION['a2f_bloque_jusqua'] ?? [];
+        $essais  = $_SESSION['a2f_rate'] ?? [];
+
+        // Si le blocage est fini, on nettoie
+        if (!empty($bloques[$cle]) && $bloques[$cle] <= $maintenant){
+            unset($bloques[$cle], $essais[$cle]);
+        }
+
+
+        if ($action === 'verifier'){
+            $_SESSION['a2f_bloque_jusqua'] = $bloques;
+            $_SESSION['a2f_rate'] = $essais;
+            return !empty($bloques[$cle]) && $bloques[$cle] > $maintenant;
+        }
+        if ($action === 'echec'){
+            $essais[$cle] = ($essais[$cle] ?? 0) + 1;
+            if ($essais[$cle] >= $maxEssais) {
+                $bloques[$cle] = $maintenant + $dureeBlocage;
+                $essais[$cle] = 0;
+            }
+            $_SESSION['a2f_rate'] = $essais;
+            $_SESSION['a2f_bloque_jusqua'] = $bloques;
+            return;
+        }
+        if ($action === 'reset'){
+            unset($essais[$cle], $bloques[$cle]);
+            $_SESSION['a2f_rate'] = $essais;
+            $_SESSION['a2f_bloque_jusqua'] = $bloques;
+        }
     }
 }
 ?>

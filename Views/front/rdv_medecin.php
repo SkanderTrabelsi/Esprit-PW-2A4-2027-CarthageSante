@@ -198,15 +198,23 @@ $urgences = [
             </a>
         <?php } ?>
 
-        <!-- Ordonnance : rdv termine seulement -->
+                <!-- Ordonnance : rdv termine seulement -->
         <?php if ($r['statut'] === 'termine') { ?>
             <a href="ordonnance.php?id_rdv=<?= $r['id_rendez_vous'] ?>" class="btn btn-sm btn-carthage-outline text-nowrap">
                 <i class="bi bi-file-earmark-medical"></i> Ordonnance
                 <?php if ((int) $r['nb_ordonnances'] > 0) { ?><i class="bi bi-check-circle-fill text-success" title="Ordonnance déjà rédigée"></i><?php } ?>
             </a>
+        <?php } ?>                                    
+        <?php if (in_array($r['statut'], ['confirme', 'termine'], true) && strtotime($r['date_rendez_vous']) < time() && (int) $r['nb_ordonnances'] === 0) { ?>
+            <form action="" method="post" class="m-0"
+                onsubmit="return confirm('Confirmer que le patient ne s\'est pas présenté ? Le rendez-vous sera annulé.')">
+                <input type="hidden" name="id_rdv" value="<?= $r['id_rendez_vous'] ?>">
+                <input type="hidden" name="nouveau_statut" value="absent">
+                <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap"><i class="bi bi-person-x"></i> Patient absent</button>
+            </form>
         <?php } ?>
 
-        <!-- confirme : Terminer -->
+                <!-- confirme : Terminer -->
         <?php if ($r['statut'] === 'confirme') { ?>
             <form action="" method="post" class="m-0">
                 <input type="hidden" name="id_rdv" value="<?= $r['id_rendez_vous'] ?>">

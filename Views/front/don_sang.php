@@ -63,6 +63,11 @@ $connecte = !empty($_SESSION['id_utilisateur']);
                 <?php endif; ?>
 
                 <!-- filtres -->
+                 <div class="text-center mb-4">
+    <a href="assistant_sang.php" class="btn btn-danger btn-lg rounded-pill px-4">
+        <i class="bi bi-chat-dots-fill me-2"></i>Assistant IA du don de sang
+    </a>
+</div>
                 <div class="row justify-content-center mb-5">
                     <div class="col-lg-8">
                         <div class="don-filtres d-flex flex-wrap gap-2 align-items-center">

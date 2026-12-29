@@ -8,6 +8,7 @@ require_once '../../Controllers/back/dossierC.php';
 require_once '../../Controllers/back/maladieC.php';
 require_once '../../Models/dossier.php';
 require_once '../../Models/maladie.php';
+require_once '../../Controllers/back/historiqueC.php';
 
 
 // 1) Seul un médecin connecté peut accéder à cette page
@@ -46,16 +47,32 @@ if ($idPatient === 0) {
     exit("Accès refusé : ce rendez-vous n'est pas autorisé.");
 }
 
+$enteteRapport = $ctrlRdv->entetePrescription($idRdv);
+
 // 6) Récupérer le dossier médical du patient
 $ctrlDossier = new dossierC();
 $dossier = $ctrlDossier->affDossier($idPatient);
+$ctrlHistorique = new historiqueC();
+
+// Récupérer toutes les valeurs historiques pour les graphiques
+$donneesEvolution = $ctrlHistorique->donneesEvolution(
+    (int) $dossier['id_dossier']
+);
+
+// Récupérer l'analyse comparative réalisée par Python
+$analysePython = $ctrlHistorique->analyserAvecPython(
+    (int) $dossier['id_dossier']
+);
+
+$analyseEvolution = $analysePython['evolution'] ?? [];
+$alertesEvolution = $analysePython['alertes'] ?? [];
+
 // Initialiser le Controller des maladies
 $ctrlMaladie = new maladieC();
 // 6 bis) Modifier le dossier médical
 $erreursDossier = [];
 $valeursDossier = $_POST ?? [];
 $msgDossier = '';
-
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['modifier_dossier']) && $dossier) {
 
@@ -66,31 +83,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['modifier_dossier']) &
     $frequence = trim($_POST['frequence_cardiaque'] ?? '');
 
     // Vérifier le poids
-if ($poids !== '' && (!is_numeric($poids) || (float)$poids <= 0)) {
-    $erreursDossier['poids'] = "Le poids doit être un nombre positif.";
-}
+    if ($poids !== '' && (!is_numeric($poids) || (float)$poids <= 0)) {
+        $erreursDossier['poids'] = "Le poids doit être un nombre positif.";
+    }
 
-// Vérifier la taille
-if ($taille !== '' && (!is_numeric($taille) || (float)$taille <= 0)) {
-    $erreursDossier['taille'] = "La taille doit être un nombre positif.";
-}
+    // Vérifier la taille
+    if ($taille !== '' && (!is_numeric($taille) || (float)$taille <= 0)) {
+        $erreursDossier['taille'] = "La taille doit être un nombre positif.";
+    }
 
-// Vérifier la tension artérielle
-if ($tension !== '' && !preg_match('/^\d{1,3}\s*\/\s*\d{1,3}$/', $tension)) {
-    $erreursDossier['tension_arterielle'] = "La tension artérielle doit respecter le format 12/8.";
-}
+    // Vérifier la tension artérielle
+    if ($tension !== '' && !preg_match('/^\d{1,3}\s*\/\s*\d{1,3}$/', $tension)) {
+        $erreursDossier['tension_arterielle'] = "La tension artérielle doit respecter le format 12/8.";
+    }
 
-// Vérifier la glycémie
-if ($glycelie !== '' && (!is_numeric($glycelie) || (float)$glycelie <= 0)) {
-    $erreursDossier['glycelie'] = "La glycémie doit être un nombre positif.";
-}
+    // Vérifier la glycémie
+    if ($glycelie !== '' && (!is_numeric($glycelie) || (float)$glycelie <= 0)) {
+        $erreursDossier['glycelie'] = "La glycémie doit être un nombre positif.";
+    }
 
-// Vérifier la fréquence cardiaque
-if ($frequence !== '' && (!ctype_digit($frequence) || (int)$frequence <= 0)) {
-    $erreursDossier['frequence_cardiaque'] = "La fréquence cardiaque doit être un entier positif.";
-}
+    // Vérifier la fréquence cardiaque
+    if ($frequence !== '' && (!ctype_digit($frequence) || (int)$frequence <= 0)) {
+        $erreursDossier['frequence_cardiaque'] = "La fréquence cardiaque doit être un entier positif.";
+    }
 
-if (empty($erreursDossier)) {
+    if (empty($erreursDossier)) {
+
+        // Sauvegarder les anciennes données
+        $donneesAvant = $dossier;
+
         $nouveauDossier = new dossier(
             (int) $idPatient,
             $dossier['date_creation'],
@@ -105,9 +126,23 @@ if (empty($erreursDossier)) {
             $frequence !== '' ? (int) $frequence : null
         );
 
+        // Modifier le dossier
         $ctrlDossier->updateDossier(
             (int) $dossier['id_dossier'],
             $nouveauDossier
+        );
+
+        // Récupérer les nouvelles données
+        $donneesApres = $ctrlDossier->affDossier($idPatient);
+
+        // Enregistrer dans l'historique
+        $ctrlHistorique->ajouterHistorique(
+            (int) $dossier['id_dossier'],
+            (int) $idMedecin,
+            'dossier',
+            'modification',
+            $donneesAvant,
+            $donneesApres
         );
 
         header('Location: informations_patient.php?id_rdv=' . $idRdv . '&msg=dossier_ok#formModifierDossier');
@@ -251,12 +286,20 @@ if ($dossier) {
 
 <hr>
 
-<button class="btn btn-carthage-outline text-nowrap mb-3"
-        type="button"
-        data-bs-toggle="collapse"
-        data-bs-target="#formModifierDossier">
-    Modifier le dossier
-</button>
+<div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-carthage-outline text-nowrap mb-3"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#formModifierDossier">
+        Modifier le dossier
+    </button>
+
+    <a href="imprimer_dossier.php?id_rdv=<?= (int) $idRdv ?>"
+       class="btn btn-carthage-outline text-nowrap mb-3"
+       target="_blank">
+        <i class="fas fa-print"></i> Imprimer le rapport
+    </a>
+</div>
 
 <div class="collapse <?= !empty($erreursDossier) ? 'show' : '' ?>" id="formModifierDossier">
 
@@ -690,6 +733,291 @@ if ($dossier) {
 </div>
 
 <?php } ?>
+
+<!-- Analyse intelligente de l'évolution médicale -->
+<div class="card mb-4">
+
+    <div class="card-header">
+        <h4 class="mb-0">Analyse intelligente de l'évolution médicale</h4>
+    </div>
+
+    <div class="card-body">
+
+        <?php if (isset($analyseEvolution['erreur'])) { ?>
+
+            <div class="alert alert-warning">
+                <?= htmlspecialchars($analyseEvolution['erreur']) ?>
+            </div>
+
+        <?php } else { ?>
+
+            <p class="text-muted">
+                Analyse descriptive de l'évolution des paramètres médicaux
+                à partir de l'historique du dossier.
+            </p>
+
+            <?php
+            $parametres = [
+                'poids' => 'Poids',
+                'tension_systolique' => 'Tension systolique',
+                'tension_diastolique' => 'Tension diastolique',
+                'glycemie' => 'Glycémie',
+                'frequence_cardiaque' => 'Fréquence cardiaque'
+            ];
+
+            $traductions = [
+                'hausse' => 'Hausse',
+                'baisse' => 'Baisse',
+                'stable' => 'Stable',
+                'donnees_insuffisantes' => 'Données insuffisantes'
+            ];
+            ?>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Paramètre</th>
+                            <th>Première valeur</th>
+                            <th>Dernière valeur</th>
+                            <th>Variation</th>
+                            <th>Tendance</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <?php foreach ($parametres as $cle => $nom) {
+                            $resultat = $analyseEvolution[$cle] ?? [];
+                            $tendance = $resultat['tendance'] ?? 'donnees_insuffisantes';
+                        ?>
+                            <tr>
+                                <td><strong><?= htmlspecialchars($nom) ?></strong></td>
+
+                                <?php if ($tendance === 'donnees_insuffisantes') { ?>
+                                    <td colspan="3">—</td>
+                                <?php } else { ?>
+                                    <td><?= htmlspecialchars((string) $resultat['premiere_valeur']) ?></td>
+                                    <td><?= htmlspecialchars((string) $resultat['derniere_valeur']) ?></td>
+                                    <td><?= htmlspecialchars((string) $resultat['variation']) ?></td>
+                                <?php } ?>
+
+                                <td>
+                                    <?= htmlspecialchars($traductions[$tendance] ?? $tendance) ?>
+                                </td>
+                            </tr>
+                        <?php } ?>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Détection des variations inhabituelles -->
+            <div class="mt-4">
+
+                <h5 class="mb-3">Détection des variations inhabituelles</h5>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Paramètre</th>
+                                <th>Statut statistique</th>
+                                <th>Variation récente</th>
+                                <th>Variation de référence</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <?php
+                            foreach ($parametres as $cle => $nom) {
+                                $alerte = $alertesEvolution[$cle] ?? [];
+
+                                $statut = $alerte['statut'] ?? 'historique_insuffisant';
+
+                                if ($statut === 'variation_inhabituelle') {
+                                    $libelle = 'Variation inhabituelle';
+                                    $classe = 'warning';
+                                } elseif ($statut === 'variation_habituelle') {
+                                    $libelle = 'Variation habituelle';
+                                    $classe = 'success';
+                                } else {
+                                    $libelle = 'Historique insuffisant';
+                                    $classe = 'secondary';
+                                }
+                            ?>
+                                <tr>
+                                    <td><strong><?= htmlspecialchars($nom) ?></strong></td>
+
+                                    <td>
+                                        <span class="badge bg-<?= $classe ?>">
+                                            <?= htmlspecialchars($libelle) ?>
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <?= isset($alerte['variation_recente'])
+                                            ? htmlspecialchars((string) $alerte['variation_recente'])
+                                            : '—' ?>
+                                    </td>
+
+                                    <td>
+                                        <?= isset($alerte['variation_reference'])
+                                            ? htmlspecialchars((string) $alerte['variation_reference'])
+                                            : '—' ?>
+                                    </td>
+                                </tr>
+                            <?php } ?>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="text-muted">
+                    Les variations inhabituelles sont des signaux statistiques
+                    basés sur l'historique du patient. Elles nécessitent une
+                    interprétation médicale et ne constituent pas un diagnostic.
+                </p>
+
+            </div>
+
+            <div class="mt-4">
+
+    <h5 class="mb-3">Évolution chronologique des paramètres médicaux</h5>
+
+    <div class="row">
+
+        <div class="col-md-6 mb-4">
+            <div class="card p-3">
+                <h6>Évolution du poids</h6>
+                <canvas id="graphiquePoids"></canvas>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card p-3">
+                <h6>Évolution de la tension artérielle</h6>
+                <canvas id="graphiqueTension"></canvas>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card p-3">
+                <h6>Évolution de la glycémie</h6>
+                <canvas id="graphiqueGlycemie"></canvas>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card p-3">
+                <h6>Évolution de la fréquence cardiaque</h6>
+                <canvas id="graphiqueFrequence"></canvas>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Récupération des données historiques depuis PHP
+    const donneesEvolution = <?= json_encode(
+        $donneesEvolution,
+        JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT
+    ) ?>;
+
+    // Récupération des dates
+    const dates = donneesEvolution.map(ligne => ligne.date);
+
+    // Préparer les données de chaque paramètre
+    const poids = donneesEvolution.map(ligne => ligne.poids);
+    const tensionSystolique = donneesEvolution.map(ligne => ligne.tension_systolique);
+    const tensionDiastolique = donneesEvolution.map(ligne => ligne.tension_diastolique);
+    const glycemie = donneesEvolution.map(ligne => ligne.glycemie);
+    const frequence = donneesEvolution.map(ligne => ligne.frequence_cardiaque);
+
+    // Fonction pour créer un graphique chronologique
+    function creerGraphique(id, labels, datasets) {
+
+        new Chart(document.getElementById(id), {
+            type: 'line',
+
+            data: {
+                labels: labels,
+                datasets: datasets
+            },
+
+            options: {
+                responsive: true,
+
+                maintainAspectRatio: true,
+
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: false
+                    }
+                }
+            }
+        });
+    }
+
+    // Graphique du poids
+    creerGraphique('graphiquePoids', dates, [
+        {
+            label: 'Poids',
+            data: poids,
+            tension: 0.3
+        }
+    ]);
+
+    // Graphique de la tension artérielle
+    creerGraphique('graphiqueTension', dates, [
+        {
+            label: 'Tension systolique',
+            data: tensionSystolique,
+            tension: 0.3
+        },
+        {
+            label: 'Tension diastolique',
+            data: tensionDiastolique,
+            tension: 0.3
+        }
+    ]);
+
+    // Graphique de la glycémie
+    creerGraphique('graphiqueGlycemie', dates, [
+        {
+            label: 'Glycémie',
+            data: glycemie,
+            tension: 0.3
+        }
+    ]);
+
+    // Graphique de la fréquence cardiaque
+    creerGraphique('graphiqueFrequence', dates, [
+        {
+            label: 'Fréquence cardiaque',
+            data: frequence,
+            tension: 0.3
+        }
+    ]);
+
+</script>
+            
+            <small class="text-muted">
+                Les tendances sont descriptives et ne constituent pas un diagnostic médical.
+            </small>
+
+        <?php } ?>
+
+    </div>
+</div>
+
+
+
 
 <a href="rdv_medecin.php" class="btn btn-secondary">
     Retour aux rendez-vous
