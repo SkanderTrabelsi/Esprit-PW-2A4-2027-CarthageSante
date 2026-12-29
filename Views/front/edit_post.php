@@ -10,6 +10,8 @@ require_once __DIR__ . '/../../controllers/front/PostController.php';
 
 $postCtrl = new PostController();
 $idUser   = isset($_SESSION['id_utilisateur']) ? (int) $_SESSION['id_utilisateur'] : null;
+$pageTitle   = "Modifier mon post";
+$currentPage = "forum";
 $e        = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 
 if (!$idUser) {
@@ -42,25 +44,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$header = __DIR__ . '/includes/header.php';
-if (file_exists($header)) {
-    include $header;
-}
-if (file_exists(__DIR__ . '/includes/head.php')) {
-    include __DIR__ . '/includes/head.php';
-}
-if (file_exists(__DIR__ . '/includes/navbar.php')) {
-    include __DIR__ . '/includes/navbar.php';
-}
 ?>
-<div class="container py-5" style="max-width: 720px;">
-    <h1 class="mb-4">Modifier mon post</h1>
+<!DOCTYPE html>
+<html lang="fr">
 
+<?php require_once __DIR__ . '/includes/head.php'; ?>
+
+<body class="index-page">
+<link href="../assets/css/forum.css" rel="stylesheet">
+<?php require_once __DIR__ . '/includes/spinner.php'; ?>
+<?php require_once __DIR__ . '/includes/navbar.php'; ?>
+
+<main class="main forum-page">
+    <!-- Titre de la page -->
+    <div class="page-title page-title-compact">
+        <div class="heading">
+            <div class="container">
+                <div class="row d-flex justify-content-center text-center">
+                    <div class="col-lg-8">
+                        <h1 class="heading-title">Modifier mon post</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <nav class="breadcrumbs">
+            <div class="container">
+                <ol>
+                    <li><a href="index.php">Home</a></li>
+                    <li><a href="forum.php">Forum</a></li>
+                    <li class="current">Modifier</li>
+                </ol>
+            </div>
+        </nav>
+    </div>
+
+    <section class="find-a-doctor section">
+        <div class="container" style="max-width: 720px;">
     <?php if ($erreur): ?>
         <div class="alert alert-danger"><?= $e($erreur) ?></div>
     <?php endif; ?>
 
-    <form method="post" action="edit_post.php?id=<?= $idPost ?>">
+    <form method="post" action="edit_post.php?id=<?= $idPost ?>" class="card forum-card card-body">
         <input type="hidden" name="id_post" value="<?= $idPost ?>">
         <div class="mb-3">
             <label for="type" class="form-label">Type</label>
@@ -73,19 +97,16 @@ if (file_exists(__DIR__ . '/includes/navbar.php')) {
             <label for="contenu" class="form-label">Message</label>
             <textarea name="contenu" id="contenu" rows="6" class="form-control" required><?= $e($post['contenu']) ?></textarea>
         </div>
-        <button type="submit" class="btn btn-primary">Enregistrer</button>
-        <a href="post.php?id=<?= $idPost ?>" class="btn btn-outline-secondary">Annuler</a>
+        <button type="submit" class="btn btn-forum">Enregistrer</button>
+        <a href="post.php?id=<?= $idPost ?>" class="btn btn-forum-outline">Annuler</a>
     </form>
-</div>
-<?php
-$footer = __DIR__ . '/includes/footer.php';
-if (file_exists($footer)) {
-    include $footer;
-}
+        </div>
+    </section>
+</main>
 
-if (file_exists(__DIR__ . '/includes/footer.php')) {
-    include __DIR__ . '/includes/footer.php';
-}
-if (file_exists(__DIR__ . '/includes/scripts.php')) {
-    include __DIR__ . '/includes/scripts.php';
-}
+<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php require_once __DIR__ . '/includes/scripts.php'; ?>
+
+</body>
+
+</html>
