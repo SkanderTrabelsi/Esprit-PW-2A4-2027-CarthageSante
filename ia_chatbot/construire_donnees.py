@@ -71,7 +71,8 @@ MODELES = {
         "la meteo de la semaine", "il pleut a tunis", "quel est le meilleur telephone", "dis moi une histoire drole",
         "recette de gateau", "ou manger a tunis", "comment apprendre l anglais", "qui est le plus grand joueur de foot",
         "donne moi des nouvelles du monde", "comment installer un logiciel", "c est quoi l intelligence artificielle",
-        "quel jour sommes nous", "parle moi de toi", "chante une chanson"
+        "quel jour sommes nous", "parle moi de toi", "chante une chanson", "ghodwa taks kifeh", "chnawa ta9s", "ghodwa ta9s kifech",
+        "ch7al mama", "ch7alek", "chnawa ahwelek", "chalek ya ghali"
     ],
     "medecin": [
         "je cherche un {spec}", "un {spec} a {ville}", "{spec} {ville}", "trouver un medecin", "je veux consulter un {spec}",

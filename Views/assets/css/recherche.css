@@ -96,3 +96,20 @@
   border-color: var(--accent-color);
   box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--accent-color), transparent 75%);
 }
+
+/* telephone : barre de recherche en colonne */
+@media (max-width: 768px) {
+  .find-a-doctor .search-section .search-form .search-input-group {
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    border-radius: 24px;
+  }
+
+  .find-a-doctor .search-section .search-form .search-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 14px 20px;
+    border-radius: 16px;
+  }
+}

@@ -1,4 +1,4 @@
-Precision sur 20 % des phrases generees (jamais vues) : 99.7 %
+Precision sur 20 % des phrases generees (jamais vues) : 99.4 %
 Precision sur les phrases ecrites a la main (test_manuel.csv) : 95.3 %
 
                    precision    recall  f1-score   support
@@ -31,4 +31,4 @@ Phrases du test manuel mal comprises : 2
   "kifech ne5ou maw3ed" : attendu medecin, predit posologie
   "win nal9a el toba" : attendu medecin, predit medicament_dispo
 
-Modele final : 1635 phrases, 6239 morceaux de mots, 8 intentions
+Modele final : 1662 phrases, 6350 morceaux de mots, 8 intentions

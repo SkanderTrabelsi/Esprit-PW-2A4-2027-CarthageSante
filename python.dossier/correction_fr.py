@@ -1,23 +1,16 @@
-import json
-import re
+
 import sys
+import json
 from pygrammalecte import grammalecte_text
-from spellchecker import SpellChecker
+from grammalecte.graphspell.spellchecker import SpellChecker
 
-_SPELL_FR = SpellChecker(language="fr")
+correcteur_orthographique = SpellChecker("fr")
 
-def _suggestions_fr(mot: str, limite: int = 8) -> list[str]:
-    nettoye = re.sub(r"[^A-Za-zÀ-ÿ'-]", "", mot).lower()
-    if not nettoye:
-        return []
-    candidats = _SPELL_FR.candidates(nettoye) or set()
-    return sorted(
-        candidats,
-        key=lambda c: (0 if c.startswith(nettoye[:2]) else 1, len(c), c),
-    )[:limite]
 
 def corriger_texte(texte):
     erreurs = []
+    # Détection simple de "a" au lieu de "à"
+    import re
 
     for match in re.finditer(r"\ba\b(?=\s+(?:mal|la|le|les|tête|maison|l'école))", texte, re.IGNORECASE):
         debut = match.start()
@@ -35,22 +28,26 @@ def corriger_texte(texte):
         })
 
     for erreur in grammalecte_text(texte):
-        suggestions = getattr(erreur, "suggestions", None)
-        if not isinstance(suggestions, list):
-            suggestions = [] if suggestions is None else [suggestions]
+  
 
+        suggestions = getattr(erreur, "suggestions", [])
         type_erreur = getattr(erreur, "type", "autre")
-        debut = getattr(erreur, "start", 0)
-        fin = getattr(erreur, "end", 0)
-        ligne = getattr(erreur, "line", texte.count("\n", 0, debut) + 1)
-        if not suggestions:
-            suggestions = _suggestions_fr(texte[debut:fin])
+
+        if "Mot inconnu" in erreur.message and not suggestions:
+            mot = texte[erreur.start:erreur.end]
+            suggestions = list(correcteur_orthographique.suggest(mot))
+
+            if suggestions and isinstance(suggestions[0], list):
+                suggestions = suggestions[0]
+
+        debut = erreur.start
+        fin = erreur.end
 
         erreurs.append({
-            "ligne": ligne,
+            "ligne": erreur.line,
             "debut": debut,
             "fin": fin,
-            "message": getattr(erreur, "message", ""),
+            "message": erreur.message,
             "type": type_erreur,
             "mot_detecte": texte[debut:fin],
             "position_debut": debut,
