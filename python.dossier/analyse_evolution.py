@@ -67,8 +67,8 @@ def detecter_variations_inhabituelles(donnees):
     # Seuils de variation à vérifier par paramètre
     seuils = {
         "poids": 5,
-        "tension_systolique": 20,
-        "tension_diastolique": 15,
+        "tension_systolique": 10,
+        "tension_diastolique": 10,
         "glycemie": 0.3,
         "frequence_cardiaque": 20
     }
